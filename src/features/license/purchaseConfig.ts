@@ -40,5 +40,5 @@ export function formatPlanPrice(plan: PurchasePlan): string {
 export function customerPortalUrlFor(
   provider: LicenseProvider | null | undefined,
 ): string {
-  return `https://api.tryglimpse.cc/v1/portal?provider=${provider ?? "creem"}`;
+  return `https://api.sayglimpse.com/v1/portal?provider=${provider ?? "creem"}`;
 }
