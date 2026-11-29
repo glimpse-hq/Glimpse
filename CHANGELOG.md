@@ -1,3 +1,16 @@
+1.4.8
+
+### Changes
+
+- Glimpse's website is now sayglimpse.com.
+- Cleanup with DeepSeek is faster: Glimpse now turns off the model's thinking step.
+- New xAI setups for cleanup start on Grok 4.20 non-reasoning, which is faster and costs less than Grok 4.7.
+
+### Fixes
+
+- On Windows, recording the entire system now includes Teams meetings and other calls, on any speaker or headset, including one you switch to while recording.
+- On Windows, the Record screen tells you when an app you chose is in a call that can only be recorded with Entire system.
+
 1.4.7
 
 ### Fixes
