@@ -38,7 +38,8 @@ const CACHE_TRUST_DAYS: i64 = 7;
 // hard trust window expires if the network is unavailable.
 const CACHE_REFRESH_HOURS: i64 = 24;
 const LICENSE_TIME_SKEW_MINUTES: i64 = 10;
-const DEFAULT_LICENSE_API_BASE: &str = "https://api.tryglimpse.cc";
+const DEFAULT_LICENSE_API_BASE: &str = "https://api.sayglimpse.com";
+const PREVIOUS_LICENSE_API_BASE: &str = "https://api.tryglimpse.cc";
 // Verifies tokens signed by the license server's GRANT_SIGNING_KEY.
 const DEFAULT_GRANT_PUBLIC_KEY: &str = "SKnDcW9glyjJNUwzzlxZAUAYujBSAyrH1yQcUbxF4Mg=";
 // Without a server-confirmed start, the trial runs this long from the local one.
@@ -1484,15 +1485,18 @@ async fn license_post_to<T: serde::de::DeserializeOwned>(
     }))
 }
 
-/// The main API host, then the optional fallback: the same Worker on other
-/// IPs, for networks that block the main ones.
+/// The main API host, then the same Worker on its previous domain, for
+/// networks that block newly registered ones, then the optional fallback on
+/// other IPs, for networks that block the main ones.
 fn license_api_bases() -> impl Iterator<Item = &'static str> {
     let main = option_env!("GLIMPSE_API_BASE")
         .filter(|value| !value.trim().is_empty())
         .unwrap_or(DEFAULT_LICENSE_API_BASE);
-    let fallback = option_env!("GLIMPSE_API_FALLBACK_BASE")
-        .filter(|value| !value.trim().is_empty() && *value != main);
-    std::iter::once(main).chain(fallback)
+    let previous = Some(PREVIOUS_LICENSE_API_BASE).filter(|value| *value != main);
+    let fallback = option_env!("GLIMPSE_API_FALLBACK_BASE").filter(|value| {
+        !value.trim().is_empty() && *value != main && *value != PREVIOUS_LICENSE_API_BASE
+    });
+    std::iter::once(main).chain(previous).chain(fallback)
 }
 
 fn activation_label() -> &'static str {
@@ -1624,8 +1628,9 @@ fn checkout_url(tier: &str, source: &str, code: Option<&str>) -> Result<String, 
     if !is_app_plan(tier) {
         return Err("Unknown plan.".to_string());
     }
+    // A browser can't fall back to another host, so checkout opens on the previous domain.
     let base = license_api_bases()
-        .next()
+        .find(|base| *base != DEFAULT_LICENSE_API_BASE)
         .unwrap_or(DEFAULT_LICENSE_API_BASE);
     let mut url = reqwest::Url::parse(&format!("{base}/v1/checkout"))
         .map_err(|err| format!("Invalid checkout address: {err}"))?;

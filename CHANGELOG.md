@@ -25,7 +25,6 @@
 - A notice's close and copy buttons sit together in its top corner.
 - Short dictations with Parakeet on Windows take about half the time on NVIDIA graphics and 40% less on Intel graphics.
 - The Library opens faster.
-- Cleanup with DeepSeek is faster: Glimpse now turns off the model's thinking step.
 - The Library groups items by day, shows recordings you haven't named by their time, and shows the matching words when you search. Cards show how each transcript begins.
 - System Audio on the Record screen shows the apps it records as their icons, and dims one that isn't playing anything.
 - Every screen now lines up on the same margins, and Start Recording sits between Pause and Bookmark.
@@ -42,7 +41,6 @@
 - An open recording has one row at the top: where it is, search, and a menu with its details, Copy, Export and Retranscribe. Speakers moved next to the player.
 - Search is always shown at the top of the Library and an open recording.
 - Each plan on the Account screen now has its own buy button, and prices show they're a one-time payment.
-- New xAI setups for cleanup start on Grok 4.20 non-reasoning, which is faster and costs less than Grok 4.7.
 - Fireworks AI is no longer offered for speech. It shut down its transcription service.
 - The cleanup model's name in Settings and setup now includes its version, Glimpse C1.2 2B.
 
@@ -62,6 +60,17 @@
 - The API server reads MP3, M4A, FLAC and Ogg uploads without ffmpeg, and an uploaded playlist can no longer make it read other files on your computer.
 - Cancelling a dictation during cleanup now stops Glimpse C1 right away instead of leaving it running in the background.
 - In the Library, Ctrl+F on Windows now opens search with keyboards such as Russian and Arabic, and on a Mac, Ctrl+Cmd+F goes full screen instead of opening search.
+
+1.4.8
+
+### Changes
+
+- Glimpse's website is now sayglimpse.com.
+- Cleanup with DeepSeek is faster: Glimpse now turns off the model's thinking step.
+- New xAI setups for cleanup start on Grok 4.20 non-reasoning, which is faster and costs less than Grok 4.7.
+
+### Fixes
+
 - On Windows, recording the entire system now includes Teams meetings and other calls, on any speaker or headset, including one you switch to while recording.
 - On Windows, the Record screen tells you when an app you chose is in a call that can only be recorded with Entire system.
 

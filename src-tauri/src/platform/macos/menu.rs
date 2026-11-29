@@ -17,7 +17,7 @@ pub(crate) fn handle_app_menu_event(app: &AppHandle<AppRuntime>, id: &str) {
         MENU_ID_WEBSITE => {
             let _ = app
                 .opener()
-                .open_url("https://tryglimpse.cc/", None::<&str>);
+                .open_url("https://sayglimpse.com/", None::<&str>);
         }
         MENU_ID_REPORT_ISSUE => {
             let _ = app.opener().open_url(crate::FEEDBACK_URL, None::<&str>);

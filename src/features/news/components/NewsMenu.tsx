@@ -15,7 +15,7 @@ import {
 } from "../api";
 import { newsKeys, useAnnouncements, useNewsFeed } from "../queries";
 
-const BLOG_URL = "https://tryglimpse.cc/blog";
+const BLOG_URL = "https://sayglimpse.com/blog";
 const MAX_COMPACT = 4;
 
 const NewsMenu = () => {

@@ -17,7 +17,7 @@ const ReleaseNotesMarkdown = lazy(
 
 // Images load without a click, so only hosts we control may serve them; any
 // other host would learn the user's IP address.
-const IMAGE_HOSTS = ["tryglimpse.cc", "github.com"];
+const IMAGE_HOSTS = ["sayglimpse.com", "tryglimpse.cc", "github.com"];
 
 const isAllowedImage = (value: string): boolean => {
   try {

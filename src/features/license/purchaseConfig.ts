@@ -7,7 +7,7 @@ export type { PurchaseSource };
 // Plans and prices live on the site, so they change without an app update.
 // The site passes `source` on to checkout, which records it with the sale.
 export function pricingUrlFor(source: PurchaseSource): string {
-  return `https://tryglimpse.cc/?source=${source}#pricing`;
+  return `https://sayglimpse.com/?source=${source}#pricing`;
 }
 
 // Shown until the API's plans load, so prices and device counts never pop in.
@@ -40,5 +40,5 @@ export function formatPlanPrice(plan: PurchasePlan): string {
 export function customerPortalUrlFor(
   provider: LicenseProvider | null | undefined,
 ): string {
-  return `https://api.tryglimpse.cc/v1/portal?provider=${provider ?? "creem"}`;
+  return `https://api.sayglimpse.com/v1/portal?provider=${provider ?? "creem"}`;
 }
