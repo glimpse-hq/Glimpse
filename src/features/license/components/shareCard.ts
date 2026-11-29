@@ -108,7 +108,7 @@ const header = (
 
 const footer = (ctx: CanvasRenderingContext2D, dark = false) => {
   ctx.fillStyle = dark ? WHITE : INK;
-  text(ctx, "tryglimpse.cc", MARGIN, 1022, 29);
+  text(ctx, "sayglimpse.com", MARGIN, 1022, 29);
 };
 
 const drawWords: ShareStyle["draw"] = (ctx, data) => {

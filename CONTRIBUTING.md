@@ -16,7 +16,7 @@ Thanks for helping out. Glimpse is a small project with a big surface area: loca
 
 ## Translations
 
-Translations run on [Lokalise](https://lokalise.com/), by invite. Email [hello@tryglimpse.cc](mailto:hello@tryglimpse.cc) with:
+Translations run on [Lokalise](https://lokalise.com/), by invite. Email [hello@sayglimpse.com](mailto:hello@sayglimpse.com) with:
 
 - The language(s) you want to translate
 - Whether you're a native speaker
