@@ -18,7 +18,7 @@ interface FAQModalProps {
   onClose: () => void;
 }
 
-const PRIVACY_URL = "https://tryglimpse.cc/privacy";
+const PRIVACY_URL = "https://sayglimpse.com/privacy";
 const isWindows = detectAppPlatform() === "windows";
 
 const openExternal = (url: string) => {

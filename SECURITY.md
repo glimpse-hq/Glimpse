@@ -7,7 +7,7 @@ Glimpse is a small project. We take security seriously, but we're not a security
 **Please don't open a public issue for security bugs.**
 
 - [Report it privately on GitHub](https://github.com/glimpse-hq/Glimpse/security/advisories/new). Only maintainers can see it.
-- Or email [hello@tryglimpse.cc](mailto:hello@tryglimpse.cc) with "Security" in the subject.
+- Or email [hello@sayglimpse.com](mailto:hello@sayglimpse.com) with "Security" in the subject.
 
 Tell us what you found, how to reproduce it, and which Glimpse version and OS you're on (Settings → About). A proof of concept is great but not required.
 

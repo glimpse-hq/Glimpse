@@ -8,13 +8,13 @@
     alt="Glimpse"
   />
   <p>
-    <a href="https://tryglimpse.cc/download">Download</a> ·
-    <a href="https://tryglimpse.cc/">Website</a> ·
-    <a href="https://tryglimpse.cc/#pricing">Pricing</a> ·
-    <a href="https://tryglimpse.cc/privacy">Privacy</a>
+    <a href="https://sayglimpse.com/download">Download</a> ·
+    <a href="https://sayglimpse.com/">Website</a> ·
+    <a href="https://sayglimpse.com/#pricing">Pricing</a> ·
+    <a href="https://sayglimpse.com/privacy">Privacy</a>
   </p>
   <p>
-    <a href="https://tryglimpse.cc/download">
+    <a href="https://sayglimpse.com/download">
       <img src="https://img.shields.io/badge/macOS%2014%2B-1d1d1f?style=for-the-badge&logo=apple&logoColor=white" alt="macOS 14+" />
     </a>
     <a href="https://apps.microsoft.com/detail/9PJWF4W8V4WG">
@@ -29,12 +29,12 @@ Hey! Glimpse is made mostly by me. I talk a lot faster than I type, and I wanted
 
 Press your shortcut, talk, and your words show up wherever you're typing. It works offline, and dictation is free with no word limits on every model. I don't think you should have to pay to talk to your own computer. A license adds the extras, like recording meetings, AI cleanup and transcribing audio and video, and it's how I keep working on Glimpse.
 
-Something broken or bugging you? [Open an issue](https://github.com/glimpse-hq/Glimpse/issues) or email me at [hello@tryglimpse.cc](mailto:hello@tryglimpse.cc). I do my best to respond ASAP.
+Something broken or bugging you? [Open an issue](https://github.com/glimpse-hq/Glimpse/issues) or email me at [hello@sayglimpse.com](mailto:hello@sayglimpse.com). I do my best to respond ASAP.
 
 ## Install
 
-- **Mac:** [download the app](https://tryglimpse.cc/download), or run `brew install --cask glimpse-hq/tap/glimpse`.
-- **Windows:** get it from the [Microsoft Store](https://apps.microsoft.com/detail/9PJWF4W8V4WG), or [download the installer](https://tryglimpse.cc/download).
+- **Mac:** [download the app](https://sayglimpse.com/download), or run `brew install --cask glimpse-hq/tap/glimpse`.
+- **Windows:** get it from the [Microsoft Store](https://apps.microsoft.com/detail/9PJWF4W8V4WG), or [download the installer](https://sayglimpse.com/download).
 
 ## Screenshots
 
@@ -61,8 +61,8 @@ Something broken or bugging you? [Open an issue](https://github.com/glimpse-hq/G
 
 **With a license** (14-day trial included)
 
-- **Recording Mode.** Record meetings, calls and lectures from your microphone and your computer's audio, or only the apps you pick, like Zoom or your browser. No bot joins the call. Follow a live transcript while you record, and drop bookmarks. [More](https://tryglimpse.cc/meeting-transcription)
-- **Speaker detection.** [NVIDIA Nemotron 3 Diarization](https://tryglimpse.cc/nemotron-3-diarization) labels up to 8 speakers on your computer, live and after the recording. Runs on Metal, Vulkan or CPU, no NVIDIA card needed.
+- **Recording Mode.** Record meetings, calls and lectures from your microphone and your computer's audio, or only the apps you pick, like Zoom or your browser. No bot joins the call. Follow a live transcript while you record, and drop bookmarks. [More](https://sayglimpse.com/meeting-transcription)
+- **Speaker detection.** [NVIDIA Nemotron 3 Diarization](https://sayglimpse.com/nemotron-3-diarization) labels up to 8 speakers on your computer, live and after the recording. Runs on Metal, Vulkan or CPU, no NVIDIA card needed.
 - **Library.** Drop in audio or video, scrub the synced transcript, assign speakers, export to `.txt`, `.md`, `.srt`, or `.vtt`.
 - **AI Cleanup.** Polish dictated text with Glimpse's on-device cleanup model, or your own LLM in **Settings → Providers**.
 - **Edit Mode.** Highlight text, say what you want, and watch it rewrite in place.
@@ -77,7 +77,7 @@ Something broken or bugging you? [Open an issue](https://github.com/glimpse-hq/G
 
 All integrations require a [license](#pricing).
 
-<a href="https://www.raycast.com/garon/glimpse" title="Install Glimpse Raycast Extension"><img src="https://www.raycast.com/garon/glimpse/install_button@2x.png?v=1.1" height="64" style="height: 64px;" alt="Install Glimpse Raycast Extension" /></a> <a href="https://tryglimpse.cc/mcp/" title="Connect Glimpse to your AI agent"><img src="./assets/readme/mcp-button.svg" height="64" style="height: 64px;" alt="Connect Glimpse MCP server" /></a>
+<a href="https://www.raycast.com/garon/glimpse" title="Install Glimpse Raycast Extension"><img src="https://www.raycast.com/garon/glimpse/install_button@2x.png?v=1.1" height="64" style="height: 64px;" alt="Install Glimpse Raycast Extension" /></a> <a href="https://sayglimpse.com/mcp/" title="Connect Glimpse to your AI agent"><img src="./assets/readme/mcp-button.svg" height="64" style="height: 64px;" alt="Connect Glimpse MCP server" /></a>
 
 - **Your own.** The [CLI guide](https://github.com/glimpse-hq/Glimpse/wiki/CLI) covers scripting Glimpse from Shortcuts, Finder, or anything else that can run a command.
 
@@ -107,13 +107,13 @@ Opting out sends one final ping, then nothing, ever.
 
 </details>
 
-For the full picture, see the [analytics wiki](https://github.com/glimpse-hq/Glimpse/wiki/Analytics) or [`analytics/`](src-tauri/src/analytics). The website is a separate system with its own [privacy policy](https://tryglimpse.cc/privacy).
+For the full picture, see the [analytics wiki](https://github.com/glimpse-hq/Glimpse/wiki/Analytics) or [`analytics/`](src-tauri/src/analytics). The website is a separate system with its own [privacy policy](https://sayglimpse.com/privacy).
 
 ## Contributing
 
 The [Contributing Guide](CONTRIBUTING.md) covers everything from translations to code to bug reports.
 
-Questions, bugs, or feedback: [hello@tryglimpse.cc](mailto:hello@tryglimpse.cc) or [GitHub Issues](https://github.com/glimpse-hq/Glimpse/issues).
+Questions, bugs, or feedback: [hello@sayglimpse.com](mailto:hello@sayglimpse.com) or [GitHub Issues](https://github.com/glimpse-hq/Glimpse/issues).
 
 ## Acknowledgments
 
