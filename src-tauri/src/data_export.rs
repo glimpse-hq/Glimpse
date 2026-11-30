@@ -349,6 +349,27 @@ pub(crate) fn msix_local_cache_dir() -> Option<PathBuf> {
     path.is_dir().then_some(path)
 }
 
+// Store builds write AppData into the package's own folder, which Explorer
+// can't see at the path the app uses.
+#[cfg(windows)]
+pub(crate) fn visible_path(path: PathBuf) -> PathBuf {
+    let Some(cache) = msix_local_cache_dir() else {
+        return path;
+    };
+    [("LOCALAPPDATA", "Local"), ("APPDATA", "Roaming")]
+        .into_iter()
+        .find_map(|(var, folder)| {
+            let rest = path.strip_prefix(std::env::var_os(var)?).ok()?;
+            Some(cache.join(folder).join(rest)).filter(|visible| visible.exists())
+        })
+        .unwrap_or(path)
+}
+
+#[cfg(target_os = "macos")]
+pub(crate) fn visible_path(path: PathBuf) -> PathBuf {
+    path
+}
+
 fn is_safe_wipe_target(path: &Path, identifier: &str) -> bool {
     path.is_absolute()
         && path.components().count() >= 4

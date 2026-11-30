@@ -128,7 +128,13 @@ impl Live {
         self.record.lock().output = stdout.chars().take(OUTPUT_CHARS).collect();
     }
 
-    pub(crate) fn note(&self, shown: Shown) {
+    pub(crate) fn note(&self, mut shown: Shown) {
+        if let Shown::Toast { title, message, .. } = &mut shown {
+            crate::toast::clip(message);
+            if let Some(title) = title {
+                crate::toast::clip(title);
+            }
+        }
         self.record.lock().shown.push(shown);
     }
 
@@ -176,22 +182,28 @@ fn live(run: Option<&str>) -> Result<Option<Arc<Live>>, String> {
     Ok(None)
 }
 
+/// The actions of the run that called and of the runs that started it, while they run.
+pub(crate) fn running_actions(run: Option<&str>) -> Vec<String> {
+    let lives = LIVE.lock();
+    let mut actions = Vec::new();
+    let mut current = run.map(str::to_string);
+    while let Some(id) = current {
+        let Some(live) = lives.iter().find(|live| live.id == id) else {
+            break;
+        };
+        actions.push(live.record.lock().action.clone());
+        current = live.caller.clone();
+    }
+    actions
+}
+
 /// Whether the run that called is headless, and whether it or a run that
 /// started it is `action`.
 pub(crate) fn caller(run: Option<&str>, action: &str) -> Result<(bool, bool), String> {
     let Some(first) = live(run)? else {
         return Ok((false, false));
     };
-    let lives = LIVE.lock();
-    let mut current = Some(first.id.clone());
-    let mut recursive = false;
-    while let Some(id) = current {
-        let Some(live) = lives.iter().find(|live| live.id == id) else {
-            break;
-        };
-        recursive |= live.record.lock().action == action;
-        current = live.caller.clone();
-    }
+    let recursive = running_actions(run).iter().any(|name| name == action);
     Ok((first.headless, recursive))
 }
 

@@ -126,6 +126,10 @@ fn connect_or_launch() -> Result<Stream> {
     if super::dev_sandbox() {
         return Err(coded(2, "The sandbox app is not running."));
     }
+    // An action's script, or a process it left running, must not start Glimpse after it quit.
+    if std::env::var_os("GLIMPSE_RUN").is_some() {
+        return Err(coded(2, "Glimpse is not running."));
+    }
 
     launch_app().map_err(|err| {
         coded(
@@ -153,11 +157,7 @@ fn connect_or_launch() -> Result<Stream> {
 /// silenced so a detached launch can't bleed output into the CLI's own output.
 fn launch_app() -> Result<()> {
     use std::process::Stdio;
-    // Action scripts call a copy of the binary, which can't start the app itself.
-    let exe = match std::env::var_os("GLIMPSE_APP_EXECUTABLE") {
-        Some(exe) => std::path::PathBuf::from(exe),
-        None => std::env::current_exe().context("Could not resolve the Glimpse binary path")?,
-    };
+    let exe = std::env::current_exe().context("Could not resolve the Glimpse binary path")?;
 
     #[cfg(target_os = "macos")]
     {

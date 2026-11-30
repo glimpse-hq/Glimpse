@@ -85,7 +85,21 @@ pub struct Payload {
     pub keep_while_recording: Option<bool>,
 }
 
-pub fn emit_toast(_app: &AppHandle<AppRuntime>, payload: Payload) {
+// Laying out a toast holds the text engine the pill's frames also need.
+const MAX_CHARS: usize = 4_000;
+
+/// Cuts text, such as what a script shows, to what a toast lays out.
+pub fn clip(text: &mut String) {
+    if let Some((at, _)) = text.char_indices().nth(MAX_CHARS) {
+        text.truncate(at);
+    }
+}
+
+pub fn emit_toast(_app: &AppHandle<AppRuntime>, mut payload: Payload) {
+    clip(&mut payload.message);
+    if let Some(title) = &mut payload.title {
+        clip(title);
+    }
     if payload.toast_type != "ask" {
         crate::voice_prompt::toast_covered();
     }
