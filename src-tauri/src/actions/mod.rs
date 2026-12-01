@@ -138,6 +138,7 @@ struct State {
 
 static STATE: LazyLock<Mutex<State>> = LazyLock::new(Default::default);
 static HOLDS: Mutex<Vec<Arc<Hold>>> = Mutex::new(Vec::new());
+static ADDING: Mutex<()> = Mutex::new(());
 
 fn folder() -> PathBuf {
     STATE.lock().data_dir.join("actions")
@@ -1913,14 +1914,7 @@ pub fn create_action_file(name: String, app: AppHandle<AppRuntime>) -> Result<()
 
 /// Whether the file has `@glimpse` header lines, which media files can't.
 fn is_action_file(path: &Path) -> bool {
-    listed(path)
-        && Action::load(path.to_path_buf(), None).is_some_and(|action| {
-            let header = &action.header;
-            header.description.is_some()
-                || !header.shortcuts.is_empty()
-                || !header.phrases.is_empty()
-                || !header.events.is_empty()
-        })
+    listed(path) && Action::load(path.to_path_buf(), None).is_some_and(|action| action.header.found)
 }
 
 /// The paths that are action files.
@@ -1955,6 +1949,7 @@ fn add_files(paths: Vec<String>, app: &AppHandle<AppRuntime>) -> Result<Vec<Stri
     if scripts.is_empty() {
         return Ok(rest);
     }
+    let _adding = ADDING.lock();
     let folder = ensure_folder(app)?;
     let mut failed = None;
     for script in &scripts {
