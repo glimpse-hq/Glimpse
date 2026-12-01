@@ -944,8 +944,10 @@ impl Run {
                     succeeded(app, name);
                 }
                 live.output(stdout.trim());
-                // An insert without the pill lets the dictation or run using it insert first.
-                let turn = holding.as_ref().is_none_or(|holding| {
+                // An insert without the pill lets the dictation or run using it insert
+                // first, unless it was called by a run, which may hold the pill and wait on it.
+                let waits = holding.as_ref().filter(|_| self.caller.is_none());
+                let turn = waits.is_none_or(|holding| {
                     loop {
                         let busy = !holding.hold.pill.load(Ordering::SeqCst)
                             && (matches!(
@@ -956,6 +958,7 @@ impl Run {
                             break true;
                         }
                         if watch() {
+                            live.ended("stopped", None, "");
                             break false;
                         }
                         std::thread::sleep(run::POLL);
@@ -1570,16 +1573,20 @@ pub(crate) fn imported(id: &str, actions: Vec<String>) {
 /// Runs the switched-on actions with an `@glimpse.on` line for `event`.
 pub(crate) fn fire_event(app: &AppHandle<AppRuntime>, event: &'static str, id: &str) {
     let listeners: Vec<Arc<Action>> = {
-        let state = STATE.lock();
+        let mut state = STATE.lock();
+        // An item's last event is library.complete or library.error.
+        let importers = if matches!(event, "library.complete" | "library.error") {
+            state.imported.remove(id)
+        } else {
+            state.imported.get(id).cloned()
+        }
+        .unwrap_or_default();
         state
             .actions
             .iter()
             .filter(|action| {
                 action.header.events.iter().any(|on| on == event)
-                    && !state
-                        .imported
-                        .get(id)
-                        .is_some_and(|importers| importers.contains(&action.name))
+                    && !importers.contains(&action.name)
             })
             .cloned()
             .collect()
