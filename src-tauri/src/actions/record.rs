@@ -182,19 +182,30 @@ fn live(run: Option<&str>) -> Result<Option<Arc<Live>>, String> {
     Ok(None)
 }
 
-/// The actions of the run that called and of the runs that started it, while they run.
-pub(crate) fn running_actions(run: Option<&str>) -> Vec<String> {
+/// The run that called and the runs that started it, while they run.
+fn chain(run: Option<&str>) -> Vec<Arc<Live>> {
     let lives = LIVE.lock();
-    let mut actions = Vec::new();
+    let mut chain = Vec::new();
     let mut current = run.map(str::to_string);
     while let Some(id) = current {
         let Some(live) = lives.iter().find(|live| live.id == id) else {
             break;
         };
-        actions.push(live.record.lock().action.clone());
+        chain.push(Arc::clone(live));
         current = live.caller.clone();
     }
-    actions
+    chain
+}
+
+pub(crate) fn running_actions(run: Option<&str>) -> Vec<String> {
+    chain(run)
+        .iter()
+        .map(|live| live.record.lock().action.clone())
+        .collect()
+}
+
+pub(crate) fn running_ids(run: Option<&str>) -> Vec<String> {
+    chain(run).iter().map(|live| live.id.clone()).collect()
 }
 
 /// Whether the run that called is headless, and whether it or a run that

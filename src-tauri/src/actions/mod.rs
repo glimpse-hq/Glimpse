@@ -511,6 +511,7 @@ struct Hold {
     pill: AtomicBool,
     /// The action key whose press started the run.
     key: Option<Hotkey>,
+    run: String,
 }
 
 #[cfg(target_os = "macos")]
@@ -546,15 +547,24 @@ pub(crate) fn stop_holding(key: Option<Hotkey>) -> bool {
     stopped
 }
 
+fn caller_holds_pill(caller: Option<&str>) -> bool {
+    let callers = record::running_ids(caller);
+    HOLDS
+        .lock()
+        .iter()
+        .any(|hold| hold.pill.load(Ordering::SeqCst) && callers.contains(&hold.run))
+}
+
 struct Holding {
     app: AppHandle<AppRuntime>,
     hold: Arc<Hold>,
 }
 
 impl Holding {
-    fn new(app: &AppHandle<AppRuntime>, key: Option<Hotkey>) -> Self {
+    fn new(app: &AppHandle<AppRuntime>, key: Option<Hotkey>, run: &str) -> Self {
         let hold = Arc::new(Hold {
             key,
+            run: run.to_string(),
             ..Hold::default()
         });
         HOLDS.lock().push(Arc::clone(&hold));
@@ -822,8 +832,8 @@ impl Run {
             PillUse::Press(origin, key) => (origin, key),
             _ => (state.pill().shortcut_origin(), None),
         };
-        let holding =
-            (self.action.header.insert && pill != PillUse::None).then(|| Holding::new(app, key));
+        let holding = (self.action.header.insert && pill != PillUse::None)
+            .then(|| Holding::new(app, key, &live.id));
         // Whether this run took the pill itself, and so hands it back.
         let owned = Cell::new(false);
         let released = Cell::new(false);
@@ -945,11 +955,11 @@ impl Run {
                 }
                 live.output(stdout.trim());
                 // An insert without the pill lets the dictation or run using it insert
-                // first, unless it was called by a run, which may hold the pill and wait on it.
-                let waits = holding.as_ref().filter(|_| self.caller.is_none());
-                let turn = waits.is_none_or(|holding| {
+                // first, unless a run waiting on this one holds it.
+                let turn = holding.as_ref().is_none_or(|holding| {
                     loop {
                         let busy = !holding.hold.pill.load(Ordering::SeqCst)
+                            && !caller_holds_pill(self.caller.as_deref())
                             && (matches!(
                                 state.pill().status(),
                                 PillStatus::Listening | PillStatus::Processing
@@ -1570,23 +1580,23 @@ pub(crate) fn imported(id: &str, actions: Vec<String>) {
     STATE.lock().imported.insert(id.to_string(), actions);
 }
 
+pub(crate) fn forget_import(id: &str) {
+    STATE.lock().imported.remove(id);
+}
+
 /// Runs the switched-on actions with an `@glimpse.on` line for `event`.
 pub(crate) fn fire_event(app: &AppHandle<AppRuntime>, event: &'static str, id: &str) {
     let listeners: Vec<Arc<Action>> = {
-        let mut state = STATE.lock();
-        // An item's last event is library.complete or library.error.
-        let importers = if matches!(event, "library.complete" | "library.error") {
-            state.imported.remove(id)
-        } else {
-            state.imported.get(id).cloned()
-        }
-        .unwrap_or_default();
+        let state = STATE.lock();
         state
             .actions
             .iter()
             .filter(|action| {
                 action.header.events.iter().any(|on| on == event)
-                    && !importers.contains(&action.name)
+                    && !state
+                        .imported
+                        .get(id)
+                        .is_some_and(|importers| importers.contains(&action.name))
             })
             .cloned()
             .collect()
