@@ -1911,6 +1911,11 @@ msgstr "Локальная модель Whisper: многоязычная, с п
 #~ msgstr ""
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+#~ msgid "native.toast.update_available"
+#~ msgstr "Доступно обновление."
+
+#. js-lingui-explicit-id
 #: src/features/onboarding/FirstDictationGuide.tsx
 msgid "onboarding.first_dictation.prompt"
 msgstr "«Glimpse превращает мой голос в текст.»"
@@ -4410,6 +4415,11 @@ msgstr "Glimpse не смог повторно расшифровать запи
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.toast.accessibility_paste"
 msgstr "Glimpse не смог ввести текст, так как доступ к специальным возможностям отключён. Текст скопирован в буфер обмена, поэтому вы можете вставить его с помощью Command-V."
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.toast.has_update"
+msgstr "Доступно обновление Glimpse."
 
 #. js-lingui-explicit-id
 #: src/main.tsx
@@ -7869,11 +7879,6 @@ msgid "home.update_available"
 msgstr "Доступно обновление"
 
 #. js-lingui-explicit-id
-#: src/shared/lib/nativeMenuStrings.ts
-msgid "native.toast.update_available"
-msgstr "Доступно обновление."
-
-#. js-lingui-explicit-id
 #: src/features/updates/components/UpdateChecker.tsx
 msgid "updates.check_failed"
 msgstr "Не удалось проверить обновления"
@@ -8181,6 +8186,11 @@ msgstr "Микрофон не улавливает звук."
 #: src/features/onboarding/FirstDictationGuide.tsx
 msgid "onboarding.first_dictation.waiting.model"
 msgstr "Модель ещё загружается. Пожалуйста, подождите."
+
+#. js-lingui-explicit-id
+#: src/features/onboarding/FirstDictationGuide.tsx
+msgid "onboarding.first_dictation.waiting.model_eta"
+msgstr "Модель будет готова {eta}."
 
 #. js-lingui-explicit-id
 #: src/features/transcriptions/components/TranscriptionList.tsx

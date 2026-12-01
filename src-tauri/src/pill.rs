@@ -25,9 +25,13 @@ const MAX_RECORDING_DURATION: Duration = Duration::from_secs(30 * 60);
 const CAPTURE_ARM_DELAY: Duration = Duration::from_millis(280);
 // A press this soon after stopping is a double press, not a request to cancel.
 const CANCEL_PRESS_GRACE: Duration = Duration::from_millis(200);
-// The model a press found still downloading, so its finished download can
-// say the shortcut works now.
+// The model whose finished download should say the shortcut works now: one a
+// press found still downloading, or one setup finished without.
 static ANNOUNCE_MODEL_READY: Mutex<Option<String>> = Mutex::new(None);
+
+pub(crate) fn announce_model_ready(model: String) {
+    *ANNOUNCE_MODEL_READY.lock() = Some(model);
+}
 
 /// Clears the announcement when `model` is the one it waits for.
 pub(crate) fn take_model_ready_announcement(model: &str) -> bool {
@@ -364,7 +368,7 @@ impl PillController {
             },
         );
         if downloading {
-            *ANNOUNCE_MODEL_READY.lock() = Some(model.clone());
+            announce_model_ready(model.clone());
         }
         if self.model_notice_is_due() {
             match state.download_percent(&model) {
@@ -381,7 +385,7 @@ impl PillController {
                 None => {
                     let downloading = start_model_download(app, &model);
                     if downloading {
-                        *ANNOUNCE_MODEL_READY.lock() = Some(model.clone());
+                        announce_model_ready(model.clone());
                     }
                     toast::show_with_action(
                         app,

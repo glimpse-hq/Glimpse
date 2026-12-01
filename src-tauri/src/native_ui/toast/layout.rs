@@ -88,7 +88,6 @@ impl Rect {
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(super) enum Role {
-    Header,
     Title,
     Message,
     Detail,
@@ -228,11 +227,12 @@ pub fn hit_test(layout: &Layout, scroll: f32, x: f32, y: f32) -> Hit {
     .unwrap_or(Hit::Card)
 }
 
-// The small lines above the message: GLIMPSE on update toasts, then any title.
 fn headers(content: &ToastContent) -> impl Iterator<Item = (&str, Role)> {
-    let glimpse = (content.kind == ToastKind::Update).then_some(("GLIMPSE", Role::Header));
-    let title = content.title.as_deref().map(|t| (t, Role::Title));
-    glimpse.into_iter().chain(title)
+    content
+        .title
+        .as_deref()
+        .map(|t| (t, Role::Title))
+        .into_iter()
 }
 
 fn action_text(content: &ToastContent) -> Option<String> {

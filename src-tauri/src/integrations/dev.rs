@@ -299,27 +299,25 @@ fn show_toast(app: &AppHandle<AppRuntime>, id: &str) -> Result<(), String> {
         );
         return Ok(());
     }
-    let (toast_type, key, action) = match id {
-        "update" => (
-            "update",
-            "native.toast.update_available",
-            Some((
-                toast::Action::OpenSettings(crate::tray::SettingsPage::About),
-                "native.toast.update_action",
-            )),
-        ),
-        "no-words" => ("warning", "native.toast.no_words", None),
-        "disk-full" => ("warning", "native.toast.dictation_disk_full", None),
+    if id == "update" {
+        let (major_minor, patch) = env!("CARGO_PKG_VERSION")
+            .rsplit_once('.')
+            .ok_or("Unexpected app version.")?;
+        let next = format!("{major_minor}.{}", patch.parse::<u32>().unwrap_or(0) + 1);
+        crate::update_checker::show_update_toast(app, &next);
+        return Ok(());
+    }
+    let key = match id {
+        "no-words" => "native.toast.no_words",
+        "disk-full" => "native.toast.dictation_disk_full",
         other => return Err(format!("Unknown toast `{other}`.")),
     };
     toast::emit_toast(
         app,
         toast::Payload {
-            toast_type: toast_type.to_string(),
+            toast_type: "warning".to_string(),
             message: toast::native(app, key),
             auto_dismiss: Some(false),
-            action_label: action.as_ref().map(|(_, label)| toast::native(app, label)),
-            action: action.map(|(action, _)| action),
             ..Default::default()
         },
     );
