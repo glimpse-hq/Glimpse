@@ -774,6 +774,11 @@ msgstr "ローカルのWhisperモデル。多言語と辞書に対応してい�
 #~ msgstr ""
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+#~ msgid "native.toast.update_available"
+#~ msgstr "アップデートがあります。"
+
+#. js-lingui-explicit-id
 #: src/features/onboarding/FirstDictationGuide.tsx
 msgid "onboarding.first_dictation.prompt"
 msgstr "「Glimpseは声をテキストに変えてくれます。」"
@@ -3273,6 +3278,11 @@ msgstr "再度文字起こしできなかったため、以前の文字起こし
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.toast.accessibility_paste"
 msgstr "アクセシビリティへのアクセスがオフのため、Glimpseは入力できませんでした。テキストはクリップボードにあります。Command-Vで貼り付けてください。"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.toast.has_update"
+msgstr "Glimpse のアップデートがあります。"
 
 #. js-lingui-explicit-id
 #: src/main.tsx
@@ -6732,11 +6742,6 @@ msgid "home.update_available"
 msgstr "アップデートがあります"
 
 #. js-lingui-explicit-id
-#: src/shared/lib/nativeMenuStrings.ts
-msgid "native.toast.update_available"
-msgstr "アップデートがあります。"
-
-#. js-lingui-explicit-id
 #: src/features/updates/components/UpdateChecker.tsx
 msgid "updates.check_failed"
 msgstr "アップデートを確認できませんでした"
@@ -7044,6 +7049,11 @@ msgstr "マイクから音が入力されていません。"
 #: src/features/onboarding/FirstDictationGuide.tsx
 msgid "onboarding.first_dictation.waiting.model"
 msgstr "モデルをダウンロード中です。しばらくお待ちください。"
+
+#. js-lingui-explicit-id
+#: src/features/onboarding/FirstDictationGuide.tsx
+msgid "onboarding.first_dictation.waiting.model_eta"
+msgstr "モデルは{eta}に準備できます。"
 
 #. js-lingui-explicit-id
 #: src/features/transcriptions/components/TranscriptionList.tsx

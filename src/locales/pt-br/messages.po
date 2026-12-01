@@ -774,6 +774,11 @@ msgstr "Modelo Whisper local, multilíngue e com suporte ao dicionário."
 #~ msgstr ""
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+#~ msgid "native.toast.update_available"
+#~ msgstr "Atualização disponível."
+
+#. js-lingui-explicit-id
 #: src/features/onboarding/FirstDictationGuide.tsx
 msgid "onboarding.first_dictation.prompt"
 msgstr "“O Glimpse transforma minha voz em texto.”"
@@ -3273,6 +3278,11 @@ msgstr "O Glimpse não conseguiu transcrever novamente, então manteve a transcr
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.toast.accessibility_paste"
 msgstr "O Glimpse não conseguiu digitar porque o acesso à Acessibilidade está desativado. Seu texto está na área de transferência e você pode colá-lo com Command-V."
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.toast.has_update"
+msgstr "Há uma atualização do Glimpse."
 
 #. js-lingui-explicit-id
 #: src/main.tsx
@@ -6732,11 +6742,6 @@ msgid "home.update_available"
 msgstr "Atualização disponível"
 
 #. js-lingui-explicit-id
-#: src/shared/lib/nativeMenuStrings.ts
-msgid "native.toast.update_available"
-msgstr "Atualização disponível."
-
-#. js-lingui-explicit-id
 #: src/features/updates/components/UpdateChecker.tsx
 msgid "updates.check_failed"
 msgstr "Falha ao buscar atualizações"
@@ -7044,6 +7049,11 @@ msgstr "Seu microfone não está captando nenhum som."
 #: src/features/onboarding/FirstDictationGuide.tsx
 msgid "onboarding.first_dictation.waiting.model"
 msgstr "O download do modelo ainda está em andamento. Aguarde."
+
+#. js-lingui-explicit-id
+#: src/features/onboarding/FirstDictationGuide.tsx
+msgid "onboarding.first_dictation.waiting.model_eta"
+msgstr "O modelo estará pronto {eta}."
 
 #. js-lingui-explicit-id
 #: src/features/transcriptions/components/TranscriptionList.tsx

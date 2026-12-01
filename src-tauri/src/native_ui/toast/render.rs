@@ -23,7 +23,6 @@ const GRAY_200: [u8; 3] = [229, 231, 235];
 const GRAY_500: [u8; 3] = [107, 114, 128];
 const MUTED: [u8; 3] = [133, 133, 143];
 const WHITE: [u8; 3] = [255, 255, 255];
-const ACCENT: [u8; 3] = [143, 111, 247];
 const CLOUD: [u8; 3] = [251, 191, 36];
 const INFO_STRONG: [u8; 3] = [96, 165, 250];
 const ERROR: [u8; 3] = [239, 68, 68];
@@ -268,13 +267,11 @@ impl ToastRenderer {
 
 fn text_color(content: &ToastContent, role: Role, hovered: Option<Hit>) -> [u8; 3] {
     match role {
-        Role::Header => ACCENT,
         Role::Title | Role::Detail => GRAY_500,
         Role::Message => GRAY_200,
         Role::Action if hovered == Some(Hit::Action) => WHITE,
         Role::Action => match content.kind {
-            ToastKind::Update => ACCENT,
-            ToastKind::Ask => CLOUD,
+            ToastKind::Update | ToastKind::Ask => CLOUD,
             _ => INFO_STRONG,
         },
         Role::Secondary if content.kind == ToastKind::Ask => {
@@ -300,7 +297,7 @@ fn kind_colors(kind: ToastKind) -> ([u8; 3], f32, [u8; 3]) {
         ToastKind::Info => ([59, 130, 246], 0.3, INFO_STRONG),
         ToastKind::Success => ([16, 185, 129], 0.3, [52, 211, 153]),
         ToastKind::Warning | ToastKind::Ask => (CLOUD, 0.5, CLOUD),
-        ToastKind::Update => ([139, 92, 246], 0.4, ACCENT),
+        ToastKind::Update => (CLOUD, 0.4, CLOUD),
         ToastKind::Celebration => (CLOUD, 0.3, CLOUD),
     }
 }
@@ -377,7 +374,7 @@ fn uniforms(
     };
     let twinkle = match content.kind {
         ToastKind::Celebration => 1.0,
-        ToastKind::Update => 2.0,
+        ToastKind::Update => 0.5,
         _ => 0.0,
     };
 
