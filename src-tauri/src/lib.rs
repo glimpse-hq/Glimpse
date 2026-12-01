@@ -688,6 +688,8 @@ pub fn run() {
             actions::set_action_shortcut,
             actions::open_actions_folder,
             actions::create_action_file,
+            actions::action_files,
+            actions::add_action_files,
             actions::reveal_action_file,
             actions::trash_action_file,
             open_accessibility_settings,
