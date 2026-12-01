@@ -7,7 +7,7 @@ mod record;
 mod run;
 
 pub(crate) use record::{
-    RunRecord, answered as record_answer, ask as record_ask, pill as record_pill,
+    RunRecord, answered as record_answer, ask as record_ask, pill as record_pill, running_actions,
     toast as record_toast,
 };
 
@@ -28,6 +28,7 @@ use tokio_util::sync::CancellationToken;
 
 use crate::accessibility_context::ActiveContext;
 use crate::core::hotkeys::{self, Hotkey, RegisteredHotkey, ShortcutAction, ShortcutOptions};
+use crate::pill::PillStatus;
 use crate::settings::UserSettings;
 use crate::{AppRuntime, AppState, mode_context, toast};
 use record::Shown;
@@ -130,6 +131,8 @@ struct State {
     last_failure: HashMap<String, String>,
     last_runs: HashMap<String, RunRecord>,
     queues: HashMap<String, Arc<Queue>>,
+    /// The actions whose runs imported each Library item, by item id.
+    imported: HashMap<String, Vec<String>>,
     watcher: Option<notify::RecommendedWatcher>,
 }
 
@@ -157,6 +160,7 @@ pub(crate) fn init(app: &AppHandle<AppRuntime>) {
         }
         watch(&app, &folder);
         reload(&app);
+        forget_missing(&app);
     });
 }
 
@@ -182,6 +186,7 @@ fn watch(app: &AppHandle<AppRuntime>, folder: &Path) {
             let first = Instant::now();
             while first.elapsed() < MAX_SETTLE && rx.recv_timeout(SETTLE).is_ok() {}
             reload(&app);
+            forget_missing(&app);
             changed(&app);
         }
     });
@@ -226,6 +231,32 @@ fn reload(app: &AppHandle<AppRuntime>) {
     }
     STATE.lock().actions = actions.into_iter().map(Arc::new).collect();
     refresh(app);
+}
+
+/// Forgets the switches of files that are gone, so a new file with the same
+/// name starts off. Only run once the folder settles, since an editor can save
+/// by replacing the file.
+fn forget_missing(app: &AppHandle<AppRuntime>) {
+    let folder = folder();
+    if std::fs::read_dir(&folder).is_err() {
+        return;
+    }
+    let kept = |file: &String| {
+        !std::fs::symlink_metadata(folder.join(file))
+            .is_err_and(|err| err.kind() == std::io::ErrorKind::NotFound)
+    };
+    let state = app.state::<AppState>();
+    if state
+        .current_settings_unmasked()
+        .enabled_actions
+        .iter()
+        .all(kept)
+    {
+        return;
+    }
+    if let Err(err) = state.persist_settings_with(|_, next| next.enabled_actions.retain(kept)) {
+        tracing::warn!("Couldn't forget switches of removed actions: {err}");
+    }
 }
 
 /// Updates what the triggers use after the actions or their switches change,
@@ -274,17 +305,17 @@ fn resolve(actions: &[Arc<Action>], settings: &UserSettings, every: bool) -> Res
         .iter()
         .map(|action| Row {
             enabled: settings.enabled_actions.contains(&action.file),
-            problems: action.problems.clone(),
+            problems: [&action.problems[..], &action.header.notes].concat(),
             shortcut_problems: action
                 .header
                 .shortcuts
                 .iter()
-                .map(|line| match line.hotkey {
-                    None => Some(format!("{} isn't a shortcut Glimpse can use", line.text)),
-                    Some(hotkey) if own.iter().any(|o| hotkeys::shortcuts_conflict(o, &hotkey)) => {
+                .map(|line| match &line.hotkey {
+                    Err(problem) => Some(problem.clone()),
+                    Ok(hotkey) if own.iter().any(|o| hotkeys::shortcuts_conflict(o, hotkey)) => {
                         Some("Used by a Glimpse shortcut".to_string())
                     }
-                    Some(_) => None,
+                    Ok(_) => None,
                 })
                 .collect(),
         })
@@ -298,8 +329,10 @@ fn resolve(actions: &[Arc<Action>], settings: &UserSettings, every: bool) -> Res
     let mut own_phrases = Vec::new();
     for (index, action) in actions.iter().enumerate().filter(|(index, _)| live[*index]) {
         for (line_index, line) in action.header.shortcuts.iter().enumerate() {
-            let Some(hotkey) = line
+            let Some(&hotkey) = line
                 .hotkey
+                .as_ref()
+                .ok()
                 .filter(|_| rows[index].shortcut_problems[line_index].is_none())
             else {
                 continue;
@@ -472,10 +505,13 @@ pub(crate) fn key_listens(key: Hotkey) -> bool {
 /// A running insert action.
 #[derive(Default)]
 struct Hold {
-    /// Set by a shortcut press while the run holds the pill.
+    /// Set by a shortcut press that stops the run.
     stop: AtomicBool,
     /// The pill shows Processing for this run.
     pill: AtomicBool,
+    /// The action key whose press started the run.
+    key: Option<Hotkey>,
+    run: String,
 }
 
 #[cfg(target_os = "macos")]
@@ -494,16 +530,29 @@ pub(crate) fn holds_pill() -> bool {
         .any(|hold| hold.pill.load(Ordering::SeqCst))
 }
 
-/// A shortcut press stops the insert actions holding the pill. False when none does.
-pub(crate) fn stop_holding() -> bool {
+/// A shortcut press stops the insert actions holding the pill, or for an
+/// action key, the runs its presses started. False when none does.
+pub(crate) fn stop_holding(key: Option<Hotkey>) -> bool {
     let mut stopped = false;
     for hold in HOLDS.lock().iter() {
-        if hold.pill.load(Ordering::SeqCst) {
+        let stops = match key {
+            Some(key) => hold.key == Some(key),
+            None => hold.pill.load(Ordering::SeqCst),
+        };
+        if stops {
             hold.stop.store(true, Ordering::SeqCst);
             stopped = true;
         }
     }
     stopped
+}
+
+fn caller_holds_pill(caller: Option<&str>) -> bool {
+    let callers = record::running_ids(caller);
+    HOLDS
+        .lock()
+        .iter()
+        .any(|hold| hold.pill.load(Ordering::SeqCst) && callers.contains(&hold.run))
 }
 
 struct Holding {
@@ -512,8 +561,12 @@ struct Holding {
 }
 
 impl Holding {
-    fn new(app: &AppHandle<AppRuntime>) -> Self {
-        let hold = Arc::new(Hold::default());
+    fn new(app: &AppHandle<AppRuntime>, key: Option<Hotkey>, run: &str) -> Self {
+        let hold = Arc::new(Hold {
+            key,
+            run: run.to_string(),
+            ..Hold::default()
+        });
         HOLDS.lock().push(Arc::clone(&hold));
         Self {
             app: app.clone(),
@@ -525,7 +578,9 @@ impl Holding {
 impl Drop for Holding {
     fn drop(&mut self) {
         HOLDS.lock().retain(|hold| !Arc::ptr_eq(hold, &self.hold));
-        crate::pill::collapse_expanded_pill(&self.app);
+        if self.hold.pill.load(Ordering::SeqCst) {
+            crate::pill::collapse_expanded_pill(&self.app);
+        }
     }
 }
 
@@ -535,8 +590,8 @@ enum PillUse {
     None,
     /// The dictation it came from holds the pill.
     Dictation,
-    /// A press or `actions run` without dictation; a press of this kind stops it.
-    Press(Option<ShortcutAction>),
+    /// A press of an action key, or `actions run`, without dictation.
+    Press(Option<ShortcutAction>, Option<Hotkey>),
 }
 
 pub(crate) fn set_pill_text(app: &AppHandle<AppRuntime>, text: &str) -> Result<(), String> {
@@ -773,18 +828,18 @@ impl Run {
         live.begin();
 
         let state = app.state::<AppState>();
-        let holding =
-            (self.action.header.insert && pill != PillUse::None).then(|| Holding::new(app));
-        let origin = match pill {
-            PillUse::Press(origin) => origin,
-            _ => state.pill().shortcut_origin(),
+        let (origin, key) = match pill {
+            PillUse::Press(origin, key) => (origin, key),
+            _ => (state.pill().shortcut_origin(), None),
         };
+        let holding = (self.action.header.insert && pill != PillUse::None)
+            .then(|| Holding::new(app, key, &live.id));
         // Whether this run took the pill itself, and so hands it back.
         let owned = Cell::new(false);
         let released = Cell::new(false);
         if let Some(holding) = &holding {
             let held = match pill {
-                PillUse::Press(origin) => state.pill().hold_for_action(app, origin),
+                PillUse::Press(..) => state.pill().hold_for_action(app, origin),
                 _ => true,
             };
             holding.hold.pill.store(held, Ordering::SeqCst);
@@ -899,7 +954,27 @@ impl Run {
                     succeeded(app, name);
                 }
                 live.output(stdout.trim());
-                Some(self.deliver(app, live, stdout.trim()))
+                // An insert without the pill lets the dictation or run using it insert
+                // first, unless a run waiting on this one holds it.
+                let turn = holding.as_ref().is_none_or(|holding| {
+                    loop {
+                        let busy = !holding.hold.pill.load(Ordering::SeqCst)
+                            && !caller_holds_pill(self.caller.as_deref())
+                            && (matches!(
+                                state.pill().status(),
+                                PillStatus::Listening | PillStatus::Processing
+                            ) || crate::assistive::paste_settling());
+                        if !busy {
+                            break true;
+                        }
+                        if watch() {
+                            live.ended("stopped", None, "");
+                            break false;
+                        }
+                        std::thread::sleep(run::POLL);
+                    }
+                });
+                turn.then(|| self.deliver(app, live, stdout.trim()))
             }
         };
         if owned.get()
@@ -1010,9 +1085,6 @@ impl Run {
         // `Glimpse` or `GLIMPSE.EXE` from a script would start the app instead of the CLI.
         #[cfg(target_os = "windows")]
         run::set_var(&mut env, "GLIMPSE_CLI_SHIM", "1".into());
-        if let Ok(exe) = std::env::current_exe() {
-            run::set_var(&mut env, "GLIMPSE_APP_EXECUTABLE", exe.into_os_string());
-        }
         for (name, value) in &self.vars {
             // A NUL can't be passed in an environment variable.
             run::set_var(&mut env, name, value.replace('\0', "").into());
@@ -1340,7 +1412,7 @@ pub(crate) fn press(app: &AppHandle<AppRuntime>, key: Hotkey, origin: ShortcutAc
             id: None,
             app_name: context.map(|context| context.app_name),
         };
-        run.perform(&app, &|| false, PillUse::Press(Some(origin)));
+        run.perform(&app, &|| false, PillUse::Press(Some(origin), Some(key)));
     });
 }
 
@@ -1488,7 +1560,7 @@ pub(crate) fn run_named(app: &AppHandle<AppRuntime>, input: RunInput) -> Result<
         id: None,
         app_name: context.map(|context| context.app_name),
     };
-    Ok(run.perform(app, &|| false, PillUse::Press(None)).1)
+    Ok(run.perform(app, &|| false, PillUse::Press(None, None)).1)
 }
 
 /// The last run of the action, from any trigger.
@@ -1502,15 +1574,33 @@ pub(crate) fn last_run(name: &str) -> Result<RunRecord, String> {
         .ok_or_else(|| format!("{name} hasn't run since Glimpse started."))
 }
 
+/// Keeps the item's events from starting `actions`, the one that imported
+/// it and those that ran it, which would otherwise run again on every item.
+pub(crate) fn imported(id: &str, actions: Vec<String>) {
+    STATE.lock().imported.insert(id.to_string(), actions);
+}
+
+pub(crate) fn forget_import(id: &str) {
+    STATE.lock().imported.remove(id);
+}
+
 /// Runs the switched-on actions with an `@glimpse.on` line for `event`.
 pub(crate) fn fire_event(app: &AppHandle<AppRuntime>, event: &'static str, id: &str) {
-    let listeners: Vec<Arc<Action>> = STATE
-        .lock()
-        .actions
-        .iter()
-        .filter(|action| action.header.events.iter().any(|on| on == event))
-        .cloned()
-        .collect();
+    let listeners: Vec<Arc<Action>> = {
+        let state = STATE.lock();
+        state
+            .actions
+            .iter()
+            .filter(|action| {
+                action.header.events.iter().any(|on| on == event)
+                    && !state
+                        .imported
+                        .get(id)
+                        .is_some_and(|importers| importers.contains(&action.name))
+            })
+            .cloned()
+            .collect()
+    };
     if listeners.is_empty() {
         return;
     }
@@ -1643,7 +1733,9 @@ pub(crate) fn list(app: &AppHandle<AppRuntime>, refresh: bool) -> ActionList {
         })
         .collect();
     ActionList {
-        folder: state.data_dir.join("actions").display().to_string(),
+        folder: crate::data_export::visible_path(state.data_dir.join("actions"))
+            .display()
+            .to_string(),
         actions,
     }
 }
@@ -1684,7 +1776,7 @@ pub fn set_action_enabled(
     if enabled {
         licensed(&app)?;
     }
-    find_file(&file)?;
+    let action = find_file(&file)?;
     app.state::<AppState>()
         .persist_settings_with(|_, next| {
             next.enabled_actions.retain(|enabled| *enabled != file);
@@ -1693,6 +1785,9 @@ pub fn set_action_enabled(
             }
         })
         .map_err(|err| err.to_string())?;
+    if !enabled {
+        stop(&action.name)?;
+    }
     refresh(&app);
     changed(&app);
     Ok(())
@@ -1711,8 +1806,7 @@ pub fn set_action_shortcut(
         "smart" | "hold" | "toggle" => behavior.as_str(),
         _ => return Err(format!("Unknown behavior {behavior}")),
     };
-    let hotkey = hotkeys::parse_shortcut(&shortcut).map_err(|err| err.to_string())?;
-    hotkeys::validate_recording_shortcut(&hotkey).map_err(|err| err.to_string())?;
+    let hotkey = header::hotkey(&shortcut)?;
     let settings = app.state::<AppState>().current_settings_unmasked();
     if own_hotkeys(&settings)
         .iter()
@@ -1766,32 +1860,39 @@ fn ensure_folder(app: &AppHandle<AppRuntime>) -> Result<PathBuf, String> {
 pub fn open_actions_folder(app: AppHandle<AppRuntime>) -> Result<(), String> {
     let folder = ensure_folder(&app)?;
     app.opener()
-        .open_path(folder.to_string_lossy(), None::<&str>)
+        .open_path(
+            crate::data_export::visible_path(folder).to_string_lossy(),
+            None::<&str>,
+        )
         .map_err(|err| err.to_string())
 }
 
-/// Makes a script with starter header lines, `.sh` or `.ps1` unless the name
-/// has an extension, and shows it in Finder or File Explorer.
+/// Makes a `.sh` or `.ps1` script named `name` with starter header lines, and
+/// shows it in Finder or File Explorer.
 #[tauri::command]
 pub fn create_action_file(name: String, app: AppHandle<AppRuntime>) -> Result<(), String> {
     let name = name.trim();
-    if name.starts_with('.') || Path::new(name).file_name() != Some(name.as_ref()) {
+    if name.starts_with('.')
+        || Path::new(name).file_name() != Some(name.as_ref())
+        || cfg!(windows) && name.contains(['<', '>', ':', '"', '|', '?', '*'])
+    {
         return Err(format!("{name} can't be used as a file name"));
     }
-    let mut path = ensure_folder(&app)?.join(name);
-    if path.extension().is_none() {
-        path.set_extension(if cfg!(windows) { "ps1" } else { "sh" });
-    }
-    let file_name = path
-        .file_name()
-        .unwrap_or_default()
-        .to_string_lossy()
-        .into_owned();
+    // Extensions have no spaces, so "Email Dr. Lee" is all name.
+    let typed = Path::new(name).extension().is_some_and(|extension| {
+        !extension.is_empty() && !extension.to_string_lossy().contains(char::is_whitespace)
+    });
+    let file_name = if typed {
+        name.to_string()
+    } else {
+        format!("{name}.{}", if cfg!(windows) { "ps1" } else { "sh" })
+    };
+    let path = ensure_folder(&app)?.join(&file_name);
     if path.exists() {
         return Err(format!("{file_name} already exists"));
     }
-    // A script deleted outside Glimpse keeps its switch, which a new file with
-    // the same name would inherit.
+    // A script just deleted outside Glimpse can still have its switch, which a
+    // new file with the same name would inherit.
     app.state::<AppState>()
         .persist_settings_with(|_, next| {
             next.enabled_actions.retain(|enabled| *enabled != file_name)
@@ -1802,7 +1903,9 @@ pub fn create_action_file(name: String, app: AppHandle<AppRuntime>) -> Result<()
         .map_err(|err| err.to_string())?;
     reload(&app);
     changed(&app);
-    if let Err(err) = tauri_plugin_opener::reveal_item_in_dir(&path) {
+    if let Err(err) =
+        tauri_plugin_opener::reveal_item_in_dir(crate::data_export::visible_path(path))
+    {
         tracing::warn!("New action file was not revealed: {err}");
     }
     Ok(())
@@ -1816,7 +1919,8 @@ fn starter(path: &Path) -> String {
         .map(|extension| extension.to_string_lossy().to_ascii_lowercase())
         .unwrap_or_default();
     let comment = match extension.as_str() {
-        "js" | "mjs" | "cjs" => "//",
+        "js" | "mjs" | "cjs" | "ts" | "swift" | "go" | "rs" => "//",
+        "lua" | "sql" => "--",
         "cmd" | "bat" => "::",
         _ => "#",
     };
@@ -1824,19 +1928,23 @@ fn starter(path: &Path) -> String {
         .file_stem()
         .map(|stem| stem.to_string_lossy().into_owned())
         .unwrap_or_default();
+    // Windows PowerShell reads a script without a BOM in the system code page.
     format!(
-        "{comment} @glimpse.description {name}\n\
+        "{bom}{comment} @glimpse.description {name}\n\
          {comment} @glimpse.say run {phrase}\n\
          {comment} What you say after the phrase comes in on stdin, and what this prints shows as a toast.\n",
+        bom = if extension == "ps1" { "\u{feff}" } else { "" },
         phrase = name.to_lowercase(),
     )
 }
 
-/// Moves the script to the Trash and forgets its switch, so a new file with
-/// the same name starts off.
+/// Moves the script to the Trash, stops its runs and forgets its switch, so
+/// a new file with the same name starts off.
 #[tauri::command]
 pub fn trash_action_file(file: String, app: AppHandle<AppRuntime>) -> Result<(), String> {
-    crate::platform::move_to_trash(&find_file(&file)?.path).map_err(|err| err.to_string())?;
+    let action = find_file(&file)?;
+    stop(&action.name)?;
+    crate::platform::move_to_trash(&action.path).map_err(|err| err.to_string())?;
     app.state::<AppState>()
         .persist_settings_with(|_, next| next.enabled_actions.retain(|enabled| *enabled != file))
         .map_err(|err| err.to_string())?;
@@ -1849,5 +1957,8 @@ pub fn trash_action_file(file: String, app: AppHandle<AppRuntime>) -> Result<(),
 /// default app can run it.
 #[tauri::command]
 pub fn reveal_action_file(file: String) -> Result<(), String> {
-    tauri_plugin_opener::reveal_item_in_dir(&find_file(&file)?.path).map_err(|err| err.to_string())
+    tauri_plugin_opener::reveal_item_in_dir(crate::data_export::visible_path(
+        find_file(&file)?.path.clone(),
+    ))
+    .map_err(|err| err.to_string())
 }

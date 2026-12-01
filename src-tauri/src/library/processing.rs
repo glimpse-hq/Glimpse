@@ -105,6 +105,9 @@ pub(crate) fn create_item_from_path(
     };
 
     storage.insert_library_item(item.clone())?;
+    if !options.actions.is_empty() {
+        crate::actions::imported(&item.id, options.actions.clone());
+    }
     crate::actions::fire_event(app, "library.added", &item.id);
     Ok(item)
 }

@@ -144,6 +144,16 @@ fn handle_event(
     swallowed_modifiers: &Cell<Modifiers>,
     reenable_tap: &AtomicBool,
 ) -> CallbackResult {
+    // Keys Glimpse sends itself, like its paste, must not count as shortcut presses.
+    if matches!(
+        event_type,
+        CGEventType::KeyDown | CGEventType::KeyUp | CGEventType::FlagsChanged
+    ) && event.get_integer_value_field(EventField::EVENT_SOURCE_UNIX_PROCESS_ID)
+        == i64::from(std::process::id())
+    {
+        return CallbackResult::Keep;
+    }
+
     let key_event = match event_type {
         CGEventType::KeyDown => key_event(event, true),
         CGEventType::KeyUp => key_event(event, false),

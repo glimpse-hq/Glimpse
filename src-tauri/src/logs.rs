@@ -225,7 +225,8 @@ pub(crate) async fn reveal_logs(app: AppHandle<AppRuntime>) -> Result<(), String
     })
     .await
     .map_err(|err| err.to_string())??;
-    tauri_plugin_opener::reveal_item_in_dir(visible_path(path)).map_err(|err| err.to_string())
+    tauri_plugin_opener::reveal_item_in_dir(crate::data_export::visible_path(path))
+        .map_err(|err| err.to_string())
 }
 
 fn recent_logs(dir: &Path) -> String {
@@ -264,25 +265,4 @@ fn recent_logs(dir: &Path) -> String {
         logs.drain(..tail_start);
     }
     logs
-}
-
-// Store builds write AppData into the package's own folder, which Explorer
-// can't see at the path the app uses.
-#[cfg(target_os = "windows")]
-fn visible_path(path: PathBuf) -> PathBuf {
-    let (Some(cache), Some(local)) = (
-        crate::data_export::msix_local_cache_dir(),
-        std::env::var_os("LOCALAPPDATA"),
-    ) else {
-        return path;
-    };
-    match path.strip_prefix(local) {
-        Ok(rest) if cache.join("Local").join(rest).is_file() => cache.join("Local").join(rest),
-        _ => path,
-    }
-}
-
-#[cfg(target_os = "macos")]
-fn visible_path(path: PathBuf) -> PathBuf {
-    path
 }

@@ -585,18 +585,30 @@ pub fn paste_text(text: &str) -> Result<()> {
         return Err(ElevatedTarget.into());
     }
 
-    let backup = ClipboardBackup::capture(&mut clipboard);
+    let generation = {
+        let mut pending = PASTE_BACKUP.lock();
+        if pending.1.is_none() {
+            pending.1 = Some(ClipboardBackup::capture(&mut clipboard));
+        }
+        pending.0 += 1;
+        pending.0
+    };
 
     let inserted_text = text.to_string();
-    set_text_excluding_history(&mut clipboard, inserted_text.clone())?;
-
-    thread::sleep(Duration::from_millis(10));
-
-    let paste_result = send_shortcut_keystroke(PASTE_KEY);
+    let paste_result =
+        set_text_excluding_history(&mut clipboard, inserted_text.clone()).and_then(|()| {
+            thread::sleep(Duration::from_millis(10));
+            send_shortcut_keystroke(PASTE_KEY)
+        });
 
     thread::spawn(move || {
         thread::sleep(Duration::from_millis(300));
-        if let Ok(mut clipboard) = Clipboard::new()
+        let mut pending = PASTE_BACKUP.lock();
+        if pending.0 != generation {
+            return;
+        }
+        if let Some(backup) = pending.1.take()
+            && let Ok(mut clipboard) = Clipboard::new()
             && should_restore_after_paste(&mut clipboard, &inserted_text)
         {
             backup.restore(&mut clipboard);
@@ -605,6 +617,16 @@ pub fn paste_text(text: &str) -> Result<()> {
 
     paste_result
 }
+
+/// A recent paste hasn't given the clipboard back yet, so its app may still be reading it.
+pub(crate) fn paste_settling() -> bool {
+    PASTE_BACKUP.lock().1.is_some()
+}
+
+// Overlapping pastes, like an action's beside a dictation's, keep the clipboard
+// from before the first, and only the last one restores it.
+static PASTE_BACKUP: parking_lot::Mutex<(u64, Option<ClipboardBackup>)> =
+    parking_lot::Mutex::new((0, None));
 
 pub fn copy_text_to_clipboard(text: &str) -> Result<()> {
     let mut clipboard = Clipboard::new().map_err(|e| anyhow!("Failed to access clipboard: {e}"))?;
