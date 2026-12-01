@@ -188,7 +188,7 @@ const ModelsTab = ({
     name: speakersLabel,
     alwaysOn: true,
     facts:
-      !diarizerInstalled && diarizerDownload?.status === "error"
+      diarizerDownload?.status === "error"
         ? diarizerDownload.reason
           ? downloadFailureLabel(diarizerDownload.reason)
           : diarizerDownload.message
@@ -199,7 +199,7 @@ const ModelsTab = ({
     size: diarizerDownloading
       ? `${Math.round(diarizerDownload.percent)}%`
       : formatModelSize(diarizerModel.size_mb),
-    factsWarning: !diarizerInstalled && diarizerDownload?.status === "error",
+    factsWarning: diarizerDownload?.status === "error",
     action: (
       <ModelFileButton
         installed={diarizerInstalled}
