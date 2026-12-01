@@ -386,8 +386,20 @@ pub async fn download_model_now(
     let cancel_token = state.create_download_token(&model)?;
     let _download_guard = std::mem::DropGuard::new(model.clone(), |model| {
         refresh_model_readiness(&app, &model);
-        crate::pill::take_model_ready_announcement(&model);
-        app.state::<crate::AppState>().clear_download_token(&model);
+        let state = app.state::<crate::AppState>();
+        // Cleared first, so a notice requested from now on can't be missed.
+        state.clear_download_token(&model);
+        if crate::pill::take_model_ready_announcement(&model)
+            && state.ready_models.lock().contains(&model)
+            && super::selected_model(&state.current_settings()) == model
+        {
+            crate::toast::show(
+                &app,
+                "success",
+                None,
+                &crate::toast::native(&app, "native.toast.model_ready"),
+            );
+        }
     });
     let progress_app = app.clone();
     let files: Vec<(String, Option<u64>)> = spec
@@ -501,16 +513,6 @@ pub async fn download_model_now(
     }
 
     crate::tray::refresh_menus(&app, &settings);
-    if crate::pill::take_model_ready_announcement(&status.id)
-        && super::selected_model(&settings) == status.id
-    {
-        crate::toast::show(
-            &app,
-            "success",
-            None,
-            &crate::toast::native(&app, "native.toast.model_ready"),
-        );
-    }
 
     Ok(map_status(status, &manager))
 }

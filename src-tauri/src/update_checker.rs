@@ -398,31 +398,29 @@ pub fn maybe_show_update_toast(app: &AppHandle<AppRuntime>, state: &SharedUpdate
         return false;
     }
 
-    let (should_show, new_version) = {
+    let version = {
         let guard = state.lock();
-        (
-            guard.should_show_toast(),
-            guard.available_version().cloned(),
-        )
+        if !guard.should_show_toast() {
+            return false;
+        }
+        guard.available_version().cloned().unwrap_or_default()
     };
-
-    if !should_show {
-        return false;
-    }
 
     state.lock().mark_toast_shown();
+    show_update_toast(app, &version);
+    true
+}
 
+pub(crate) fn show_update_toast(app: &AppHandle<AppRuntime>, version: &str) {
     let current_version = env!("CARGO_PKG_VERSION");
-    let message = match new_version {
-        Some(ref v) => format!("v{current_version} → v{v}"),
-        None => toast::native(app, "native.toast.update_available"),
-    };
-
     toast::emit_toast(
         app,
         toast::Payload {
             toast_type: "update".to_string(),
-            message,
+            message: format!(
+                "{}\n{current_version} \u{2192} {version}",
+                toast::native(app, "native.toast.has_update")
+            ),
             auto_dismiss: Some(false),
             action: Some(crate::toast::Action::OpenSettings(
                 crate::tray::SettingsPage::About,
@@ -431,8 +429,6 @@ pub fn maybe_show_update_toast(app: &AppHandle<AppRuntime>, state: &SharedUpdate
             ..Default::default()
         },
     );
-
-    true
 }
 
 #[derive(Serialize)]

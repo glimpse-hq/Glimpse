@@ -259,6 +259,8 @@ pub(crate) fn complete_onboarding(
     }
     state.emit_settings_changed(app, &next);
 
+    pill::announce_model_ready_if_downloading(state, crate::speech::selected_model(&next));
+
     let smart_shortcut = next
         .shortcut_bindings
         .smart

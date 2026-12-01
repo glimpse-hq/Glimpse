@@ -1911,6 +1911,11 @@ msgstr "نموذج Whisper محلي، متعدد اللغات ويدعم الق�
 #~ msgstr ""
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+#~ msgid "native.toast.update_available"
+#~ msgstr "يتوفر تحديث."
+
+#. js-lingui-explicit-id
 #: src/features/onboarding/FirstDictationGuide.tsx
 msgid "onboarding.first_dictation.prompt"
 msgstr "«يحوّل Glimpse صوتي إلى نص.»"
@@ -4410,6 +4415,11 @@ msgstr "تعذّر على Glimpse نسخ هذا المحتوى مجدّدًا، 
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.toast.accessibility_paste"
 msgstr "تعذّر على Glimpse الكتابة لأن إمكانية الوصول معطّلة. النص موجود في الحافظة، يمكنك لصقه باستخدام Command-V."
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.toast.has_update"
+msgstr "يتوفر تحديث لـ Glimpse."
 
 #. js-lingui-explicit-id
 #: src/main.tsx
@@ -7869,11 +7879,6 @@ msgid "home.update_available"
 msgstr "يتوفر تحديث"
 
 #. js-lingui-explicit-id
-#: src/shared/lib/nativeMenuStrings.ts
-msgid "native.toast.update_available"
-msgstr "يتوفر تحديث."
-
-#. js-lingui-explicit-id
 #: src/features/updates/components/UpdateChecker.tsx
 msgid "updates.check_failed"
 msgstr "فشل التحقق من التحديثات"
@@ -8181,6 +8186,11 @@ msgstr "لا يلتقط الميكروفون أي صوت."
 #: src/features/onboarding/FirstDictationGuide.tsx
 msgid "onboarding.first_dictation.waiting.model"
 msgstr "لا يزال النموذج قيد التنزيل. يُرجى الانتظار."
+
+#. js-lingui-explicit-id
+#: src/features/onboarding/FirstDictationGuide.tsx
+msgid "onboarding.first_dictation.waiting.model_eta"
+msgstr "سيكون النموذج جاهزًا {eta}."
 
 #. js-lingui-explicit-id
 #: src/features/transcriptions/components/TranscriptionList.tsx

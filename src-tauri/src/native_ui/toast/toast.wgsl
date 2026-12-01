@@ -6,7 +6,7 @@ struct U {
   view: vec4f,       // window width pt, window height pt, pixels per pt, scroll pt
   card: vec4f,       // layout card x, y, width, height pt
   motion: vec4f,     // translate y pt, scale, scale origin y in window pt, opacity
-  fx: vec4f,         // blur pt, seconds since shown, twinkle (0 none, 1 cloud, 2 accent), marker opacity
+  fx: vec4f,         // blur pt, seconds since shown, twinkle strength (0 none), marker opacity
   border: vec4f,     // rgb, alpha
   marker: vec4f,     // x, y, width, height pt
   marker_color: vec4f, // rgb, kind (0 dot, 1 2x2 dot matrix)
@@ -28,7 +28,6 @@ const BORDER = 1.0;
 const GRAY_500 = vec3f(107.0, 114.0, 128.0) / 255.0;
 const WHITE = vec3f(1.0);
 const CLOUD = vec3f(251.0, 191.0, 36.0) / 255.0;
-const ACCENT = vec3f(143.0, 111.0, 247.0) / 255.0;
 const INFO_STRONG = vec3f(96.0, 165.0, 250.0) / 255.0;
 const SCROLL_THUMB = 0.1;
 const TWINKLE_COLS = 50.0;
@@ -138,7 +137,7 @@ fn revealed_text(c: vec2f, blur: f32) -> vec4f {
 fn twinkle(c: vec2f, px: f32) -> vec2f {
   let g = (c - u.card.xy - vec2f(BORDER)) / TWINKLE_PITCH;
   let cell = floor(g);
-  if (u.fx.z < 0.5 || any(cell < vec2f(0.0)) || cell.x >= TWINKLE_COLS || cell.y >= TWINKLE_ROWS) {
+  if (u.fx.z <= 0.0 || any(cell < vec2f(0.0)) || cell.x >= TWINKLE_COLS || cell.y >= TWINKLE_ROWS) {
     return vec2f(0.0);
   }
   if (hash(cell, 1u) > 0.4) {
@@ -154,7 +153,7 @@ fn twinkle(c: vec2f, px: f32) -> vec2f {
   let blur = max(2.0 * k, px);
   let glow = k * (1.0 - smoothstep(-blur * 0.5, blur, d));
   let a = 1.0 - (1.0 - cover(d, px)) * (1.0 - glow);
-  return vec2f(a * mix(0.15, 0.7, k) * 0.6, 1.0);
+  return vec2f(a * mix(0.15, 0.7, k) * 0.6 * u.fx.z, 1.0);
 }
 
 @fragment
@@ -207,8 +206,7 @@ fn fs(@builtin(position) frag: vec4f) -> @location(0) vec4f {
 
   let tw = twinkle(c, px);
   if (tw.y > 0.0) {
-    let tc = select(CLOUD, ACCENT, u.fx.z > 1.5);
-    col = over(col, tc, tw.x);
+    col = over(col, CLOUD, tw.x);
   }
 
   let close_color = select(GRAY_500, WHITE, u.close.w > 0.5);

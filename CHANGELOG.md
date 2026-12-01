@@ -24,8 +24,10 @@
 - The pill and notices use under a third of the CPU they did, and less memory, while you dictate.
 - While Glimpse transcribes, the pill's dots are a little squarer.
 - A notice's close and copy buttons sit together in its top corner.
+- The update notice is in Glimpse's colors and says it's Glimpse that has an update, above the version you're on and the new one.
 - Short dictations with Parakeet on Windows take about half the time on NVIDIA graphics and 40% less on Intel graphics.
 - The Library opens faster.
+- While your speech model downloads during setup, the first dictation step shows how long is left. If you finish setup first, Glimpse tells you when the model is ready.
 - The Library groups items by day, shows recordings you haven't named by their time, and shows the matching words when you search. Cards show how each transcript begins.
 - System Audio on the Record screen shows the apps it records as their icons, and dims one that isn't playing anything.
 - Every screen now lines up on the same margins, and Start Recording sits between Pause and Bookmark.

@@ -311,11 +311,17 @@ export default function OnboardingScreen({
     [],
   );
 
+  // A resumed download starts partway, so the rate counts from its first report.
+  const downloadBaseline = useRef<
+    Record<string, { at: number; percent: number }>
+  >({});
   useModelDownloadEvents({
     onProgress: (payload) => {
+      const percent = Math.min(100, Math.max(0, Math.round(payload.percent)));
+      downloadBaseline.current[payload.model] ??= { at: Date.now(), percent };
       updateDownloadStatus(payload.model, {
         status: "downloading",
-        percent: Math.min(100, Math.max(0, Math.round(payload.percent))),
+        percent,
         file: payload.file,
         verifying: payload.verifying,
         fileIndex: payload.file_index,
@@ -323,10 +329,12 @@ export default function OnboardingScreen({
       });
     },
     onComplete: ({ model }) => {
+      delete downloadBaseline.current[model];
       updateDownloadStatus(model, { status: "complete", percent: 100 });
       void refreshModelStatus(queryClient, model);
     },
     onError: ({ model, error, reason }) => {
+      delete downloadBaseline.current[model];
       updateDownloadStatus(model, {
         status: "error",
         percent: 0,
@@ -335,6 +343,7 @@ export default function OnboardingScreen({
       });
     },
     onCancelled: ({ model }) => {
+      delete downloadBaseline.current[model];
       updateDownloadStatus(model, { status: "cancelled", percent: 0 });
       void refreshModelStatus(queryClient, model);
     },
@@ -774,6 +783,16 @@ export default function OnboardingScreen({
     !selectedModelReady && speechModelState?.status === "error"
       ? speechModelState
       : null;
+  const speechBaseline = downloadBaseline.current[selectedModel];
+  const speechSecondsLeft =
+    !selectedModelReady &&
+    speechModelState?.status === "downloading" &&
+    speechBaseline &&
+    speechModelState.percent - speechBaseline.percent >= 1
+      ? (((Date.now() - speechBaseline.at) / 1000) *
+          (100 - speechModelState.percent)) /
+        (speechModelState.percent - speechBaseline.percent)
+      : null;
   const practiceModelState = selectedModelReady
     ? "ready"
     : speechModelFailure
@@ -926,6 +945,7 @@ export default function OnboardingScreen({
             smartShortcut={ctx.smartShortcut}
             onSetShortcut={applySmartShortcut}
             modelState={practiceModelState}
+            modelSecondsLeft={speechSecondsLeft}
             speechModelError={speechModelError}
             onRetrySpeechModel={retrySpeechModel}
             practiceText={ctx.practiceText}

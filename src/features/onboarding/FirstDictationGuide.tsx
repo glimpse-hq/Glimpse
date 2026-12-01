@@ -44,6 +44,7 @@ interface FirstDictationGuideProps {
   smartShortcut: string;
   onSetShortcut: (shortcut: string) => void | Promise<void>;
   modelState: "ready" | "downloading" | "failed";
+  modelSecondsLeft: number | null;
   speechModelError: string | null;
   onRetrySpeechModel: () => void;
   practiceText: string;
@@ -57,6 +58,7 @@ export default function FirstDictationGuide({
   smartShortcut,
   onSetShortcut,
   modelState,
+  modelSecondsLeft,
   speechModelError,
   onRetrySpeechModel,
   practiceText: initialText,
@@ -64,7 +66,7 @@ export default function FirstDictationGuide({
   isFinishing,
   completionError,
 }: FirstDictationGuideProps) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const holdingRef = useRef(false);
   const [completedDictation, setCompletedDictation] = useState(
     initialText !== "",
@@ -229,7 +231,20 @@ export default function FirstDictationGuide({
     id: "onboarding.first_dictation.waiting.v5",
     message: "Press the shortcut above, or hold the button below.",
   });
-  if (modelState === "downloading") {
+  if (modelState === "downloading" && modelSecondsLeft !== null) {
+    const timeFormat = new Intl.RelativeTimeFormat(i18n.locale);
+    const eta =
+      modelSecondsLeft < 60
+        ? timeFormat.format(
+            Math.max(5, Math.ceil(modelSecondsLeft / 5) * 5),
+            "second",
+          )
+        : timeFormat.format(Math.ceil(modelSecondsLeft / 60), "minute");
+    waitingMessage = t({
+      id: "onboarding.first_dictation.waiting.model_eta",
+      message: `Your model will be ready ${eta}.`,
+    });
+  } else if (modelState === "downloading") {
     waitingMessage = t({
       id: "onboarding.first_dictation.waiting.model",
       message: "Your model is still downloading. Please wait.",

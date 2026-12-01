@@ -1911,6 +1911,11 @@ msgstr "स्थानीय Whisper मॉडल, बहुभाषी और
 #~ msgstr ""
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+#~ msgid "native.toast.update_available"
+#~ msgstr "अपडेट उपलब्ध है।"
+
+#. js-lingui-explicit-id
 #: src/features/onboarding/FirstDictationGuide.tsx
 msgid "onboarding.first_dictation.prompt"
 msgstr "\"Glimpse मेरी आवाज़ को टेक्स्ट में बदल देता है।\""
@@ -4410,6 +4415,11 @@ msgstr "Glimpse इसे फिर से ट्रांसक्राइब 
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.toast.accessibility_paste"
 msgstr "Glimpse इसे टाइप नहीं कर सका क्योंकि सुगम्यता पहुँच बंद है। आपका टेक्स्ट क्लिपबोर्ड पर है, इसलिए आप इसे Command-V से पेस्ट कर सकते हैं।"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.toast.has_update"
+msgstr "Glimpse के लिए अपडेट उपलब्ध है।"
 
 #. js-lingui-explicit-id
 #: src/main.tsx
@@ -7869,11 +7879,6 @@ msgid "home.update_available"
 msgstr "अपडेट उपलब्ध है"
 
 #. js-lingui-explicit-id
-#: src/shared/lib/nativeMenuStrings.ts
-msgid "native.toast.update_available"
-msgstr "अपडेट उपलब्ध है।"
-
-#. js-lingui-explicit-id
 #: src/features/updates/components/UpdateChecker.tsx
 msgid "updates.check_failed"
 msgstr "अपडेट जाँच विफल हुई"
@@ -8181,6 +8186,11 @@ msgstr "आपके माइक्रोफ़ोन से कोई आव�
 #: src/features/onboarding/FirstDictationGuide.tsx
 msgid "onboarding.first_dictation.waiting.model"
 msgstr "आपका मॉडल अभी भी डाउनलोड हो रहा है। कृपया प्रतीक्षा करें।"
+
+#. js-lingui-explicit-id
+#: src/features/onboarding/FirstDictationGuide.tsx
+msgid "onboarding.first_dictation.waiting.model_eta"
+msgstr "आपका मॉडल {eta} तैयार हो जाएगा।"
 
 #. js-lingui-explicit-id
 #: src/features/transcriptions/components/TranscriptionList.tsx
