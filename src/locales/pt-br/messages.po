@@ -68,6 +68,11 @@ msgid "Local Whisper model with multilingual support and dictionary support."
 msgstr "Modelo Whisper local, multilíngue e com suporte ao dicionário."
 
 #. js-lingui-explicit-id
+#: src/shared/lib/modelDescriptionStrings.ts
+#~ msgid "Cleans up dictation on this computer."
+#~ msgstr ""
+
+#. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
 #~ msgid "native.toast.trial_days_left.v2"
 #~ msgstr "Restam {days} dias no teste. O ditado continua gratuito. Depois, Biblioteca, Modo de gravação e Personalização exigem o Glimpse Plus."
@@ -764,6 +769,11 @@ msgstr "Modelo Whisper local, multilíngue e com suporte ao dicionário."
 #~ msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/settings/components/ModelList.tsx
+#~ msgid "settings.models.in_use"
+#~ msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/onboarding/FirstDictationGuide.tsx
 msgid "onboarding.first_dictation.prompt"
 msgstr "“O Glimpse transforma minha voz em texto.”"
@@ -797,6 +807,14 @@ msgstr "{0, plural, one {# ditado} many {# ditados} other {# ditados}} · {1, pl
 #: src/features/library/components/LibraryImportModal.tsx
 msgid "library.import.summary.file_count"
 msgstr "{0, plural, one {# arquivo} many {# arquivos} other {# arquivos}}"
+
+#. js-lingui-explicit-id
+#. placeholder {0}: cleanupModel.supported_languages.length
+#. placeholder {0}: stats.langCount
+#: src/features/settings/components/useCleanupModels.tsx
+#: src/features/settings/components/useSpeechModels.tsx
+msgid "settings.models.language_count"
+msgstr ""
 
 #. js-lingui-explicit-id
 #. placeholder {0}: previewForApp.replacementsCount
@@ -1582,7 +1600,7 @@ msgstr "Cancelar"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/ModelCatalog.tsx
-#: src/features/settings/components/tabs/ModelsTab.tsx
+#: src/features/settings/components/ModelChoice.tsx
 msgid "model_picker.cancel"
 msgstr "Cancelar"
 
@@ -2729,8 +2747,7 @@ msgstr "Para baixo"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/ModelCatalog.tsx
-#: src/features/settings/components/tabs/ModelsTab.tsx
-#: src/features/settings/components/useCleanupModels.tsx
+#: src/features/settings/components/ModelChoice.tsx
 msgid "model_picker.download"
 msgstr "Baixar"
 
@@ -3636,6 +3653,11 @@ msgstr "Saiba quem disse o quê"
 #: src/features/recording/components/LiveView.tsx
 msgid "live.prefs.text_size.large"
 msgstr "G"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/ModelsTab.tsx
+msgid "settings.models.speakers.detail"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AppTab.tsx

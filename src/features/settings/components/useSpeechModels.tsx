@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import { AnimatePresence } from "framer-motion";
 import {
@@ -18,8 +19,14 @@ import {
   sortInstalledModels,
 } from "../../../shared/lib/modelStats";
 import { showErrorToast } from "../../../shared/lib/errorToast";
-import { hasModelCapability } from "../../../shared/lib/modelCapabilities";
-import { MODEL_CAPABILITY_ORDER } from "../../../shared/ui/ModelCapabilityIcon";
+import {
+  hasModelCapability,
+  MODEL_CAPABILITY_TIMESTAMPS,
+} from "../../../shared/lib/modelCapabilities";
+import {
+  capabilityCopy,
+  MODEL_CAPABILITY_ORDER,
+} from "../../../shared/ui/ModelCapabilityIcon";
 import { setLocalModelAuto } from "../models-api";
 import {
   resolveLocalFallbackModel,
@@ -28,7 +35,7 @@ import {
   useModelRecommendation,
 } from "../models-queries";
 import { useSettings } from "../queries";
-import { DeleteModelButton, type ModelChoice } from "./ModelChoice";
+import { DeleteModelButton, hostOf, type ModelChoice } from "./ModelChoice";
 import ProviderSheet, {
   ProviderSheetButton,
   type ProviderChoice,
@@ -177,50 +184,63 @@ const useSpeechModels = ({
   )?.label;
   const percent = Math.round(download?.percent ?? 0);
 
-  const facts = (item: ModelInfo) => {
+  // Nearly every model has timestamps, so the list leaves them out.
+  const capabilities = (item: ModelInfo) =>
+    MODEL_CAPABILITY_ORDER.filter(
+      (capability) =>
+        capability !== MODEL_CAPABILITY_TIMESTAMPS &&
+        hasModelCapability(item, capability),
+    ).map((capability) => capabilityCopy(capability).label);
+  const join = (parts: (string | null | false | undefined)[]) =>
+    parts.filter(Boolean).join("  ·  ");
+
+  const modelCard = (item: ModelInfo): ModelChoice => {
     const unsupportedLanguage = unsupportedLanguageOf(item);
-    return [
-      unsupportedLanguage
-        ? t({
-            id: "model_picker.language_unsupported",
-            message: `Doesn't support ${unsupportedLanguage}`,
-          })
-        : deriveModelStats(item).englishOnly
-          ? t({ id: "model_picker.english", message: "English" })
-          : null,
-      isBuiltInModel(item)
+    const stats = deriveModelStats(item);
+    const builtIn = isBuiltInModel(item);
+    return {
+      id: `speech:${item.key}`,
+      name: item.label,
+      facts: join([
+        unsupportedLanguage
+          ? t({
+              id: "model_picker.language_unsupported",
+              message: `Doesn't support ${unsupportedLanguage}`,
+            })
+          : stats.englishOnly
+            ? t({ id: "model_picker.english", message: "English" })
+            : t({
+                id: "settings.models.language_count",
+                message: plural(stats.langCount, {
+                  one: "# language",
+                  other: "# languages",
+                }),
+              }),
+        ...capabilities(item),
+        // Cloud speech runs first; this model takes over when it fails.
+        cloud &&
+          item.key === localInUse?.key &&
+          t({ id: "settings.models.card.fallback", message: "Fallback" }),
+        !item.downloadable &&
+          t({ id: "settings.models.installed.legacy", message: "Legacy" }),
+      ]),
+      size: builtIn
         ? t({ id: "model_picker.built_in", message: "Built in" })
         : formatModelSize(
             modelSizeMb(item, Boolean(modelStatus[item.key]?.ane_installed)),
           ),
-      // Cloud speech runs first; this model takes over when it fails.
-      cloud && item.key === localInUse?.key
-        ? t({ id: "settings.models.card.fallback", message: "Fallback" })
-        : null,
-      item.downloadable
-        ? null
-        : t({ id: "settings.models.installed.legacy", message: "Legacy" }),
-    ]
-      .filter(Boolean)
-      .join("  ·  ");
+      factsWarning:
+        !cloud &&
+        item.key === localInUse?.key &&
+        unsupportedLanguageOf(item) !== null,
+      onSelect: () => void choose(item.key),
+      action: builtIn ? undefined : (
+        <DeleteModelButton onDelete={() => onDelete(item.key)} />
+      ),
+    };
   };
-
-  const modelCard = (item: ModelInfo): ModelChoice => ({
-    id: `speech:${item.key}`,
-    name: item.label,
-    capabilities: MODEL_CAPABILITY_ORDER.filter((capability) =>
-      hasModelCapability(item, capability),
-    ),
-    facts: facts(item),
-    factsWarning:
-      !cloud &&
-      item.key === localInUse?.key &&
-      unsupportedLanguageOf(item) !== null,
-    onSelect: () => void choose(item.key),
-    action: isBuiltInModel(item) ? undefined : (
-      <DeleteModelButton onDelete={() => onDelete(item.key)} />
-    ),
-  });
+  const providerEndpoint = endpoint.trim() || preset?.endpoint || "";
+  const providerModel = resolvedSpeechModel(provider, model);
   const providerCard: ModelChoice = {
     id: "speech:provider",
     name:
@@ -232,12 +252,7 @@ const useSpeechModels = ({
           }),
     facts:
       configReady && preset
-        ? [
-            resolvedSpeechModel(provider, model),
-            endpoint.trim() || preset.endpoint,
-          ]
-            .filter(Boolean)
-            .join("  ·  ")
+        ? join([providerModel, hostOf(providerEndpoint)])
         : t({ id: "settings.models.status.not_set_up", message: "Not set up" }),
     dimmed: !configReady,
     onSelect: configReady ? () => setEnabled(true) : () => setSheetOpen(true),

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import { AnimatePresence } from "framer-motion";
 import {
@@ -8,7 +9,10 @@ import {
   resolvedLlmEndpoint,
   type LlmProviderPreset,
 } from "../../../shared/lib/llmProviders";
-import { formatModelSize } from "../../../shared/lib/modelStats";
+import {
+  downloadFailureLabel,
+  formatModelSize,
+} from "../../../shared/lib/modelStats";
 import {
   languageName,
   languageSupportedByModel,
@@ -24,7 +28,7 @@ import {
   isLlmProviderReady,
   type useLanguageModelStatus,
 } from "../useLanguageModelStatus";
-import type { ModelChoice } from "./ModelChoice";
+import { hostOf, ModelFileButton, type ModelChoice } from "./ModelChoice";
 import ProviderSheet, {
   ProviderSheetButton,
   type ProviderChoice,
@@ -48,6 +52,8 @@ type CleanupModelsProps = {
   status: ReturnType<typeof useLanguageModelStatus>;
   downloadState: Record<string, DownloadEvent>;
   onDownload: (modelKey: string, ane?: boolean) => void;
+  onCancel: (modelKey: string) => void;
+  onDelete: (modelKey: string) => void;
 };
 
 const toChoice = (
@@ -82,6 +88,8 @@ const useCleanupModels = ({
   status,
   downloadState,
   onDownload,
+  onCancel,
+  onDelete,
 }: CleanupModelsProps) => {
   const { t, i18n } = useLingui();
   const cleanupModel = useCleanupModel().data;
@@ -145,12 +153,17 @@ const useCleanupModels = ({
   const cleanupModelBlocker = cleanupModelGpuUnsupported
     ? unsupported
     : cleanupModelInstalled === false
-      ? downloading
-        ? `${Math.round(cleanupDownload.percent)}%`
-        : t({
-            id: "settings.models.status.not_installed",
-            message: "Not installed",
-          })
+      ? t({
+          id: "settings.models.status.not_installed",
+          message: "Not installed",
+        })
+      : null;
+  // A failed download or delete, until the next one starts.
+  const cleanupError =
+    cleanupDownload?.status === "error"
+      ? cleanupDownload.reason
+        ? downloadFailureLabel(cleanupDownload.reason)
+        : cleanupDownload.message
       : null;
   const appleBlocker =
     appleAvailability === "not_enabled"
@@ -176,13 +189,15 @@ const useCleanupModels = ({
     )
       ? languageName(cleanupLanguages[0], i18n.locale)
       : null;
-  const builtIn = t({ id: "model_picker.built_in", message: "Built in" });
   const serviceId = service?.id ?? null;
 
   const notSetUp = t({
     id: "settings.models.status.not_set_up",
     message: "Not set up",
   });
+  const serviceEndpoint = service
+    ? resolvedLlmEndpoint(service.id, llmEndpoint)
+    : "";
   const cards: ModelChoice[] = [
     ...(showCleanupModel
       ? [
@@ -190,6 +205,7 @@ const useCleanupModels = ({
             id: "bonsai",
             name: "Glimpse C1.2 2B",
             facts:
+              cleanupError ??
               cleanupModelBlocker ??
               (chosenButBlocked("bonsai") && missingLanguage
                 ? t({
@@ -197,30 +213,41 @@ const useCleanupModels = ({
                     message: `Glimpse C1 doesn't support ${missingLanguage} yet.`,
                   })
                 : cleanupModel
-                  ? formatModelSize(cleanupModel.size_mb)
+                  ? t({
+                      id: "settings.models.language_count",
+                      message: plural(cleanupModel.supported_languages.length, {
+                        one: "# language",
+                        other: "# languages",
+                      }),
+                    })
                   : ""),
+            size: downloading
+              ? `${Math.round(cleanupDownload.percent)}%`
+              : cleanupModel
+                ? formatModelSize(cleanupModel.size_mb)
+                : undefined,
             factsWarning:
-              chosenButBlocked("bonsai") &&
-              (cleanupModelBlocker !== null || missingLanguage !== null),
+              cleanupError !== null ||
+              (chosenButBlocked("bonsai") &&
+                (cleanupModelBlocker !== null || missingLanguage !== null)),
             dimmed: cleanupModelBlocker !== null,
             onSelect:
               licenseGateActive && cleanupModelBlocker === null
                 ? () => select("bonsai")
                 : undefined,
-            action:
-              licenseGateActive &&
-              cleanupModel &&
-              cleanupModelInstalled === false &&
-              !cleanupModelGpuUnsupported &&
-              !downloading ? (
-                <button
-                  type="button"
-                  onClick={() => onDownload(cleanupModel.key, false)}
-                  className="ui-button-ghost h-6 whitespace-nowrap px-2 ui-text-meta font-medium"
-                >
-                  {t({ id: "model_picker.download", message: "Download" })}
-                </button>
-              ) : undefined,
+            action: cleanupModel ? (
+              <ModelFileButton
+                installed={cleanupModelInstalled === true}
+                downloading={downloading}
+                onDownload={
+                  licenseGateActive && !cleanupModelGpuUnsupported
+                    ? () => onDownload(cleanupModel.key, false)
+                    : undefined
+                }
+                onCancel={() => onCancel(cleanupModel.key)}
+                onDelete={() => onDelete(cleanupModel.key)}
+              />
+            ) : undefined,
           },
         ]
       : []),
@@ -236,7 +263,8 @@ const useCleanupModels = ({
                     message:
                       "Turn on Apple Intelligence in System Settings to use this.",
                   })
-                : (appleBlocker ?? builtIn),
+                : (appleBlocker ??
+                  t({ id: "model_picker.built_in", message: "Built in" })),
             factsWarning: chosenButBlocked("apple") && appleBlocker !== null,
             dimmed: appleBlocker !== null,
             onSelect:
@@ -257,9 +285,7 @@ const useCleanupModels = ({
             }),
       facts:
         service && serviceReady
-          ? [llmModel, resolvedLlmEndpoint(service.id, llmEndpoint)]
-              .filter(Boolean)
-              .join("  ·  ")
+          ? [llmModel, hostOf(serviceEndpoint)].filter(Boolean).join("  ·  ")
           : notSetUp,
       factsWarning:
         !serviceReady && serviceId !== null && chosenButBlocked(serviceId),

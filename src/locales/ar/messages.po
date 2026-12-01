@@ -74,6 +74,11 @@ msgid "Local Whisper model with multilingual support and dictionary support."
 msgstr "نموذج Whisper محلي، متعدد اللغات ويدعم القاموس."
 
 #. js-lingui-explicit-id
+#: src/shared/lib/modelDescriptionStrings.ts
+#~ msgid "Cleans up dictation on this computer."
+#~ msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/library/components/LibraryDetail.tsx
 #~ msgid "library.modal.copy.copied"
 #~ msgstr "تم النسخ"
@@ -1901,6 +1906,11 @@ msgstr "نموذج Whisper محلي، متعدد اللغات ويدعم الق�
 #~ msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/settings/components/ModelList.tsx
+#~ msgid "settings.models.in_use"
+#~ msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/onboarding/FirstDictationGuide.tsx
 msgid "onboarding.first_dictation.prompt"
 msgstr "«يحوّل Glimpse صوتي إلى نص.»"
@@ -1934,6 +1944,14 @@ msgstr "{0, plural, one {# إملاء} other {# إملاءات}} · {1, plural, 
 #: src/features/library/components/LibraryImportModal.tsx
 msgid "library.import.summary.file_count"
 msgstr "{0, plural, one {# ملف} other {# ملفات}}"
+
+#. js-lingui-explicit-id
+#. placeholder {0}: cleanupModel.supported_languages.length
+#. placeholder {0}: stats.langCount
+#: src/features/settings/components/useCleanupModels.tsx
+#: src/features/settings/components/useSpeechModels.tsx
+msgid "settings.models.language_count"
+msgstr ""
 
 #. js-lingui-explicit-id
 #. placeholder {0}: previewForApp.replacementsCount
@@ -2719,7 +2737,7 @@ msgstr "إلغاء"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/ModelCatalog.tsx
-#: src/features/settings/components/tabs/ModelsTab.tsx
+#: src/features/settings/components/ModelChoice.tsx
 msgid "model_picker.cancel"
 msgstr "إلغاء"
 
@@ -3866,8 +3884,7 @@ msgstr "أسفل"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/ModelCatalog.tsx
-#: src/features/settings/components/tabs/ModelsTab.tsx
-#: src/features/settings/components/useCleanupModels.tsx
+#: src/features/settings/components/ModelChoice.tsx
 msgid "model_picker.download"
 msgstr "تنزيل"
 
@@ -4773,6 +4790,11 @@ msgstr "اعرف من قال ماذا"
 #: src/features/recording/components/LiveView.tsx
 msgid "live.prefs.text_size.large"
 msgstr "L"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/ModelsTab.tsx
+msgid "settings.models.speakers.detail"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AppTab.tsx

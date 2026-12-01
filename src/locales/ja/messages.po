@@ -68,6 +68,11 @@ msgid "Local Whisper model with multilingual support and dictionary support."
 msgstr "ローカルのWhisperモデル。多言語と辞書に対応しています。"
 
 #. js-lingui-explicit-id
+#: src/shared/lib/modelDescriptionStrings.ts
+#~ msgid "Cleans up dictation on this computer."
+#~ msgstr ""
+
+#. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
 #~ msgid "native.toast.trial_days_left.v2"
 #~ msgstr "試用期間は残り{days}日です。音声入力は引き続き無料で使えます。終了後、ライブラリ、録音モード、パーソナライズにはGlimpse Plusが必要です。"
@@ -764,6 +769,11 @@ msgstr "ローカルのWhisperモデル。多言語と辞書に対応してい�
 #~ msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/settings/components/ModelList.tsx
+#~ msgid "settings.models.in_use"
+#~ msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/onboarding/FirstDictationGuide.tsx
 msgid "onboarding.first_dictation.prompt"
 msgstr "「Glimpseは声をテキストに変えてくれます。」"
@@ -797,6 +807,14 @@ msgstr "今日の音声入力{0, plural, other {#回}} · {1, plural, other {#�
 #: src/features/library/components/LibraryImportModal.tsx
 msgid "library.import.summary.file_count"
 msgstr "{0, plural, other {#個のファイル}}"
+
+#. js-lingui-explicit-id
+#. placeholder {0}: cleanupModel.supported_languages.length
+#. placeholder {0}: stats.langCount
+#: src/features/settings/components/useCleanupModels.tsx
+#: src/features/settings/components/useSpeechModels.tsx
+msgid "settings.models.language_count"
+msgstr ""
 
 #. js-lingui-explicit-id
 #. placeholder {0}: previewForApp.replacementsCount
@@ -1582,7 +1600,7 @@ msgstr "キャンセル"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/ModelCatalog.tsx
-#: src/features/settings/components/tabs/ModelsTab.tsx
+#: src/features/settings/components/ModelChoice.tsx
 msgid "model_picker.cancel"
 msgstr "キャンセル"
 
@@ -2729,8 +2747,7 @@ msgstr "下"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/ModelCatalog.tsx
-#: src/features/settings/components/tabs/ModelsTab.tsx
-#: src/features/settings/components/useCleanupModels.tsx
+#: src/features/settings/components/ModelChoice.tsx
 msgid "model_picker.download"
 msgstr "ダウンロード"
 
@@ -3636,6 +3653,11 @@ msgstr "話者を識別"
 #: src/features/recording/components/LiveView.tsx
 msgid "live.prefs.text_size.large"
 msgstr "大"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/ModelsTab.tsx
+msgid "settings.models.speakers.detail"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AppTab.tsx

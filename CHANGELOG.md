@@ -29,7 +29,7 @@
 - The Library groups items by day, shows recordings you haven't named by their time, and shows the matching words when you search. Cards show how each transcript begins.
 - System Audio on the Record screen shows the apps it records as their icons, and dims one that isn't playing anything.
 - Every screen now lines up on the same margins, and Start Recording sits between Pause and Bookmark.
-- Models in Settings lists your speech and cleanup models. Click one to use it, and Add Model to download more.
+- Models in Settings lists your speech and cleanup models. Click one to use it, Add Model to download more, and the trash to delete one, including the cleanup model.
 - The sidebar opens up in Settings to show each section by name, and goes back to how you had it when you leave.
 - On a Mac trackpad you feel a light tap when the player catches a bookmark as you drag it, and on each step when you drag the speed or the auto-pause setting.
 - Model descriptions in the Library's import and retranscribe dialogs are translated and no longer cut off.

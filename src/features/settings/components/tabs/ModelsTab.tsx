@@ -2,8 +2,8 @@ import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLingui } from "@lingui/react/macro";
 import { AnimatePresence, motion } from "framer-motion";
-import { Broom, Plus, Square } from "@phosphor-icons/react";
-import { DeleteModelButton, type ModelChoice } from "../ModelChoice";
+import { Broom, Plus } from "@phosphor-icons/react";
+import { ModelFileButton, type ModelChoice } from "../ModelChoice";
 import ModelList from "../ModelList";
 import ModelCatalog from "../ModelCatalog";
 import useCleanupModels from "../useCleanupModels";
@@ -167,6 +167,8 @@ const ModelsTab = ({
     status: cleanupStatus,
     downloadState,
     onDownload: handleDownload,
+    onCancel: handleCancelDownload,
+    onDelete: handleDelete,
   });
 
   const diarizerDownload = diarizerModel
@@ -175,49 +177,38 @@ const ModelsTab = ({
   const diarizerInstalled = Boolean(
     diarizerModel && modelStatus[diarizerModel.key]?.installed,
   );
-  const cancelLabel = t({ id: "model_picker.cancel", message: "Cancel" });
   const speakersLabel = t({
     id: "onboarding.downloads.speakers",
     message: "Speaker detection",
   });
+  const diarizerDownloading = diarizerDownload?.status === "downloading";
   // Runs whenever it is installed, so there is nothing to choose.
   const speakers: ModelChoice | null = diarizerModel && {
     id: "speakers",
-    name: diarizerModel.label,
+    name: speakersLabel,
     alwaysOn: true,
-    dimmed: !diarizerInstalled,
-    facts: `${speakersLabel}  ·  ${
-      diarizerDownload?.status === "downloading"
-        ? `${Math.round(diarizerDownload.percent)}%`
-        : !diarizerInstalled && diarizerDownload?.status === "error"
-          ? diarizerDownload.reason
-            ? downloadFailureLabel(diarizerDownload.reason)
-            : diarizerDownload.message
-          : formatModelSize(diarizerModel.size_mb)
-    }`,
+    facts:
+      !diarizerInstalled && diarizerDownload?.status === "error"
+        ? diarizerDownload.reason
+          ? downloadFailureLabel(diarizerDownload.reason)
+          : diarizerDownload.message
+        : t({
+            id: "settings.models.speakers.detail",
+            message: "Labels who is speaking in Library recordings",
+          }),
+    size: diarizerDownloading
+      ? `${Math.round(diarizerDownload.percent)}%`
+      : formatModelSize(diarizerModel.size_mb),
     factsWarning: !diarizerInstalled && diarizerDownload?.status === "error",
-    action:
-      diarizerDownload?.status === "downloading" ? (
-        <button
-          type="button"
-          onClick={() => handleCancelDownload(diarizerModel.key)}
-          title={cancelLabel}
-          aria-label={cancelLabel}
-          className="flex h-6 w-6 items-center justify-center rounded-md text-error transition-colors hover:bg-error/10"
-        >
-          <Square size={10} weight="fill" aria-hidden="true" />
-        </button>
-      ) : diarizerInstalled ? (
-        <DeleteModelButton onDelete={() => handleDelete(diarizerModel.key)} />
-      ) : (
-        <button
-          type="button"
-          onClick={() => handleDownload(diarizerModel.key, false)}
-          className={GHOST_BUTTON_CLASS}
-        >
-          {t({ id: "model_picker.download", message: "Download" })}
-        </button>
-      ),
+    action: (
+      <ModelFileButton
+        installed={diarizerInstalled}
+        downloading={diarizerDownloading}
+        onDownload={() => handleDownload(diarizerModel.key, false)}
+        onCancel={() => handleCancelDownload(diarizerModel.key)}
+        onDelete={() => handleDelete(diarizerModel.key)}
+      />
+    ),
   };
   const speechLabel = t({ id: "settings.models.speech", message: "Speech" });
   const cleanupLabel = t({ id: "settings.models.cleanup", message: "Cleanup" });
@@ -270,8 +261,8 @@ const ModelsTab = ({
           note={speech.note}
           rows={[
             ...speech.models,
-            speech.provider,
             ...(speakers ? [speakers] : []),
+            speech.provider,
           ]}
           inUseId={speech.inUse?.id ?? null}
         />
