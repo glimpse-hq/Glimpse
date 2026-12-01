@@ -6,6 +6,7 @@ import {
 } from "../../shared/lib/llmProviders";
 import { detectAppPlatform } from "../../platform/service";
 import { useModelDownloadEvents } from "../../shared/hooks/useModelDownloadEvents";
+import { useTauriEvent } from "../../shared/hooks/useTauriEvent";
 import type { LlmProvider } from "../../types";
 
 export type AppleLlmAvailability =
@@ -60,10 +61,11 @@ export function useLanguageModelStatus({
     useState<AppleLlmAvailability | null>(null);
   const [cleanupModelStatus, setCleanupModelStatus] =
     useState<CleanupModelStatus | null>(null);
-  const [downloadsDone, setDownloadsDone] = useState(0);
+  const [modelChanges, setModelChanges] = useState(0);
   useModelDownloadEvents({
-    onComplete: () => setDownloadsDone((count) => count + 1),
+    onComplete: () => setModelChanges((count) => count + 1),
   });
+  useTauriEvent("model:deleted", () => setModelChanges((count) => count + 1));
 
   useEffect(() => {
     if (!isMac) return;
@@ -80,7 +82,7 @@ export function useLanguageModelStatus({
     };
   }, [isMac]);
 
-  // Rescans on provider changes and finished downloads.
+  // Rescans on provider changes, finished downloads and deletes.
   useEffect(() => {
     let cancelled = false;
     invoke<CleanupModelStatus>("cleanup_model_status")
@@ -98,7 +100,7 @@ export function useLanguageModelStatus({
     return () => {
       cancelled = true;
     };
-  }, [llmProvider, downloadsDone]);
+  }, [llmProvider, modelChanges]);
 
   const service = getProviderPreset(llmServiceProvider as LlmProvider);
   const serviceReady =
