@@ -20,7 +20,7 @@ pub(crate) fn dispatch(app: &AppHandle<AppRuntime>, request: &Request) -> Respon
         "model.set" => model_set(app, &request.args),
         "open" => open(app, &request.args),
         "status" => status(app),
-        "library.import" => library_import(app, &request.args),
+        "library.import" => library_import(app, &request.args, request.run.as_deref()),
         "api.start" => api_start(app, &request.args),
         "api.stop" => api_stop(app),
         "api.status" => api_status(app),
@@ -209,7 +209,11 @@ fn status(app: &AppHandle<AppRuntime>) -> Result<Value, String> {
     }))
 }
 
-fn library_import(app: &AppHandle<AppRuntime>, args: &Value) -> Result<Value, String> {
+fn library_import(
+    app: &AppHandle<AppRuntime>,
+    args: &Value,
+    run: Option<&str>,
+) -> Result<Value, String> {
     let path = arg_str(args, "path")?;
     let state = app.state::<AppState>();
     require_license(&state)?;
@@ -237,6 +241,7 @@ fn library_import(app: &AppHandle<AppRuntime>, args: &Value) -> Result<Value, St
             .get("detect_speakers")
             .and_then(Value::as_bool)
             .unwrap_or_else(|| crate::speech::installed_diarizer_path(app).is_some()),
+        actions: crate::actions::running_actions(run),
     };
 
     let item = crate::library::commands::import_library_file(
@@ -624,10 +629,11 @@ fn prompt_open(
         .get("client")
         .and_then(Value::as_str)
         .unwrap_or_default();
-    let buttons = match args.get("buttons") {
+    let mut buttons = match args.get("buttons") {
         Some(_) => arg_string_array(args, "buttons")?,
         None => Vec::new(),
     };
+    buttons.iter_mut().for_each(crate::toast::clip);
     crate::actions::record_ask(run, &question, buttons, |buttons| {
         let id = crate::voice_prompt::open(app, client, &question, buttons)?;
         Ok(json!({ "id": id }))
@@ -676,7 +682,8 @@ fn pill_text(
     run: Option<&str>,
 ) -> Result<Value, String> {
     require_license(&app.state::<AppState>())?;
-    let text = arg_str(args, "text")?;
+    let mut text = arg_str(args, "text")?;
+    crate::toast::clip(&mut text);
     crate::actions::record_pill(run, &text, || crate::actions::set_pill_text(app, &text))?;
     Ok(json!({}))
 }

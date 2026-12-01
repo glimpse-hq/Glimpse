@@ -301,8 +301,9 @@ fn trash_deleted_item(app: &AppHandle<AppRuntime>, id: &str) {
         );
         return;
     }
-    if let Err(err) = storage.purge_library_item(id) {
-        tracing::error!("Failed to purge library item {id}: {err}");
+    match storage.purge_library_item(id) {
+        Ok(()) => crate::actions::forget_import(id),
+        Err(err) => tracing::error!("Failed to purge library item {id}: {err}"),
     }
 }
 

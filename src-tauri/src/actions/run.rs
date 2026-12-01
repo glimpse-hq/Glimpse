@@ -309,7 +309,8 @@ pub(crate) enum Ended {
 }
 
 /// Runs `script` and waits for it. `stop` is checked while it runs; stop and
-/// timeout end every process it started.
+/// timeout end every process it started, and what it leaves running after it
+/// exits keeps running.
 pub(crate) fn execute(
     program: &[OsString],
     script: &Path,
@@ -362,7 +363,13 @@ pub(crate) fn execute(
     let started = Instant::now();
     let status = loop {
         match child.try_wait() {
-            Ok(Some(status)) => break status,
+            Ok(Some(status)) => {
+                #[cfg(target_os = "windows")]
+                if let Some(job) = &job {
+                    job.release();
+                }
+                break status;
+            }
             Ok(None) => {}
             Err(err) => return Ended::Failed(err.to_string()),
         }
@@ -474,9 +481,13 @@ fn script_arg(command: &mut Command, executable: &std::ffi::OsStr, script: &Path
                 "/s /c \"chcp 65001 >nul & cmd /d /q /s /c \"\"{path}\"\"\""
             ));
         }
+        // `&` reads `[` and `]` in a path as wildcards. Glimpse shows the last
+        // stderr line, so the catch writes just the message. `$?` is false
+        // when the script exits nonzero itself; otherwise the code of the last
+        // native command it ran counts.
         Some("powershell") => {
             command.arg(format!(
-                "[Console]::InputEncoding = [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); $LASTEXITCODE = 0; & '{}'; exit $LASTEXITCODE",
+                "[Console]::InputEncoding = [Console]::OutputEncoding = $OutputEncoding = [Text.UTF8Encoding]::new($false); $LASTEXITCODE = 0; try {{ & ([WildcardPattern]::Escape('{}')) }} catch {{ [Console]::Error.WriteLine($_); exit 1 }}; if (!$?) {{ exit [Math]::Max(1, $LASTEXITCODE) }}; exit $LASTEXITCODE",
                 script.display().to_string().replace('\'', "''")
             ));
         }
@@ -524,6 +535,24 @@ impl Job {
         // SAFETY: the job handle is open until drop.
         let _ = unsafe { windows::Win32::System::JobObjects::TerminateJobObject(self.0, 1) };
         let _ = child.wait();
+    }
+
+    /// Lets what the script left running, like an app it opened, outlive the handle.
+    fn release(&self) {
+        use windows::Win32::System::JobObjects::{
+            JOBOBJECT_EXTENDED_LIMIT_INFORMATION, JobObjectExtendedLimitInformation,
+            SetInformationJobObject,
+        };
+        let limits = JOBOBJECT_EXTENDED_LIMIT_INFORMATION::default();
+        // SAFETY: the pointer and size describe `limits`, which outlives the call.
+        let _ = unsafe {
+            SetInformationJobObject(
+                self.0,
+                JobObjectExtendedLimitInformation,
+                std::ptr::from_ref(&limits).cast(),
+                std::mem::size_of_val(&limits) as u32,
+            )
+        };
     }
 }
 

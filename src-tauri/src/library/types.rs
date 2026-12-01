@@ -316,6 +316,9 @@ pub struct LibraryImportOptions {
     pub show_timestamps: bool,
     #[serde(default)]
     pub detect_speakers: bool,
+    /// The actions whose running scripts asked for it, the innermost first.
+    #[serde(skip)]
+    pub actions: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

@@ -4,6 +4,7 @@ use std::ops::Range;
 use std::time::Duration;
 
 use crate::core::hotkeys::{self, Hotkey, ShortcutAction};
+use crate::core::keyboard::{Key, Modifiers};
 
 pub(crate) const EVENTS: [&str; 4] = [
     "dictation.saved",
@@ -14,7 +15,7 @@ pub(crate) const EVENTS: [&str; 4] = [
 
 pub(crate) struct ShortcutLine {
     pub(crate) text: String,
-    pub(crate) hotkey: Option<Hotkey>,
+    pub(crate) hotkey: Result<Hotkey, String>,
     pub(crate) behavior: ShortcutAction,
     /// Where the value sits in the file, for rewriting it in place.
     pub(crate) value: Range<usize>,
@@ -34,6 +35,8 @@ pub(crate) struct Header {
     pub(crate) timeout: Option<Duration>,
     pub(crate) listen: bool,
     pub(crate) problems: Vec<String>,
+    /// Shown like problems, but the action still runs.
+    pub(crate) notes: Vec<String>,
 }
 
 const DEFAULT_TIMEOUT: Duration = Duration::from_secs(30);
@@ -51,6 +54,7 @@ pub(crate) fn parse(content: &str) -> Header {
         timeout: Some(DEFAULT_TIMEOUT),
         listen: true,
         problems: Vec::new(),
+        notes: Vec::new(),
     };
     let mut seen_single: Vec<&str> = Vec::new();
     let mut offset = if content.starts_with('\u{feff}') {
@@ -124,7 +128,7 @@ pub(crate) fn parse(content: &str) -> Header {
     }
     for (_, line) in lines {
         if let Some(key) = header_key(line.trim()) {
-            header.problems.push(below_code(key));
+            header.notes.push(below_code(key));
         }
     }
     header
@@ -165,16 +169,61 @@ fn shortcut_line(value: &str, range: Range<usize>) -> ShortcutLine {
         Some((text, "toggle")) => (text.trim(), Some(ShortcutAction::Toggle)),
         _ => (value, None),
     };
-    let hotkey = hotkeys::parse_shortcut(text)
-        .ok()
-        .filter(|hotkey| hotkeys::validate_recording_shortcut(hotkey).is_ok());
     ShortcutLine {
         text: text.to_string(),
-        hotkey,
+        hotkey: hotkey(text),
         behavior: behavior.unwrap_or(ShortcutAction::Smart),
         value: range,
         has_behavior_word: behavior.is_some(),
     }
+}
+
+/// An action's key is blocked in every app while the action is on, so it
+/// can't be a lone modifier or a typing key without Control, Option, Command or Fn.
+pub(crate) fn hotkey(text: &str) -> Result<Hotkey, String> {
+    let hotkey = hotkeys::parse_shortcut(text)
+        .ok()
+        .filter(|hotkey| hotkeys::validate_recording_shortcut(hotkey).is_ok())
+        .ok_or_else(|| format!("{text} isn't a shortcut Glimpse can use"))?;
+    let mut chord = hotkey.modifiers;
+    chord.remove(Modifiers::SHIFT);
+    let usable = match hotkey.key {
+        Some(
+            Key::F1
+            | Key::F2
+            | Key::F3
+            | Key::F4
+            | Key::F5
+            | Key::F6
+            | Key::F7
+            | Key::F8
+            | Key::F9
+            | Key::F10
+            | Key::F11
+            | Key::F12
+            | Key::F13
+            | Key::F14
+            | Key::F15
+            | Key::F16
+            | Key::F17
+            | Key::F18
+            | Key::F19
+            | Key::F20
+            | Key::MouseMiddle
+            | Key::MouseBack
+            | Key::MouseForward,
+        ) => true,
+        Some(_) => !chord.is_empty(),
+        None => false,
+    };
+    usable.then_some(hotkey).ok_or_else(|| {
+        if cfg!(target_os = "windows") {
+            "Action shortcuts need Ctrl, Alt or Win with a key, or an F-key or mouse button"
+        } else {
+            "Action shortcuts need Control, Option, Command or Fn with a key, or an F-key or mouse button"
+        }
+        .to_string()
+    })
 }
 
 pub(crate) fn behavior_name(behavior: ShortcutAction) -> &'static str {
@@ -205,7 +254,6 @@ fn is_unspaced(c: char) -> bool {
         | '\u{3040}'..='\u{30FF}'
         | '\u{3400}'..='\u{4DBF}'
         | '\u{4E00}'..='\u{9FFF}'
-        | '\u{AC00}'..='\u{D7AF}'
         | '\u{F900}'..='\u{FAFF}'
         | '\u{20000}'..='\u{2A6DF}')
 }

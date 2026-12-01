@@ -86,8 +86,9 @@ const ActionsView = ({ isActive }: { isActive: boolean }) => {
   const create = (name: string) =>
     createActionFile(name).then(() => setCreating(false));
   // Without an extension of its own, the file gets the platform's script type.
+  // Extensions have no spaces, so "Email Dr. Lee" is all name.
   const scriptSuffix = (name: string) =>
-    name.lastIndexOf(".") > 0 ? null : isWindows ? ".ps1" : ".sh";
+    /\.[^.\s]+$/.test(name.slice(1)) ? null : isWindows ? ".ps1" : ".sh";
   const newActionLabel = t({ id: "actions.new", message: "New Action" });
 
   return (

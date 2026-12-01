@@ -681,7 +681,7 @@ impl PillController {
                     Some(elapsed) if elapsed < CANCEL_PRESS_GRACE => {
                         analytics::track_cancel_press_ignored(app, processing_stage(), elapsed);
                     }
-                    _ if action_holds && crate::actions::stop_holding() => toast::show(
+                    _ if action_holds && crate::actions::stop_holding(None) => toast::show(
                         app,
                         "info",
                         None,
@@ -1486,8 +1486,21 @@ pub(crate) fn handle_registered_hotkey_event(
     if let Some(key) = options.action_key
         && !crate::actions::key_listens(key)
     {
-        if state == HotkeyState::Pressed && pill.prepare_shortcut_press(app, action) {
-            crate::actions::press(app, key, action);
+        // This key stops only the runs it started. Anything else in Processing
+        // keeps going while its action runs.
+        if state == HotkeyState::Pressed {
+            if crate::actions::stop_holding(Some(key)) {
+                toast::show(
+                    app,
+                    "info",
+                    None,
+                    &toast::native(app, "native.toast.cancelled"),
+                );
+            } else if pill.status() == PillStatus::Processing
+                || pill.prepare_shortcut_press(app, action)
+            {
+                crate::actions::press(app, key, action);
+            }
         }
         return;
     }
