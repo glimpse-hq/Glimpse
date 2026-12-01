@@ -33,6 +33,15 @@ pub(crate) fn announce_model_ready(model: String) {
     *ANNOUNCE_MODEL_READY.lock() = Some(model);
 }
 
+// Checked under the lock the finished download takes it with, so it can't land
+// after that download has already looked.
+pub(crate) fn announce_model_ready_if_downloading(state: &AppState, model: String) {
+    let mut pending = ANNOUNCE_MODEL_READY.lock();
+    if state.download_percent(&model).is_some() {
+        *pending = Some(model);
+    }
+}
+
 /// Clears the announcement when `model` is the one it waits for.
 pub(crate) fn take_model_ready_announcement(model: &str) -> bool {
     let mut pending = ANNOUNCE_MODEL_READY.lock();
