@@ -1,42 +1,20 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useLingui } from "@lingui/react/macro";
+import { AnimatePresence, motion } from "framer-motion";
+import { Broom, Plus, Square } from "@phosphor-icons/react";
+import { DeleteModelButton, type ModelChoice } from "../ModelChoice";
+import ModelList from "../ModelList";
+import ModelCatalog from "../ModelCatalog";
+import useCleanupModels from "../useCleanupModels";
+import useSpeechModels from "../useSpeechModels";
 import {
-  CaretLeft as ChevronLeft,
-  CaretRight as ChevronRight,
-  Trash as Trash2,
-} from "@phosphor-icons/react";
-import ModelCapabilityIcon from "../../../../shared/ui/ModelCapabilityIcon";
-import ModelRow from "../ModelRow";
-import SpeechProviderRow from "../SpeechProviderRow";
-import LanguageModelList from "../LanguageModelList";
-import {
-  ModelSectionHeading,
-  OnThisComputerHeading,
-} from "../ModelSectionParts";
-import { ModelPickerPanel } from "../../../../shared/ui/ModelPickerModal";
-import {
-  deriveModelStats,
+  downloadFailureLabel,
   formatModelSize,
-  isBuiltInModel,
-  formatQuantLabel,
-  modelSizeMb,
-  sortInstalledModels,
 } from "../../../../shared/lib/modelStats";
-import {
-  hasModelCapability,
-  MODEL_CAPABILITY_DICTIONARY,
-  MODEL_CAPABILITY_STREAMING,
-  MODEL_CAPABILITY_TIMESTAMPS,
-} from "../../../../shared/lib/modelCapabilities";
-import { useShiftHeld } from "../../../../shared/hooks/useShiftHeld";
-import {
-  resolveLocalFallbackModel,
-  useLoadingSpeechModel,
-  useModelRecommendation,
-} from "../../models-queries";
-import { setLocalModelAuto } from "../../models-api";
-import { showErrorToast } from "../../../../shared/lib/errorToast";
+import { useFocusTrap } from "../../../../shared/hooks/useFocusTrap";
 import { useSettings } from "../../queries";
+import { useLanguageModelStatus } from "../../useLanguageModelStatus";
 import {
   languageName,
   languageSupportedByModel,
@@ -48,6 +26,12 @@ import type {
   ModelStatus,
   RemoteSpeechProvider,
 } from "../../../../types";
+
+const GHOST_BUTTON_CLASS =
+  "ui-button-ghost h-6 whitespace-nowrap px-2 ui-text-meta font-medium";
+
+const LINK_CLASS =
+  "ui-color-primary underline underline-offset-2 decoration-[var(--color-border-secondary)] transition-colors hover:decoration-[var(--color-text-primary)]";
 
 type ModelsTabProps = {
   modelCatalog: ModelInfo[];
@@ -80,155 +64,12 @@ type ModelsTabProps = {
   setLlmAuto: (value: boolean) => void;
   cleanupOffEverywhere: boolean;
   onOpenShortcuts: () => void;
+  onOpenAccount: () => void;
   licenseGateActive: boolean;
   setLocalModel: (value: string) => void;
   handleDownload: (modelKey: string, ane?: boolean) => void;
   handleDelete: (modelKey: string) => void;
   handleCancelDownload: (modelKey: string) => void;
-};
-
-const InstalledModelRow = ({
-  model,
-  active,
-  fallback,
-  automatic,
-  recommended,
-  unsupportedLanguage,
-  aneInstalled,
-  loading,
-  shiftHeld,
-  onUse,
-  onDelete,
-}: {
-  model: ModelInfo;
-  active: boolean;
-  fallback: boolean;
-  automatic: boolean;
-  recommended: boolean;
-  /** The dictation language's name, when this model can't transcribe it. */
-  unsupportedLanguage: string | null;
-  aneInstalled: boolean;
-  loading: boolean;
-  shiftHeld: boolean;
-  onUse: () => void;
-  onDelete: () => void;
-}) => {
-  const { t } = useLingui();
-  const stats = deriveModelStats(model);
-
-  const hasDictionary = hasModelCapability(model, MODEL_CAPABILITY_DICTIONARY);
-  const isStreaming = hasModelCapability(model, MODEL_CAPABILITY_STREAMING);
-  const hasTimestamps = hasModelCapability(model, MODEL_CAPABILITY_TIMESTAMPS);
-
-  const builtIn = isBuiltInModel(model);
-  const facts = [
-    unsupportedLanguage
-      ? t({
-          id: "model_picker.language_unsupported",
-          message: `Doesn't support ${unsupportedLanguage}`,
-        })
-      : stats.englishOnly
-        ? t({ id: "settings.models.installed.english", message: "English" })
-        : t({
-            id: "settings.models.installed.multilingual",
-            message: "Multilingual",
-          }),
-  ];
-  facts.push(
-    builtIn
-      ? t({ id: "settings.models.installed.built_in", message: "Built in" })
-      : formatModelSize(modelSizeMb(model, aneInstalled)),
-  );
-  const quant = formatQuantLabel(model.variant);
-  if (quant) facts.push(quant);
-  if (aneInstalled)
-    facts.push(
-      t({ id: "settings.models.installed.ane.v2", message: "Neural Engine" }),
-    );
-  if (active && automatic && recommended)
-    facts.push(
-      t({
-        id: "settings.models.chosen_automatically",
-        message: "Chosen automatically",
-      }),
-    );
-
-  return (
-    <ModelRow
-      title={model.label}
-      titleAdornment={
-        <>
-          {/* Cloud speech runs first; this model takes over when it fails. */}
-          {active && fallback && (
-            <span className="shrink-0 ui-text-meta font-medium text-content-secondary">
-              {t({ id: "settings.models.card.fallback", message: "Fallback" })}
-            </span>
-          )}
-          {!model.downloadable && (
-            <span className="shrink-0 font-normal text-content-muted">
-              {t({ id: "settings.models.installed.legacy", message: "Legacy" })}
-            </span>
-          )}
-          {hasDictionary && (
-            <ModelCapabilityIcon capability={MODEL_CAPABILITY_DICTIONARY} />
-          )}
-          {isStreaming && (
-            <ModelCapabilityIcon capability={MODEL_CAPABILITY_STREAMING} />
-          )}
-          {hasTimestamps && (
-            <ModelCapabilityIcon capability={MODEL_CAPABILITY_TIMESTAMPS} />
-          )}
-        </>
-      }
-      facts={
-        loading ? (
-          <span className="ui-color-local">
-            {t({
-              id: "settings.models.installed.loading",
-              message: "Getting ready…",
-            })}
-          </span>
-        ) : (
-          facts.join("  ·  ")
-        )
-      }
-      factsWarning={active && !fallback && unsupportedLanguage !== null}
-      state={
-        active && !fallback
-          ? {
-              kind: "active",
-              label: t({
-                id: "settings.models.card.active",
-                message: "Active",
-              }),
-            }
-          : { kind: "use", onUse }
-      }
-      trailing={
-        builtIn ? undefined : (
-          <button
-            type="button"
-            onClick={onDelete}
-            className={`flex h-6 w-6 items-center justify-center rounded-md transition-all hover:bg-error/10 hover:text-error ${
-              shiftHeld
-                ? "text-error opacity-100"
-                : "text-content-disabled opacity-0 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:text-error"
-            }`}
-            title={t({
-              id: "settings.models.installed.delete",
-              message: "Delete",
-            })}
-            aria-label={t({
-              id: "settings.models.installed.delete_model",
-              message: "Delete model",
-            })}
-          >
-            <Trash2 size={12} aria-hidden="true" />
-          </button>
-        )
-      }
-    />
-  );
 };
 
 const ModelsTab = ({
@@ -262,6 +103,7 @@ const ModelsTab = ({
   setLlmAuto,
   cleanupOffEverywhere,
   onOpenShortcuts,
+  onOpenAccount,
   licenseGateActive,
   setLocalModel,
   handleDownload,
@@ -269,167 +111,234 @@ const ModelsTab = ({
   handleCancelDownload,
 }: ModelsTabProps) => {
   const { t, i18n } = useLingui();
-  const [browsing, setBrowsing] = useState(false);
-  const shiftHeld = useShiftHeld();
-  const settings = useSettings().data;
-  const automatic = settings?.local_model_auto ?? false;
-  const language = settings?.language ?? "";
+  const [adding, setAdding] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialogRef, adding, () => setAdding(false));
+  const language = useSettings().data?.language ?? "";
   const unsupportedLanguage = (model: ModelInfo) =>
     languageSupportedByModel(model, language)
       ? null
       : languageName(language, i18n.locale);
-  const recommendedKey = useModelRecommendation().data?.key;
-  const loadingModel = useLoadingSpeechModel();
-  const recommendedLabel =
-    modelCatalog.find((model) => model.key === recommendedKey)?.label ?? null;
+  const cleanupStatus = useLanguageModelStatus({
+    llmProvider,
+    llmAuto,
+    llmServiceProvider,
+    llmEndpoint,
+    llmApiKey,
+    llmModel,
+    licenseGateActive,
+  });
+  const addLabel = t({ id: "settings.models.add", message: "Add Model…" });
 
-  const installedModel = resolveLocalFallbackModel(
+  const speech = useSpeechModels({
     modelCatalog,
     modelStatus,
+    downloadState,
+    unsupportedLanguage,
     localModel,
-  );
+    setLocalModel,
+    onDelete: handleDelete,
+    enabled: remoteSpeechEnabled,
+    setEnabled: setRemoteSpeechEnabled,
+    configReady: remoteSpeechConfigReady,
+    provider: remoteSpeechProvider,
+    setProvider: setRemoteSpeechProvider,
+    endpoint: remoteSpeechEndpoint,
+    setEndpoint: setRemoteSpeechEndpoint,
+    apiKey: remoteSpeechApiKey,
+    setApiKey: setRemoteSpeechApiKey,
+    model: remoteSpeechModel,
+    setModel: setRemoteSpeechModel,
+  });
+  const cleanup = useCleanupModels({
+    llmProvider,
+    setLlmProvider,
+    llmEndpoint,
+    setLlmEndpoint,
+    llmApiKey,
+    setLlmApiKey,
+    llmModel,
+    setLlmModel,
+    llmServiceProvider,
+    setLlmServiceProvider,
+    llmAuto,
+    setLlmAuto,
+    licenseGateActive,
+    status: cleanupStatus,
+    downloadState,
+    onDownload: handleDownload,
+  });
 
-  const recommendedProgress = recommendedKey
-    ? downloadState[recommendedKey]
+  const diarizerDownload = diarizerModel
+    ? downloadState[diarizerModel.key]
     : undefined;
-  const modelLabel = recommendedLabel;
-  const percent = Math.round(recommendedProgress?.percent ?? 0);
-  const setAutomatic = (on: boolean) =>
-    void setLocalModelAuto(on).catch((err) => showErrorToast(String(err)));
-  // Choosing a model by hand turns Automatic off.
-  const chooseModel = async (key: string) => {
-    if (automatic) {
-      try {
-        await setLocalModelAuto(false);
-      } catch (err) {
-        showErrorToast(String(err));
-        return;
-      }
-    }
-    setLocalModel(key);
-  };
-
-  const installedModels = sortInstalledModels(
-    modelCatalog.filter((m) => modelStatus[m.key]?.installed),
+  const diarizerInstalled = Boolean(
+    diarizerModel && modelStatus[diarizerModel.key]?.installed,
   );
-
-  return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      {browsing ? (
-        <>
-          <button
-            type="button"
-            onClick={() => setBrowsing(false)}
-            className="mb-3 inline-flex items-center gap-1 self-start ui-text-body-sm ui-color-muted transition-colors hover:text-content-primary"
-          >
-            <ChevronLeft size={16} aria-hidden="true" />
-            {t({ id: "settings.models.back", message: "Back" })}
-          </button>
-          <ModelPickerPanel
-            className="w-full min-h-0 flex-1"
-            catalog={modelCatalog}
-            diarizer={diarizerModel}
-            activeKey={localModel}
-            unsupportedLanguage={unsupportedLanguage}
-            isInstalled={(key) => Boolean(modelStatus[key]?.installed)}
-            isAneInstalled={(key) => Boolean(modelStatus[key]?.ane_installed)}
-            progressFor={(key) => downloadState[key]}
-            onUse={setLocalModel}
-            onDownload={handleDownload}
-            onDelete={handleDelete}
-            onCancel={handleCancelDownload}
-          />
-        </>
+  const cancelLabel = t({ id: "model_picker.cancel", message: "Cancel" });
+  const speakersLabel = t({
+    id: "onboarding.downloads.speakers",
+    message: "Speaker detection",
+  });
+  // Runs whenever it is installed, so there is nothing to choose.
+  const speakers: ModelChoice | null = diarizerModel && {
+    id: "speakers",
+    name: diarizerModel.label,
+    alwaysOn: true,
+    dimmed: !diarizerInstalled,
+    facts: `${speakersLabel}  ·  ${
+      diarizerDownload?.status === "downloading"
+        ? `${Math.round(diarizerDownload.percent)}%`
+        : !diarizerInstalled && diarizerDownload?.status === "error"
+          ? diarizerDownload.reason
+            ? downloadFailureLabel(diarizerDownload.reason)
+            : diarizerDownload.message
+          : formatModelSize(diarizerModel.size_mb)
+    }`,
+    factsWarning: !diarizerInstalled && diarizerDownload?.status === "error",
+    action:
+      diarizerDownload?.status === "downloading" ? (
+        <button
+          type="button"
+          onClick={() => handleCancelDownload(diarizerModel.key)}
+          title={cancelLabel}
+          aria-label={cancelLabel}
+          className="flex h-6 w-6 items-center justify-center rounded-md text-error transition-colors hover:bg-error/10"
+        >
+          <Square size={10} weight="fill" aria-hidden="true" />
+        </button>
+      ) : diarizerInstalled ? (
+        <DeleteModelButton onDelete={() => handleDelete(diarizerModel.key)} />
       ) : (
-        // One grid for both sections, so the action columns line up.
-        <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-x-2">
-          <ModelSectionHeading
-            title={t({ id: "settings.models.speech", message: "Speech" })}
-            automatic={automatic}
-            onAutomaticChange={setAutomatic}
-            automaticNote={
-              automatic &&
-              modelLabel &&
-              recommendedProgress?.status === "downloading"
-                ? t({
-                    id: "settings.models.automatic.downloading",
-                    message: `Downloading ${modelLabel} ${percent}%`,
-                  })
-                : null
-            }
-          />
-          <SpeechProviderRow
-            enabled={remoteSpeechEnabled}
-            setEnabled={setRemoteSpeechEnabled}
-            configReady={remoteSpeechConfigReady}
-            provider={remoteSpeechProvider}
-            setProvider={setRemoteSpeechProvider}
-            endpoint={remoteSpeechEndpoint}
-            setEndpoint={setRemoteSpeechEndpoint}
-            apiKey={remoteSpeechApiKey}
-            setApiKey={setRemoteSpeechApiKey}
-            model={remoteSpeechModel}
-            setModel={setRemoteSpeechModel}
-          />
-          <OnThisComputerHeading
-            trailing={
-              <button
-                type="button"
-                onClick={() => setBrowsing(true)}
-                className="group inline-flex shrink-0 items-center gap-1 whitespace-nowrap ui-text-meta ui-color-secondary transition-colors hover:text-content-primary"
+        <button
+          type="button"
+          onClick={() => handleDownload(diarizerModel.key, false)}
+          className={GHOST_BUTTON_CLASS}
+        >
+          {t({ id: "model_picker.download", message: "Download" })}
+        </button>
+      ),
+  };
+  const speechLabel = t({ id: "settings.models.speech", message: "Speech" });
+  const cleanupLabel = t({ id: "settings.models.cleanup", message: "Cleanup" });
+  const cleanupNote = !licenseGateActive ? (
+    <p>
+      {t({
+        id: "settings.general.shortcuts.cleanup_locked.v4",
+        message: "Cleanup comes with a Glimpse license.",
+      })}{" "}
+      <button type="button" onClick={onOpenAccount} className={LINK_CLASS}>
+        {t({
+          id: "settings.general.shortcuts.cleanup_locked.unlock.v3",
+          message: "Unlock",
+        })}
+      </button>
+    </p>
+  ) : cleanupOffEverywhere ? (
+    <p className="flex items-start gap-1.5">
+      <Broom size={13} aria-hidden="true" className="shrink-0" />
+      <span>
+        {t({
+          id: "settings.models.cleanup_off",
+          message: "Cleanup is off for all your shortcuts.",
+        })}{" "}
+        <button type="button" onClick={onOpenShortcuts} className={LINK_CLASS}>
+          {t({
+            id: "settings.models.cleanup_off.shortcuts",
+            message: "Shortcuts",
+          })}
+        </button>
+      </span>
+    </p>
+  ) : null;
+  return (
+    <>
+      <div className="max-w-column space-y-6">
+        <ModelList
+          title={speechLabel}
+          trailing={
+            <button
+              type="button"
+              onClick={() => setAdding(true)}
+              className={`${GHOST_BUTTON_CLASS} -ml-1 flex items-center gap-1`}
+            >
+              <Plus size={11} aria-hidden="true" />
+              {addLabel}
+            </button>
+          }
+          automatic={speech.automatic}
+          note={speech.note}
+          rows={[
+            ...speech.models,
+            speech.provider,
+            ...(speakers ? [speakers] : []),
+          ]}
+          inUseId={speech.inUse?.id ?? null}
+        />
+        <ModelList
+          title={cleanupLabel}
+          automatic={{ ...cleanup.automatic, disabled: !licenseGateActive }}
+          note={cleanupNote}
+          rows={[...cleanup.models, cleanup.provider]}
+          inUseId={cleanup.inUse?.id ?? null}
+        />
+      </div>
+      {speech.sheet}
+      {cleanup.sheet}
+      {createPortal(
+        <AnimatePresence>
+          {adding && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="settings-typescale font-sans fixed inset-0 z-[100] flex items-center justify-center bg-black/70 px-6 backdrop-blur-xs"
+              onClick={() => setAdding(false)}
+            >
+              <motion.div
+                ref={dialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label={addLabel}
+                initial={{ scale: 0.96, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.96, opacity: 0 }}
+                transition={{ duration: 0.18 }}
+                className="flex h-[min(36rem,calc(100vh-6rem))] w-full max-w-xl flex-col rounded-2xl border border-border-primary bg-surface-tertiary p-5 ui-shadow-modal-deep"
+                onClick={(event) => event.stopPropagation()}
               >
-                {t({
-                  id: "settings.models.browse_all",
-                  message: "Browse all models",
-                })}
-                <ChevronRight
-                  size={12}
-                  className="transition-transform group-hover:translate-x-0.5"
-                  aria-hidden="true"
+                <ModelCatalog
+                  className="min-h-0 flex-1"
+                  catalog={modelCatalog}
+                  isInstalled={(key) => Boolean(modelStatus[key]?.installed)}
+                  isAneInstalled={(key) =>
+                    Boolean(modelStatus[key]?.ane_installed)
+                  }
+                  progressFor={(key) => downloadState[key]}
+                  unsupportedLanguage={unsupportedLanguage}
+                  onDownload={handleDownload}
+                  onDelete={handleDelete}
+                  onCancel={handleCancelDownload}
                 />
-              </button>
-            }
-          />
-          {installedModels.map((model) => (
-            <InstalledModelRow
-              key={model.key}
-              model={model}
-              active={model.key === installedModel?.key}
-              automatic={automatic}
-              recommended={model.key === recommendedKey}
-              unsupportedLanguage={unsupportedLanguage(model)}
-              fallback={remoteSpeechEnabled}
-              aneInstalled={Boolean(modelStatus[model.key]?.ane_installed)}
-              loading={model.key === loadingModel}
-              shiftHeld={shiftHeld}
-              onUse={() => void chooseModel(model.key)}
-              onDelete={() => handleDelete(model.key)}
-            />
-          ))}
-
-          <div className="col-span-3 h-5" aria-hidden="true" />
-          <LanguageModelList
-            llmProvider={llmProvider}
-            setLlmProvider={setLlmProvider}
-            llmEndpoint={llmEndpoint}
-            setLlmEndpoint={setLlmEndpoint}
-            llmApiKey={llmApiKey}
-            setLlmApiKey={setLlmApiKey}
-            llmModel={llmModel}
-            setLlmModel={setLlmModel}
-            llmServiceProvider={llmServiceProvider}
-            setLlmServiceProvider={setLlmServiceProvider}
-            llmAuto={llmAuto}
-            setLlmAuto={setLlmAuto}
-            cleanupOffEverywhere={cleanupOffEverywhere}
-            onOpenShortcuts={onOpenShortcuts}
-            licenseGateActive={licenseGateActive}
-            downloadState={downloadState}
-            onDownload={handleDownload}
-          />
-        </div>
+                <div className="mt-4 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setAdding(false)}
+                    className="ui-button-primary rounded-lg px-4 py-2 ui-text-body-sm"
+                  >
+                    {t({
+                      id: "settings.models.provider.done",
+                      message: "Done",
+                    })}
+                  </button>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body,
       )}
-    </div>
+    </>
   );
 };
 

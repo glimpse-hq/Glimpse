@@ -1,5 +1,4 @@
 import { useLingui } from "@lingui/react/macro";
-import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowClockwise,
@@ -10,8 +9,6 @@ import {
   Info,
   Square,
   Trash as Trash2,
-  UsersThree,
-  X,
 } from "@phosphor-icons/react";
 import { useMemo, useRef, useState } from "react";
 import {
@@ -21,29 +18,28 @@ import {
   isBuiltInModel,
   modelSizeMb,
   variantLabel,
-} from "../lib/modelStats";
+} from "../../../shared/lib/modelStats";
 import {
   hasModelCapability,
   MODEL_CAPABILITY_DICTIONARY,
   MODEL_CAPABILITY_STREAMING,
   MODEL_CAPABILITY_TIMESTAMPS,
-} from "../lib/modelCapabilities";
-import { useShiftHeld } from "../hooks/useShiftHeld";
-import { useClickOutside } from "../hooks/useClickOutside";
-import { useFocusTrap } from "../hooks/useFocusTrap";
-import { useMenuKeyboard } from "../hooks/useMenuKeyboard";
-import { useCopyToClipboard } from "../hooks/useCopyToClipboard";
-import DotMatrix from "./DotMatrix";
-import FilterMenu from "./FilterMenu";
-import HoverTip from "./HoverTip";
-import { CheckboxMark } from "./Checkbox";
+} from "../../../shared/lib/modelCapabilities";
+import { useShiftHeld } from "../../../shared/hooks/useShiftHeld";
+import { useClickOutside } from "../../../shared/hooks/useClickOutside";
+import { useMenuKeyboard } from "../../../shared/hooks/useMenuKeyboard";
+import { useCopyToClipboard } from "../../../shared/hooks/useCopyToClipboard";
+import DotMatrix from "../../../shared/ui/DotMatrix";
+import FilterMenu from "../../../shared/ui/FilterMenu";
+import HoverTip from "../../../shared/ui/HoverTip";
+import { CheckboxMark } from "../../../shared/ui/Checkbox";
 import ModelCapabilityIcon, {
   CAPABILITY_ICONS,
   MODEL_CAPABILITY_ORDER,
   capabilityCopy,
   type ModelCapability,
-} from "./ModelCapabilityIcon";
-import type { DownloadEvent, ModelInfo } from "../../types";
+} from "../../../shared/ui/ModelCapabilityIcon";
+import type { DownloadEvent, ModelInfo } from "../../../types";
 
 const CATEGORY_ORDER = ["standard", "experimental", "legacy"] as const;
 const VARIANT_ORDER = ["Q5_1", "Q5_0", "Q8_0", "Full", "Int8"];
@@ -53,7 +49,6 @@ type ModelGroup = {
   label: string;
   category: string;
   englishOnly: boolean;
-  diarizer: boolean;
   variants: ModelInfo[];
   haystack: string;
 };
@@ -63,12 +58,9 @@ const variantRank = (variant: string): number => {
   return index === -1 ? VARIANT_ORDER.length : index;
 };
 
-const groupModels = (
-  catalog: ModelInfo[],
-  diarizer: ModelInfo | null,
-): ModelGroup[] => {
+const groupModels = (catalog: ModelInfo[]): ModelGroup[] => {
   const byId = new Map<string, ModelInfo[]>();
-  for (const model of diarizer ? [...catalog, diarizer] : catalog) {
+  for (const model of catalog) {
     const id = model.family;
     const list = byId.get(id);
     if (list) list.push(model);
@@ -79,16 +71,11 @@ const groupModels = (
     variants.sort((a, b) => variantRank(a.variant) - variantRank(b.variant));
     const first = variants[0];
     const englishOnly = deriveModelStats(first).englishOnly;
-    const isDiarizer = first.key === diarizer?.key;
-    // Speaker detection is not a transcription model but lists as experimental.
-    const category = isDiarizer
-      ? "experimental"
-      : (variants.find((v) => v.downloadable) ?? first).category;
+    const category = (variants.find((v) => v.downloadable) ?? first).category;
     const label = first.label.trim();
     const haystack = [
       label,
       category,
-      ...(isDiarizer ? [first.category, first.description] : []),
       ...variants.flatMap((v) => [v.engine_id, ...v.tags]),
     ]
       .join(" ")
@@ -98,7 +85,6 @@ const groupModels = (
       label,
       category,
       englishOnly,
-      diarizer: isDiarizer,
       variants,
       haystack,
     });
@@ -106,47 +92,43 @@ const groupModels = (
   return groups.sort((a, b) => a.variants[0].size_mb - b.variants[0].size_mb);
 };
 
-const defaultVariantKey = (group: ModelGroup, activeKey: string): string => {
-  const active = group.variants.find((v) => v.key === activeKey);
-  if (active) return active.key;
+const defaultVariantKey = (
+  group: ModelGroup,
+  isInstalled: (key: string) => boolean,
+): string => {
+  const installed = group.variants.find((v) => isInstalled(v.key));
+  if (installed) return installed.key;
   const q8 = group.variants.find((v) => v.variant === "Q8_0");
   if (q8) return q8.key;
   return group.variants[group.variants.length - 1].key;
 };
 
-type ModelPickerData = {
+type ModelCatalogProps = {
   catalog: ModelInfo[];
-  activeKey: string;
   isInstalled: (key: string) => boolean;
-  isAneInstalled?: (key: string) => boolean;
+  isAneInstalled: (key: string) => boolean;
   progressFor: (key: string) => DownloadEvent | undefined;
-  onUse: (key: string) => void;
+  /** The dictation language's name for a model that can't transcribe it. */
+  unsupportedLanguage: (model: ModelInfo) => string | null;
   onDownload: (key: string, ane?: boolean) => void;
   onDelete: (key: string) => void;
   onCancel: (key: string) => void;
-};
-
-type ModelPickerPanelProps = ModelPickerData & {
-  diarizer?: ModelInfo | null;
-  /** The dictation language's name for a model that can't transcribe it. */
-  unsupportedLanguage?: (model: ModelInfo) => string | null;
   className?: string;
 };
 
-export function ModelPickerPanel({
+// Every speech model there is to download or delete, in the Add model dialog.
+// Which one runs is chosen in the Speech card.
+export default function ModelCatalog({
   catalog,
-  activeKey,
   isInstalled,
   isAneInstalled,
   progressFor,
-  onUse,
+  unsupportedLanguage,
   onDownload,
   onDelete,
   onCancel,
-  diarizer = null,
-  unsupportedLanguage,
   className,
-}: ModelPickerPanelProps) {
+}: ModelCatalogProps) {
   const { t } = useLingui();
   const [modelSearch, setModelSearch] = useState("");
   const [quantByGroup, setQuantByGroup] = useState<Record<string, string>>({});
@@ -175,11 +157,8 @@ export function ModelPickerPanel({
   const groups = useMemo(() => {
     const listed = (model: ModelInfo) =>
       model.downloadable || isInstalled(model.key);
-    return groupModels(
-      catalog.filter(listed),
-      diarizer && listed(diarizer) ? diarizer : null,
-    );
-  }, [catalog, diarizer, isInstalled]);
+    return groupModels(catalog.filter(listed));
+  }, [catalog, isInstalled]);
 
   const availableCategories = useMemo(() => {
     const present = new Set(groups.map((group) => group.category));
@@ -221,7 +200,7 @@ export function ModelPickerPanel({
 
   const renderGroup = (group: ModelGroup) => {
     const selectedKey =
-      quantByGroup[group.id] ?? defaultVariantKey(group, activeKey);
+      quantByGroup[group.id] ?? defaultVariantKey(group, isInstalled);
     const selected =
       group.variants.find((v) => v.key === selectedKey) ?? group.variants[0];
     return (
@@ -229,19 +208,15 @@ export function ModelPickerPanel({
         key={group.id}
         group={group}
         selected={selected}
-        active={selected.key === activeKey}
-        unsupportedLanguage={
-          group.diarizer ? null : (unsupportedLanguage?.(selected) ?? null)
-        }
+        unsupportedLanguage={unsupportedLanguage(selected)}
         installed={isInstalled(selected.key)}
-        aneInstalled={isAneInstalled?.(selected.key) ?? false}
+        aneInstalled={isAneInstalled(selected.key)}
         isVariantInstalled={isInstalled}
         shiftHeld={shiftHeld}
         progress={progressFor(selected.key)}
         onSelectVariant={(key) =>
           setQuantByGroup((prev) => ({ ...prev, [group.id]: key }))
         }
-        onUse={group.diarizer ? undefined : () => onUse(selected.key)}
         onDownload={(ane) => onDownload(selected.key, ane)}
         onDelete={() => onDelete(selected.key)}
         onCancel={() => onCancel(selected.key)}
@@ -251,7 +226,7 @@ export function ModelPickerPanel({
 
   return (
     <div className={`flex min-h-0 flex-col ${className ?? ""}`}>
-      <div className="px-2 pb-3 pt-0.5">
+      <div className="pb-3">
         <div className="flex items-center gap-2 rounded-lg bg-[var(--surface-interactive)] px-3 py-1.5 transition-colors focus-within:bg-[var(--surface-interactive-strong)]">
           <Search
             size={14}
@@ -333,7 +308,7 @@ export function ModelPickerPanel({
       </div>
 
       <div className="min-h-0 flex-1 list-fade-y">
-        <div className="h-full overflow-y-auto py-3 pl-2 pr-3">
+        <div className="scroll-quiet h-full overflow-y-auto py-3">
           {filteredGroups.length === 0 ? (
             <p className="py-10 text-center ui-text-body-sm text-content-muted">
               {t({
@@ -344,8 +319,11 @@ export function ModelPickerPanel({
           ) : (
             <div className="flex flex-col">
               {sections.map((section) => (
-                <div key={section.category} className="flex flex-col">
-                  <div className="flex items-center gap-3 px-1 pb-1.5 pt-3 first:pt-0">
+                <div
+                  key={section.category}
+                  className="flex flex-col [&:not(:first-child)]:mt-4"
+                >
+                  <div className="flex items-center gap-3 pb-1.5">
                     <span className="ui-text-body-sm-strong ui-color-secondary shrink-0">
                       {categoryLabel(section.category)}
                     </span>
@@ -365,76 +343,9 @@ export function ModelPickerPanel({
   );
 }
 
-type ModelPickerModalProps = ModelPickerData & {
-  open: boolean;
-  onClose: () => void;
-  title?: string;
-};
-
-export default function ModelPickerModal({
-  open,
-  onClose,
-  title,
-  ...data
-}: ModelPickerModalProps) {
-  const { t } = useLingui();
-  const dialogRef = useRef<HTMLDivElement>(null);
-  useFocusTrap(dialogRef, open, onClose);
-
-  return createPortal(
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          key="model-picker"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-6 backdrop-blur-xs"
-          onClick={onClose}
-        >
-          <motion.div
-            ref={dialogRef}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="model-picker-title"
-            initial={{ scale: 0.97, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.97, opacity: 0 }}
-            transition={{ duration: 0.18 }}
-            className="flex h-[34rem] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-border-primary bg-surface-tertiary ui-shadow-modal-deep"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="flex items-center justify-between px-5 pt-4">
-              <h2
-                id="model-picker-title"
-                className="ui-text-body-lg font-semibold text-content-primary"
-              >
-                {title ??
-                  t({ id: "model_picker.title", message: "Choose a model" })}
-              </h2>
-              <button
-                type="button"
-                onClick={onClose}
-                className="flex h-7 w-7 items-center justify-center rounded-md text-content-muted transition-colors hover:bg-surface-elevated hover:text-content-primary"
-                aria-label={t({ id: "model_picker.close", message: "Close" })}
-              >
-                <X size={16} aria-hidden="true" />
-              </button>
-            </div>
-
-            <ModelPickerPanel {...data} className="flex-1 px-3 pt-3" />
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>,
-    document.body,
-  );
-}
-
 function ModelRow({
   group,
   selected,
-  active,
   unsupportedLanguage,
   installed,
   aneInstalled,
@@ -442,14 +353,12 @@ function ModelRow({
   shiftHeld,
   progress,
   onSelectVariant,
-  onUse,
   onDownload,
   onDelete,
   onCancel,
 }: {
   group: ModelGroup;
   selected: ModelInfo;
-  active: boolean;
   unsupportedLanguage: string | null;
   installed: boolean;
   aneInstalled: boolean;
@@ -457,7 +366,6 @@ function ModelRow({
   shiftHeld: boolean;
   progress?: DownloadEvent;
   onSelectVariant: (key: string) => void;
-  onUse?: () => void;
   onDownload: (ane?: boolean) => void;
   onDelete: () => void;
   onCancel: () => void;
@@ -499,96 +407,44 @@ function ModelRow({
           message: "Download Neural Engine encoder",
         })
       : t({ id: "model_picker.download", message: "Download" });
-  const speakersLabel = t({
-    id: "model_picker.diarizer.speakers",
-    message: "Up to 8 speakers",
-  });
+  const size = isBuiltInModel(selected)
+    ? t({ id: "model_picker.built_in", message: "Built in" })
+    : formatModelSize(displaySize);
+  const facts = unsupportedLanguage
+    ? `${t({
+        id: "model_picker.language_unsupported",
+        message: `Doesn't support ${unsupportedLanguage}`,
+      })}  ·  ${size}`
+    : group.englishOnly
+      ? `${t({ id: "model_picker.english", message: "English" })}  ·  ${size}`
+      : size;
+  const needsDownload =
+    (!installed && selected.downloadable) ||
+    (showAne && packageDownloadPending);
 
   return (
-    <div className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-surface-elevated/40">
-      <button
-        type="button"
-        onClick={
-          !installed && selected.downloadable
-            ? () => onDownload(aneOn)
-            : packageDownloadPending
-              ? () => onDownload(aneOn)
-              : onUse
-        }
-        title={
-          packageDownloadPending
-            ? downloadLabel
-            : installed && !active && onUse
-              ? t({ id: "model_picker.use", message: "Use" })
-              : undefined
-        }
-        className="flex min-w-0 items-center gap-2.5 text-left"
-      >
+    <div className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-2">
+      <div className="min-w-0">
         <span
-          aria-hidden="true"
-          className={`h-1.5 w-1.5 shrink-0 rounded-full transition-colors ${
-            active
-              ? "bg-local"
-              : installed
-                ? "bg-content-disabled/50"
-                : "bg-transparent"
+          className={`flex min-w-0 items-center gap-1.5 ui-text-body-sm-strong ${
+            installed ? "text-content-primary" : "text-content-secondary"
           }`}
-        />
-        <span className="min-w-0">
-          <span className="flex min-w-0 items-center gap-1.5 ui-text-body-sm-strong text-content-primary">
-            <span className="truncate">{group.label}</span>
-            {active && (
-              <span className="sr-only">
-                {" "}
-                {t({ id: "model_picker.active", message: "Active" })}
-              </span>
-            )}
-            {hasDictionary && (
-              <ModelCapabilityIcon capability={MODEL_CAPABILITY_DICTIONARY} />
-            )}
-            {isStreaming && (
-              <ModelCapabilityIcon capability={MODEL_CAPABILITY_STREAMING} />
-            )}
-            {hasTimestamps && (
-              <ModelCapabilityIcon capability={MODEL_CAPABILITY_TIMESTAMPS} />
-            )}
-            {group.diarizer && (
-              <HoverTip
-                label={speakersLabel}
-                detail={t({
-                  id: "model_picker.diarizer.speakers_detail",
-                  message: "Limit applies per audio track.",
-                })}
-                className="-m-1 inline-flex shrink-0 p-1 text-content-muted"
-              >
-                <UsersThree size={13} aria-label={speakersLabel} />
-              </HoverTip>
-            )}
-          </span>
-          <span className="mt-0.5 block truncate ui-text-meta tabular-nums text-content-muted">
-            {group.diarizer
-              ? t({
-                  id: "model_picker.diarizer.description.v2",
-                  message: "Labels who is speaking in Library transcripts.",
-                })
-              : unsupportedLanguage
-                ? t({
-                    id: "model_picker.language_unsupported",
-                    message: `Doesn't support ${unsupportedLanguage}`,
-                  })
-                : group.englishOnly
-                  ? t({ id: "model_picker.english", message: "English" })
-                  : t({
-                      id: "model_picker.multilingual",
-                      message: "Multilingual",
-                    })}
-            {"  ·  "}
-            {isBuiltInModel(selected)
-              ? t({ id: "model_picker.built_in", message: "Built in" })
-              : formatModelSize(displaySize)}
-          </span>
+        >
+          <span className="truncate">{group.label}</span>
+          {hasDictionary && (
+            <ModelCapabilityIcon capability={MODEL_CAPABILITY_DICTIONARY} />
+          )}
+          {isStreaming && (
+            <ModelCapabilityIcon capability={MODEL_CAPABILITY_STREAMING} />
+          )}
+          {hasTimestamps && (
+            <ModelCapabilityIcon capability={MODEL_CAPABILITY_TIMESTAMPS} />
+          )}
         </span>
-      </button>
+        <span className="mt-0.5 block truncate ui-text-meta tabular-nums text-content-muted">
+          {facts}
+        </span>
+      </div>
 
       <div className="flex items-center justify-end gap-3">
         {showQuants && (
@@ -721,42 +577,36 @@ function ModelRow({
             </div>
           </>
         ) : (
-          <div className="flex items-center gap-1">
-            <span className="flex h-6 w-6 items-center justify-center">
-              {((!installed && selected.downloadable) ||
-                (showAne && packageDownloadPending)) && (
-                <button
-                  type="button"
-                  onClick={() => onDownload(aneOn)}
-                  className="flex h-6 w-6 items-center justify-center rounded-md text-content-secondary transition-colors hover:bg-surface-elevated/60 hover:text-content-primary"
-                  title={downloadLabel}
-                  aria-label={downloadLabel}
-                >
-                  <Download size={13} aria-hidden="true" />
-                </button>
-              )}
-            </span>
-            <span className="flex h-6 w-6 items-center justify-center">
-              {installed && (
-                <button
-                  type="button"
-                  onClick={onDelete}
-                  className={`flex h-6 w-6 items-center justify-center rounded-md transition-all hover:bg-error/10 hover:text-error ${
-                    shiftHeld
-                      ? "text-error opacity-100"
-                      : "text-content-disabled opacity-0 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:text-error"
-                  }`}
-                  title={t({ id: "model_picker.delete", message: "Delete" })}
-                  aria-label={t({
-                    id: "model_picker.delete",
-                    message: "Delete",
-                  })}
-                >
-                  <Trash2 size={12} aria-hidden="true" />
-                </button>
-              )}
-            </span>
-          </div>
+          <span className="flex h-6 w-6 items-center justify-center">
+            {needsDownload ? (
+              <button
+                type="button"
+                onClick={() => onDownload(aneOn)}
+                className="flex h-6 w-6 items-center justify-center rounded-md text-content-secondary transition-colors hover:bg-surface-elevated/60 hover:text-content-primary"
+                title={downloadLabel}
+                aria-label={downloadLabel}
+              >
+                <Download size={13} aria-hidden="true" />
+              </button>
+            ) : installed && !isBuiltInModel(selected) ? (
+              <button
+                type="button"
+                onClick={onDelete}
+                className={`flex h-6 w-6 items-center justify-center rounded-md transition-colors hover:bg-error/10 hover:text-error ${
+                  shiftHeld
+                    ? "text-error opacity-100"
+                    : "text-content-disabled opacity-0 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:text-error"
+                }`}
+                title={t({ id: "model_picker.delete", message: "Delete" })}
+                aria-label={t({
+                  id: "model_picker.delete",
+                  message: "Delete",
+                })}
+              >
+                <Trash2 size={12} aria-hidden="true" />
+              </button>
+            ) : null}
+          </span>
         )}
       </div>
     </div>

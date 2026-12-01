@@ -129,7 +129,18 @@ const Home = ({ onReady }: HomeProps) => {
     () => setFocusLicenseKey(false),
     [],
   );
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
+  const [sidebarCollapsedPref, setSidebarCollapsedPref] = useState(true);
+  // Settings always shows its sections by name; leaving it puts the sidebar
+  // back the way the user had it.
+  const isSidebarCollapsed = sidebarCollapsedPref && !isSettingsOpen;
+  // Entering or leaving Settings sets the sidebar's width at once, so the
+  // screen beside it is laid out at its final size and nothing in it moves.
+  const [settingsOpenSeen, setSettingsOpenSeen] = useState(isSettingsOpen);
+  const [sidebarWidthSnaps, setSidebarWidthSnaps] = useState(false);
+  if (settingsOpenSeen !== isSettingsOpen) {
+    setSettingsOpenSeen(isSettingsOpen);
+    setSidebarWidthSnaps(true);
+  }
   const [activeView, setActiveView] = useState<ActiveView>("home");
   useEffect(() => {
     void invoke("track_screen_viewed", { screen: activeView }).catch(() => {});
@@ -220,7 +231,8 @@ const Home = ({ onReady }: HomeProps) => {
   }, []);
 
   const toggleSidebarCollapsed = useCallback(() => {
-    setIsSidebarCollapsed((collapsed) => !collapsed);
+    setSidebarWidthSnaps(false);
+    setSidebarCollapsedPref((collapsed) => !collapsed);
   }, []);
 
   useEffect(() => {
@@ -563,9 +575,11 @@ const Home = ({ onReady }: HomeProps) => {
             "--sidebar-icon-pl": `${sidebarIconPl}px`,
           } as React.CSSProperties
         }
-        className={`relative z-30 flex flex-col border-r bg-[var(--color-bg-primary)]/85 backdrop-blur-2xl shrink-0 transition-[width] duration-200 ease-out will-change-[width] ${
-          isSettingsOpen ? "border-transparent" : "border-border-primary"
-        }`}
+        className={`relative z-30 flex flex-col border-r bg-[var(--color-bg-primary)]/85 backdrop-blur-2xl shrink-0 ${
+          sidebarWidthSnaps
+            ? ""
+            : "transition-[width] duration-200 ease-out will-change-[width]"
+        } ${isSettingsOpen ? "border-transparent" : "border-border-primary"}`}
       >
         <div data-tauri-drag-region className="h-8 w-full shrink-0" />
 
@@ -746,48 +760,68 @@ const Home = ({ onReady }: HomeProps) => {
 
           <div className="mx-3 h-px bg-border-primary" />
           <div className="space-y-1 p-2">
-            <button
-              onClick={toggleSidebarCollapsed}
-              className={`ui-nav-item group relative h-9 pl-[var(--sidebar-icon-pl,17px)] pr-3 mb-[2px] ${
-                isSidebarCollapsed ? "gap-0" : "gap-3"
-              }`}
-              aria-label={
-                isSidebarCollapsed
-                  ? t({
-                      id: "home.sidebar.expand",
-                      message: "Expand sidebar",
-                    })
-                  : t({
-                      id: "home.sidebar.collapse",
-                      message: "Collapse sidebar",
-                    })
-              }
-            >
-              <div className="flex w-[20px] shrink-0 items-center justify-center">
+            <AnimatePresence initial={false}>
+              {!isSettingsOpen && (
                 <motion.div
-                  animate={{ rotate: isSidebarCollapsed ? 180 : 0 }}
-                  transition={{ type: "tween", duration: 0.2 }}
+                  key="collapse"
+                  initial={{ height: 0, opacity: 0, overflow: "hidden" }}
+                  animate={{
+                    height: "auto",
+                    opacity: 1,
+                    // The button's tip sits outside it.
+                    transitionEnd: { overflow: "visible" },
+                  }}
+                  exit={{ height: 0, opacity: 0, overflow: "hidden" }}
+                  transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
                 >
-                  <ChevronLeft size={18} aria-hidden="true" />
+                  <button
+                    onClick={toggleSidebarCollapsed}
+                    className={`ui-nav-item group relative h-9 pl-[var(--sidebar-icon-pl,17px)] pr-3 mb-[2px] ${
+                      isSidebarCollapsed ? "gap-0" : "gap-3"
+                    }`}
+                    aria-label={
+                      isSidebarCollapsed
+                        ? t({
+                            id: "home.sidebar.expand",
+                            message: "Expand sidebar",
+                          })
+                        : t({
+                            id: "home.sidebar.collapse",
+                            message: "Collapse sidebar",
+                          })
+                    }
+                  >
+                    <div className="flex w-[20px] shrink-0 items-center justify-center">
+                      <motion.div
+                        animate={{ rotate: isSidebarCollapsed ? 180 : 0 }}
+                        transition={{ type: "tween", duration: 0.2 }}
+                      >
+                        <ChevronLeft size={18} aria-hidden="true" />
+                      </motion.div>
+                    </div>
+                    <span
+                      style={{
+                        width: isSidebarCollapsed ? 0 : "auto",
+                        opacity: isSidebarCollapsed ? 0 : 1,
+                      }}
+                      className="ui-text-nav-item whitespace-nowrap overflow-hidden transition-[width,opacity] duration-200 ease-out"
+                    >
+                      {t({
+                        id: "home.sidebar.collapse_label",
+                        message: "Collapse",
+                      })}
+                    </span>
+                    <SidebarTip
+                      label={t({
+                        id: "home.sidebar.expand",
+                        message: "Expand sidebar",
+                      })}
+                      show={isSidebarCollapsed}
+                    />
+                  </button>
                 </motion.div>
-              </div>
-              <span
-                style={{
-                  width: isSidebarCollapsed ? 0 : "auto",
-                  opacity: isSidebarCollapsed ? 0 : 1,
-                }}
-                className="ui-text-nav-item whitespace-nowrap overflow-hidden transition-[width,opacity] duration-200 ease-out"
-              >
-                {t({ id: "home.sidebar.collapse_label", message: "Collapse" })}
-              </span>
-              <SidebarTip
-                label={t({
-                  id: "home.sidebar.expand",
-                  message: "Expand sidebar",
-                })}
-                show={isSidebarCollapsed}
-              />
-            </button>
+              )}
+            </AnimatePresence>
 
             <div className="relative" ref={supportMenuRef}>
               <button

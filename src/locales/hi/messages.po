@@ -1767,6 +1767,140 @@ msgstr "स्थानीय Whisper मॉडल, बहुभाषी और
 #~ msgstr "प्रोसेस हो रहा है..."
 
 #. js-lingui-explicit-id
+#: src/shared/ui/ModelPickerModal.tsx
+#~ msgid "model_picker.active"
+#~ msgstr "सक्रिय"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/LanguageModelList.tsx
+#: src/features/settings/components/SpeechProviderRow.tsx
+#: src/features/settings/components/tabs/ModelsTab.tsx
+#~ msgid "settings.models.card.active"
+#~ msgstr "सक्रिय"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/ModelsTab.tsx
+#~ msgid "settings.models.back"
+#~ msgstr "पीछे"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/ModelsTab.tsx
+#~ msgid "settings.models.browse_all"
+#~ msgstr "सभी मॉडल ब्राउज़ करें"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/ModelsTab.tsx
+#~ msgid "settings.models.installed.built_in"
+#~ msgstr "अंतर्निहित"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/LanguageModelList.tsx
+#~ msgid "settings.models.language.apple_description"
+#~ msgstr "macOS में शामिल"
+
+#. js-lingui-explicit-id
+#: src/shared/ui/ModelPickerModal.tsx
+#~ msgid "model_picker.title"
+#~ msgstr "कोई मॉडल चुनें"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/ModelSectionParts.tsx
+#~ msgid "settings.models.choose_automatically"
+#~ msgstr "अपने आप चुनें"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/LanguageModelList.tsx
+#: src/features/settings/components/tabs/ModelsTab.tsx
+#~ msgid "settings.models.chosen_automatically"
+#~ msgstr "अपने आप चुना गया"
+
+#. js-lingui-explicit-id
+#: src/shared/ui/ModelPickerModal.tsx
+#~ msgid "model_picker.close"
+#~ msgstr "बंद करें"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/ModelsTab.tsx
+#~ msgid "settings.models.installed.delete"
+#~ msgstr "हटाएँ"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/ModelsTab.tsx
+#~ msgid "settings.models.installed.english"
+#~ msgstr "अंग्रेज़ी"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/LanguageModelList.tsx
+#~ msgid "settings.models.language.g1_description"
+#~ msgstr "Glimpse का क्लीनअप मॉडल"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/LanguageModelList.tsx
+#~ msgid "settings.models.language"
+#~ msgstr "भाषा"
+
+#. js-lingui-explicit-id
+#: src/shared/ui/ModelPickerModal.tsx
+#~ msgid "model_picker.multilingual"
+#~ msgstr "बहुभाषी"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/ModelsTab.tsx
+#~ msgid "settings.models.installed.multilingual"
+#~ msgstr "बहुभाषी"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/ModelsTab.tsx
+#~ msgid "settings.models.installed.ane.v2"
+#~ msgstr "Neural Engine"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/ModelSectionParts.tsx
+#~ msgid "settings.models.on_this_computer"
+#~ msgstr "इस कंप्यूटर पर"
+
+#. js-lingui-explicit-id
+#: src/shared/ui/ModelPickerModal.tsx
+#~ msgid "model_picker.use"
+#~ msgstr "उपयोग करें"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/ModelRow.tsx
+#~ msgid "settings.models.installed.use"
+#~ msgstr "उपयोग करें"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/CleanupModelField.tsx
+#~ msgid "settings.models.status.locked"
+#~ msgstr "लॉक है"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/SpeechModelList.tsx
+#: src/features/settings/components/tabs/ModelsTab.tsx
+#~ msgid "settings.models.add_model"
+#~ msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/ModelCatalog.tsx
+#~ msgid "model_picker.diarizer.speakers_detail"
+#~ msgstr "सीमा प्रत्येक ऑडियो ट्रैक पर लागू होती है।"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/ModelCatalog.tsx
+#~ msgid "model_picker.diarizer.speakers"
+#~ msgstr "अधिकतम 8 वक्ता"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/SpeechModelList.tsx
+#~ msgid "model_picker.diarizer.description.v2"
+#~ msgstr "लाइब्रेरी ट्रांसक्रिप्ट में कौन बोल रहा है, इसकी पहचान करता है।"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/ModelsTab.tsx
+#~ msgid "settings.models.installed"
+#~ msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/onboarding/FirstDictationGuide.tsx
 msgid "onboarding.first_dictation.prompt"
 msgstr "\"Glimpse मेरी आवाज़ को टेक्स्ट में बदल देता है।\""
@@ -2177,18 +2311,6 @@ msgid "settings.account.activate.input_aria"
 msgstr "सक्रियण कोड"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
-msgid "model_picker.active"
-msgstr "सक्रिय"
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
-#: src/features/settings/components/SpeechProviderRow.tsx
-#: src/features/settings/components/tabs/ModelsTab.tsx
-msgid "settings.models.card.active"
-msgstr "सक्रिय"
-
-#. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.toast.dictionary_add"
 msgstr "जोड़ें"
@@ -2242,6 +2364,11 @@ msgstr "कस्टम निर्देश जोड़ें"
 #: src/features/library/components/LibraryImportModal.tsx
 msgid "library.import.add_files"
 msgstr "फ़ाइलें जोड़ें"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/ModelsTab.tsx
+msgid "settings.models.add"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/dictionary/components/DictionaryView.tsx
@@ -2430,7 +2557,7 @@ msgid "settings.modal.tab.app"
 msgstr "ऐप"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "model_picker.ane.title"
 msgstr "Apple Neural Engine"
 
@@ -2497,8 +2624,13 @@ msgid "settings.app.auto_update"
 msgstr "स्वतः अपडेट"
 
 #. js-lingui-explicit-id
+#: src/features/settings/components/ModelList.tsx
+msgid "settings.models.automatic"
+msgstr "स्वचालित"
+
+#. js-lingui-explicit-id
 #. placeholder {0}: choice.defaultModel
-#: src/features/settings/components/SpeechProviderRow.tsx
+#: src/features/settings/components/useSpeechModels.tsx
 msgid "settings.speech_model.model.automatic_default"
 msgstr "स्वचालित ({0})"
 
@@ -2520,11 +2652,6 @@ msgstr "स्वचालन"
 #. js-lingui-explicit-id
 #: src/Home.tsx
 msgid "home.sidebar.back"
-msgstr "पीछे"
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/tabs/ModelsTab.tsx
-msgid "settings.models.back"
 msgstr "पीछे"
 
 #. js-lingui-explicit-id
@@ -2569,24 +2696,11 @@ msgid "library.bookmark.unnamed"
 msgstr "बुकमार्क"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/tabs/ModelsTab.tsx
-msgid "settings.models.browse_all"
-msgstr "सभी मॉडल ब्राउज़ करें"
-
-#. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
+#: src/features/settings/components/useCleanupModels.tsx
+#: src/features/settings/components/useSpeechModels.tsx
 msgid "model_picker.built_in"
 msgstr "अंतर्निहित"
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/tabs/ModelsTab.tsx
-msgid "settings.models.installed.built_in"
-msgstr "अंतर्निहित"
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
-msgid "settings.models.language.apple_description"
-msgstr "macOS में शामिल"
 
 #. js-lingui-explicit-id
 #: src/features/license/components/MemberCard.tsx
@@ -2599,13 +2713,14 @@ msgid "live.missed.apps"
 msgstr "इन ऐप्स की कॉल केवल “पूरा सिस्टम” के साथ रिकॉर्ड की जा सकती हैं।"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
-msgid "model_picker.cancel"
+#: src/features/settings/components/AccountView.tsx
+msgid "settings.account.action.deactivate_cancel"
 msgstr "रद्द करें"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/AccountView.tsx
-msgid "settings.account.action.deactivate_cancel"
+#: src/features/settings/components/ModelCatalog.tsx
+#: src/features/settings/components/tabs/ModelsTab.tsx
+msgid "model_picker.cancel"
 msgstr "रद्द करें"
 
 #. js-lingui-explicit-id
@@ -2667,12 +2782,12 @@ msgid "onboarding.first_dictation.cancel_shortcut_aria"
 msgstr "शॉर्टकट बदलाव रद्द करें"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "model_picker.cancelled"
 msgstr "रद्द किया गया"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "model_picker.filter.capabilities"
 msgstr "क्षमताएँ"
 
@@ -2687,7 +2802,7 @@ msgid "live.status.catching_up"
 msgstr "अपडेट हो रहा है"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "model_picker.filter.category"
 msgstr "श्रेणी"
 
@@ -2748,11 +2863,6 @@ msgid "transcription.language.unsupported_description"
 msgstr "इन्‍हें सक्षम करने के लिए कोई संगत मॉडल चुनें।"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
-msgid "model_picker.title"
-msgstr "कोई मॉडल चुनें"
-
-#. js-lingui-explicit-id
 #: src/features/settings/components/ProviderSheet.tsx
 msgid "settings.general.cleanup.model_placeholder"
 msgstr "मॉडल चुनें"
@@ -2763,11 +2873,6 @@ msgid "dictionary.warning.switch_model"
 msgstr "इन शब्दों का उपयोग करने के लिए शब्दकोश समर्थन वाला मॉडल चुनें।"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/ModelSectionParts.tsx
-msgid "settings.models.choose_automatically"
-msgstr "अपने आप चुनें"
-
-#. js-lingui-explicit-id
 #: src/features/license/components/DictationStatsPanel.tsx
 msgid "settings.stats.mode.aria"
 msgstr "गतिविधि को चार्ट करने का तरीका चुनें"
@@ -2776,12 +2881,6 @@ msgstr "गतिविधि को चार्ट करने का तर�
 #: src/features/settings/components/tabs/AboutTab.tsx
 msgid "settings.about.data.export_dialog_title"
 msgstr "डेटासेट सहेजने का स्थान चुनें"
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
-#: src/features/settings/components/tabs/ModelsTab.tsx
-msgid "settings.models.chosen_automatically"
-msgstr "अपने आप चुना गया"
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/steps/LicenseStep.tsx
@@ -2804,17 +2903,23 @@ msgid "transcriptions.item.cleaning"
 msgstr "साफ़ किया जा रहा है..."
 
 #. js-lingui-explicit-id
+#: src/features/settings/components/tabs/ModelsTab.tsx
+msgid "settings.models.cleanup"
+msgstr "क्लीनअप"
+
+#. js-lingui-explicit-id
 #: src/features/license/components/TrialEndedScreen.tsx
 msgid "trial_ended.cleanup.name"
 msgstr "क्लीनअप"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/GeneralTab.tsx
+#: src/features/settings/components/tabs/ModelsTab.tsx
 msgid "settings.general.shortcuts.cleanup_locked.v4"
 msgstr "क्लीनअप के लिए Glimpse लाइसेंस चाहिए।"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
+#: src/features/settings/components/tabs/ModelsTab.tsx
 msgid "settings.models.cleanup_off"
 msgstr "आपके सभी शॉर्टकट के लिए क्लीनअप बंद है।"
 
@@ -2862,11 +2967,6 @@ msgstr "कार्ड दिखाने के लिए क्लिक क�
 #: src/features/library/components/LibraryView.tsx
 msgid "library.view.layout.to_list"
 msgstr "पंक्तियाँ दिखाने के लिए क्लिक करें"
-
-#. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
-msgid "model_picker.close"
-msgstr "बंद करें"
 
 #. js-lingui-explicit-id
 #: src/shared/ui/WindowControls.tsx
@@ -2924,9 +3024,7 @@ msgid "native.menu.close_window"
 msgstr "विंडो बंद करें"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
 #: src/features/settings/components/ProviderSheet.tsx
-#: src/features/settings/components/SpeechProviderRow.tsx
 msgid "settings.models.location.cloud"
 msgstr "क्लाउड"
 
@@ -3034,11 +3132,6 @@ msgid "home.support.feedback.email_copied.v2"
 msgstr "कॉपी किया गया"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
-msgid "model_picker.error.copied"
-msgstr "कॉपी किया गया"
-
-#. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.toast.copy_done"
 msgstr "कॉपी हो गया"
@@ -3047,6 +3140,11 @@ msgstr "कॉपी हो गया"
 #: src/features/transcriptions/components/TranscriptionItem.tsx
 msgid "transcriptions.item.copied"
 msgstr "कॉपी हो गया"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/ModelCatalog.tsx
+msgid "model_picker.error.copied"
+msgstr "कॉपी किया गया"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AboutTab.tsx
@@ -3094,7 +3192,7 @@ msgid "settings.error.copy"
 msgstr "कॉपी त्रुटि"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "model_picker.error.copy"
 msgstr "त्रुटि संदेश कॉपी करें"
 
@@ -3427,12 +3525,12 @@ msgid "settings.local_api.model.currently_loaded"
 msgstr "वर्तमान में लोडेड: {loadedModelLabel}"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
+#: src/features/settings/components/useCleanupModels.tsx
 msgid "settings.language_model.provider.custom"
 msgstr "कस्टम"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/SpeechProviderRow.tsx
+#: src/features/settings/components/useSpeechModels.tsx
 msgid "settings.speech_model.provider.custom"
 msgstr "कस्टम"
 
@@ -3502,18 +3600,13 @@ msgid "settings.app.text_size.default"
 msgstr "डिफ़ॉल्ट"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
-msgid "model_picker.delete"
-msgstr "हटाएँ"
-
-#. js-lingui-explicit-id
 #: src/features/transcriptions/components/TranscriptionItem.tsx
 msgid "transcriptions.item.delete"
 msgstr "हटाएँ"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/tabs/ModelsTab.tsx
-msgid "settings.models.installed.delete"
+#: src/features/settings/components/ModelCatalog.tsx
+msgid "model_picker.delete"
 msgstr "हटाएँ"
 
 #. js-lingui-explicit-id
@@ -3599,7 +3692,7 @@ msgid "personalization.delete_mode.title"
 msgstr "हटाने का मोड?"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/tabs/ModelsTab.tsx
+#: src/features/settings/components/ModelChoice.tsx
 msgid "settings.models.installed.delete_model"
 msgstr "मॉडल हटाएँ"
 
@@ -3735,8 +3828,8 @@ msgid "record.warning.dismiss"
 msgstr "ख़ारिज करें"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/tabs/ModelsTab.tsx
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
+#: src/features/settings/components/useSpeechModels.tsx
 msgid "model_picker.language_unsupported"
 msgstr "{unsupportedLanguage} के लिए समर्थन नहीं है।"
 
@@ -3752,6 +3845,7 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/ProviderSheet.tsx
+#: src/features/settings/components/tabs/ModelsTab.tsx
 msgid "settings.models.provider.done"
 msgstr "हो गया"
 
@@ -3771,20 +3865,21 @@ msgid "shortcuts.key.down"
 msgstr "नीचे"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
+#: src/features/settings/components/tabs/ModelsTab.tsx
+#: src/features/settings/components/useCleanupModels.tsx
 msgid "model_picker.download"
 msgstr "डाउनलोड"
-
-#. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
-msgid "model_picker.error.title"
-msgstr "डाउनलोड विफल"
 
 #. js-lingui-explicit-id
 #: src/shared/lib/modelStats.ts
 msgid "models.download_failed.failed"
 msgstr "डाउनलोड विफल हुआ"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/ModelCatalog.tsx
+msgid "model_picker.error.title"
+msgstr "डाउनलोड विफल"
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/ModelDownloadStatus.tsx
@@ -3793,7 +3888,7 @@ msgid "onboarding.downloads.failed"
 msgstr "डाउनलोड विफल"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "model_picker.ane.download"
 msgstr "Neural Engine एन्कोडर डाउनलोड करें"
 
@@ -3803,12 +3898,12 @@ msgid "models.download_failed.damaged"
 msgstr "डाउनलोड क्षतिग्रस्त था"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
+#: src/features/settings/components/useCleanupModels.tsx
 msgid "settings.models.status.downloading"
 msgstr "डाउनलोड हो रहा है"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/tabs/ModelsTab.tsx
+#: src/features/settings/components/useSpeechModels.tsx
 msgid "settings.models.automatic.downloading"
 msgstr "डाउनलोड हो रहा है {modelLabel} {percent}%"
 
@@ -3934,13 +4029,9 @@ msgid "settings.models.provider.endpoint"
 msgstr "एंडपॉइंट"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
+#: src/features/settings/components/useSpeechModels.tsx
 msgid "model_picker.english"
-msgstr "अंग्रेज़ी"
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/tabs/ModelsTab.tsx
-msgid "settings.models.installed.english"
 msgstr "अंग्रेज़ी"
 
 #. js-lingui-explicit-id
@@ -3984,7 +4075,7 @@ msgid "home.sidebar.expand"
 msgstr "साइडबार फैलाएँ"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "model_picker.category.experimental"
 msgstr "प्रयोगात्मक"
 
@@ -4059,7 +4150,7 @@ msgid "updates.whats_new.load_failed"
 msgstr "परिवर्तन‑लॉग लोड करने में विफल"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/tabs/ModelsTab.tsx
+#: src/features/settings/components/useSpeechModels.tsx
 msgid "settings.models.card.fallback"
 msgstr "फ़ॉलबैक"
 
@@ -4109,7 +4200,7 @@ msgid "library.import_error.file_not_found"
 msgstr "फ़ाइल नहीं मिली। इसे स्थानांतरित कर दिया गया होगा या हटा दिया गया होगा।"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "model_picker.filter.aria_v2"
 msgstr "मॉडल फ़िल्टर करें"
 
@@ -4224,7 +4315,7 @@ msgid "home.support.title"
 msgstr "सहायता प्राप्त करें"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/tabs/ModelsTab.tsx
+#: src/features/settings/components/useSpeechModels.tsx
 msgid "settings.models.installed.loading"
 msgstr "मॉडल तैयार हो रहा है…"
 
@@ -4264,7 +4355,7 @@ msgid "native.toast.cleanup_model_unsupported"
 msgstr "इस कंप्यूटर के ग्राफ़िक्स पर Glimpse C1 नहीं चल सकता।"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
+#: src/features/settings/components/useCleanupModels.tsx
 msgid "settings.models.language.cleanup_language_unsupported"
 msgstr "Glimpse C1 अभी {missingLanguage} को सपोर्ट नहीं करता।"
 
@@ -4342,11 +4433,6 @@ msgstr "Glimpse को सिस्टम ऑडियो रिकॉर्ड 
 #: src/features/onboarding/steps/PermissionsStep.tsx
 msgid "onboarding.permissions.subtitle"
 msgstr "आपको सुनने और आपके लिए टाइप करने के लिए Glimpse को इन अनुमतियों की ज़रूरत है।"
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
-msgid "settings.models.language.g1_description"
-msgstr "Glimpse का क्लीनअप मॉडल"
 
 #. js-lingui-explicit-id
 #: src/features/personalization/components/PersonalityModal.tsx
@@ -4567,7 +4653,7 @@ msgid "import.importing"
 msgstr "आयात हो रहा है..."
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "model_picker.ane.toggle"
 msgstr "Apple Neural Engine एन्कोडर शामिल करें"
 
@@ -4689,16 +4775,6 @@ msgid "live.prefs.text_size.large"
 msgstr "L"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
-msgid "model_picker.diarizer.description.v2"
-msgstr "लाइब्रेरी ट्रांसक्रिप्ट में कौन बोल रहा है, इसकी पहचान करता है।"
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
-msgid "settings.models.language"
-msgstr "भाषा"
-
-#. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AppTab.tsx
 msgid "settings.app.language.label"
 msgstr "भाषा"
@@ -4709,7 +4785,7 @@ msgid "import.cat.language"
 msgstr "भाषा"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
+#: src/features/settings/components/useCleanupModels.tsx
 msgid "settings.models.provider.language_title"
 msgstr "भाषा मॉडल प्रदाता"
 
@@ -4764,12 +4840,12 @@ msgid "shortcuts.key.left_modifier"
 msgstr "बायाँ {key}"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "model_picker.category.legacy"
 msgstr "पुराना संस्करण"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/tabs/ModelsTab.tsx
+#: src/features/settings/components/useSpeechModels.tsx
 msgid "settings.models.installed.legacy"
 msgstr "पुराना (लेगेसी)"
 
@@ -4833,11 +4909,6 @@ msgstr "लाइसेंस सक्रिय नहीं है"
 #: src/features/settings/components/tabs/AppTab.tsx
 msgid "settings.app.theme.light"
 msgstr "हल्का"
-
-#. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
-msgid "model_picker.diarizer.speakers_detail"
-msgstr "सीमा प्रत्येक ऑडियो ट्रैक पर लागू होती है।"
 
 #. js-lingui-explicit-id
 #: src/features/library/components/LibraryView.tsx
@@ -4920,9 +4991,7 @@ msgid "home.local_api.running"
 msgstr "स्थानीय API"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
 #: src/features/settings/components/ProviderSheet.tsx
-#: src/features/settings/components/SpeechProviderRow.tsx
 msgid "settings.models.group.server"
 msgstr "स्थानीय सर्वर"
 
@@ -4930,11 +4999,6 @@ msgstr "स्थानीय सर्वर"
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.error.cpu_unsupported"
 msgstr "इस कंप्यूटर के प्रोसेसर पर स्थानीय स्पीच मॉडल नहीं चल सकते।"
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
-msgid "settings.models.status.locked"
-msgstr "लॉक है"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AboutTab.tsx
@@ -5110,12 +5174,12 @@ msgid "library.error_details.model_not_installed"
 msgstr "मॉडल इंस्टॉल नहीं है।"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "model_picker.variant"
 msgstr "मॉडल वेरिएंट"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "model_picker.variant_installed"
 msgstr "मॉडल रूपांतर (इंस्टॉल किया गया)"
 
@@ -5205,16 +5269,6 @@ msgid "home.drag_import.subtitle"
 msgstr "MP3, WAV, M4A, MP4, MOV, और अन्य"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
-msgid "model_picker.multilingual"
-msgstr "बहुभाषी"
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/tabs/ModelsTab.tsx
-msgid "settings.models.installed.multilingual"
-msgstr "बहुभाषी"
-
-#. js-lingui-explicit-id
 #: src/features/license/components/DictationStatsPanel.tsx
 msgid "settings.stats.post.5"
 msgstr "मेरा कीबोर्ड जलने लगा है। @try_glimpse_app के साथ {wpm} शब्द प्रति मिनट"
@@ -5241,12 +5295,7 @@ msgid "library.detect_speakers_unavailable"
 msgstr "स्पीकर पहचान मॉडल आवश्यक है"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/tabs/ModelsTab.tsx
-msgid "settings.models.installed.ane.v2"
-msgstr "Neural Engine"
-
-#. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "model_picker.ane.installed"
 msgstr "Neural Engine एन्कोडर इंस्टॉल हो गया"
 
@@ -5389,7 +5438,7 @@ msgid "library.retranscribe.no_models_installed"
 msgstr "कोई मॉडल उपलब्ध नहीं है। एक डाउनलोड करें या सेटिंग्ज़ > मॉडल में प्रदाता जोड़ें।"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "model_picker.no_matches"
 msgstr "कोई मॉडल मेल नहीं खाते।"
 
@@ -5525,7 +5574,7 @@ msgid "library.error_details.insufficient_disk_space"
 msgstr "डिस्क में पर्याप्त स्थान नहीं है।"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
+#: src/features/settings/components/useCleanupModels.tsx
 msgid "settings.models.status.not_installed"
 msgstr "इंस्टॉल नहीं है"
 
@@ -5540,13 +5589,13 @@ msgid "record.setup.apps.not_running"
 msgstr "ऑडियो नहीं चल रहा"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
-#: src/features/settings/components/SpeechProviderRow.tsx
+#: src/features/settings/components/useCleanupModels.tsx
+#: src/features/settings/components/useSpeechModels.tsx
 msgid "settings.models.status.not_set_up"
 msgstr "सेट अप नहीं है"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
+#: src/features/settings/components/useCleanupModels.tsx
 msgid "settings.models.status.unsupported"
 msgstr "समर्थित नहीं"
 
@@ -5586,7 +5635,7 @@ msgid "settings.stats.card.of_dictating"
 msgstr "इस वर्ष डिक्टेट करने के"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
+#: src/features/settings/components/useCleanupModels.tsx
 msgid "settings.models.status.off"
 msgstr "बंद"
 
@@ -5619,11 +5668,6 @@ msgstr "सबसे पुराना पहले"
 #: src/features/import/components/ImportStep.tsx
 msgid "import.cat.auto_launch.on"
 msgstr "चालू"
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/ModelSectionParts.tsx
-msgid "settings.models.on_this_computer"
-msgstr "इस कंप्यूटर पर"
 
 #. js-lingui-explicit-id
 #: src/features/license/components/PlanPicker.tsx
@@ -6354,11 +6398,6 @@ msgid "library.retranscribe.loading"
 msgstr "दोबारा ट्रांसक्राइब किया जा रहा है..."
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
-msgid "model_picker.retry"
-msgstr "पुनः प्रयास करें"
-
-#. js-lingui-explicit-id
 #: src/features/updates/components/UpdateChecker.tsx
 msgid "updates.retry"
 msgstr "पुनः प्रयास करें"
@@ -6371,6 +6410,11 @@ msgstr "पुनः प्रयास करें"
 #. js-lingui-explicit-id
 #: src/features/transcriptions/components/TranscriptionItem.tsx
 msgid "transcriptions.item.retry"
+msgstr "पुनः प्रयास करें"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/ModelCatalog.tsx
+msgid "model_picker.retry"
 msgstr "पुनः प्रयास करें"
 
 #. js-lingui-explicit-id
@@ -6450,7 +6494,7 @@ msgid "settings.about.restart_onboarding_description"
 msgstr "सेटअप विज़ार्ड फिर से चलाएँ"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "model_picker.ane.detail"
 msgstr "Neural Engine पर एन्कोडर चलाता है। तेज़ है और कम ऊर्जा का उपयोग करता है। macOS के इसे अनुकूलित करने के दौरान पहली बार लोड होने में अधिक समय लगता है।"
 
@@ -6561,12 +6605,12 @@ msgid "library.view.search_placeholder"
 msgstr "लाइब्रेरी खोजें..."
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "model_picker.search"
 msgstr "मॉडल खोजें"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "model_picker.search_aria"
 msgstr "मॉडल खोजें"
 
@@ -6661,8 +6705,8 @@ msgid "settings.general.shortcuts.column.cleanup_tip.v2"
 msgstr "यह शॉर्टकट डिक्टेशन को आपके भाषा मॉडल और लेखन मोड से प्रोसेस करता है। टेक्स्ट चुनकर उसे दोबारा लिखने का निर्देश बोलें। मॉडल सेटिंग्स में मॉडल चुनें।"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
-#: src/features/settings/components/SpeechProviderRow.tsx
+#: src/features/settings/components/useCleanupModels.tsx
+#: src/features/settings/components/useSpeechModels.tsx
 msgid "settings.models.provider.title"
 msgstr "सर्वर या क्लाउड"
 
@@ -6713,13 +6757,13 @@ msgid "settings.general.shortcuts.more"
 msgstr "शॉर्टकट विकल्प"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
-msgid "settings.models.cleanup_off.shortcuts"
+#: src/features/settings/components/tabs/GeneralTab.tsx
+msgid "settings.general.shortcuts"
 msgstr "शॉर्टकट"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/tabs/GeneralTab.tsx
-msgid "settings.general.shortcuts"
+#: src/features/settings/components/tabs/ModelsTab.tsx
+msgid "settings.models.cleanup_off.shortcuts"
 msgstr "शॉर्टकट"
 
 #. js-lingui-explicit-id
@@ -6739,7 +6783,7 @@ msgid "library.detail.speaker_menu.show_all"
 msgstr "सभी वक्ता दिखाएँ"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "model_picker.error.show"
 msgstr "त्रुटि विवरण दिखाएँ"
 
@@ -6913,6 +6957,7 @@ msgstr "वक्ता 2:"
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/OnboardingScreen.tsx
+#: src/features/settings/components/tabs/ModelsTab.tsx
 msgid "onboarding.downloads.speakers"
 msgstr "वक्ता पहचान"
 
@@ -6952,7 +6997,7 @@ msgid "native.toast.speech_provider_title"
 msgstr "स्पीच प्रोवाइडर"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/SpeechProviderRow.tsx
+#: src/features/settings/components/useSpeechModels.tsx
 msgid "settings.models.provider.speech_title"
 msgstr "स्पीच प्रदाता"
 
@@ -6972,7 +7017,7 @@ msgid "settings.about.data.format_csv"
 msgstr "स्प्रेडशीट (CSV)"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "model_picker.category.standard"
 msgstr "मानक"
 
@@ -7666,7 +7711,7 @@ msgid "onboarding.first_dictation.title.v2"
 msgstr "अपना पहला डिक्टेशन आज़माएँ"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
+#: src/features/settings/components/useCleanupModels.tsx
 msgid "settings.language_model.apple.not_enabled"
 msgstr "इसे उपयोग करने के लिए सिस्टम सेटिंग्स में Apple Intelligence चालू करें।"
 
@@ -7722,6 +7767,7 @@ msgstr "जारी नहीं किया गया"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/GeneralTab.tsx
+#: src/features/settings/components/tabs/ModelsTab.tsx
 msgid "settings.general.shortcuts.cleanup_locked.unlock.v3"
 msgstr "लाइसेंस पाएँ"
 
@@ -7786,11 +7832,6 @@ msgid "plans.devices.many"
 msgstr "अधिकतम {devices} Mac या PC"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
-msgid "model_picker.diarizer.speakers"
-msgstr "अधिकतम 8 वक्ता"
-
-#. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.toast.update_action"
 msgstr "अपडेट करें"
@@ -7831,16 +7872,6 @@ msgid "settings.app.analytics.v2"
 msgstr "उपयोग विश्लेषण"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
-msgid "model_picker.use"
-msgstr "उपयोग करें"
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/ModelRow.tsx
-msgid "settings.models.installed.use"
-msgstr "उपयोग करें"
-
-#. js-lingui-explicit-id
 #. placeholder {0}: personality.name
 #: src/features/personalization/components/PersonalizationView.tsx
 msgid "personalization.mode.toggle"
@@ -7872,7 +7903,7 @@ msgid "updates.available_version"
 msgstr "v{version} उपलब्ध है"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "models.card.verifying"
 msgstr "इंस्टॉल की जाँच हो रही है"
 
