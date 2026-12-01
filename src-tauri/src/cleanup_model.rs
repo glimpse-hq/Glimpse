@@ -628,7 +628,15 @@ pub async fn cleanup_model_status() -> Result<CleanupModelStatus, String> {
         let cpu_fallback = crate::speech::engine::cpu_fallback().is_some();
         CleanupModelStatus {
             supported: RUNTIME.get().is_some() && (cpu_fallback || supported()),
-            installed: refresh_installed(),
+            // On the CPU fallback the model can't run, but its files can still be deleted.
+            installed: refresh_installed()
+                || (cpu_fallback
+                    && RUNTIME.get().is_some_and(|runtime| {
+                        crate::speech::install::check_model_installed_at(
+                            &runtime.models_dir,
+                            CLEANUP_MODEL_MANIFEST.id,
+                        )
+                    })),
             gpu_unsupported: cpu_fallback
                 || RUNTIME
                     .get()

@@ -155,6 +155,7 @@ const SettingsScreen = ({
                 setLlmAuto={form.setLlmAuto}
                 cleanupOffEverywhere={form.cleanupOffEverywhere}
                 onOpenShortcuts={() => onPaneChange("general")}
+                onOpenAccount={() => onPaneChange("account")}
                 licenseGateActive={form.licenseGateActive}
                 setLocalModel={form.setLocalModel}
                 handleDownload={form.handleDownload}

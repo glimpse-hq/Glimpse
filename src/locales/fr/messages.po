@@ -74,6 +74,11 @@ msgid "Local Whisper model with multilingual support and dictionary support."
 msgstr "Modèle Whisper local, multilingue, avec prise en charge du dictionnaire."
 
 #. js-lingui-explicit-id
+#: src/shared/lib/modelDescriptionStrings.ts
+#~ msgid "Cleans up dictation on this computer."
+#~ msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/library/components/LibraryDetail.tsx
 #~ msgid "library.modal.copy.copied"
 #~ msgstr "Copié"
@@ -1767,6 +1772,145 @@ msgstr "Modèle Whisper local, multilingue, avec prise en charge du dictionnaire
 #~ msgstr "Traitement en cours…"
 
 #. js-lingui-explicit-id
+#: src/shared/ui/ModelPickerModal.tsx
+#~ msgid "model_picker.active"
+#~ msgstr "Actif"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/LanguageModelList.tsx
+#: src/features/settings/components/SpeechProviderRow.tsx
+#: src/features/settings/components/tabs/ModelsTab.tsx
+#~ msgid "settings.models.card.active"
+#~ msgstr "Actif"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/ModelsTab.tsx
+#~ msgid "settings.models.back"
+#~ msgstr "Retour"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/ModelsTab.tsx
+#~ msgid "settings.models.browse_all"
+#~ msgstr "Parcourir tous les modèles"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/ModelsTab.tsx
+#~ msgid "settings.models.installed.built_in"
+#~ msgstr "Intégré"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/LanguageModelList.tsx
+#~ msgid "settings.models.language.apple_description"
+#~ msgstr "Intégré à macOS"
+
+#. js-lingui-explicit-id
+#: src/shared/ui/ModelPickerModal.tsx
+#~ msgid "model_picker.title"
+#~ msgstr "Choisir un modèle"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/ModelSectionParts.tsx
+#~ msgid "settings.models.choose_automatically"
+#~ msgstr "Choisir automatiquement"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/LanguageModelList.tsx
+#: src/features/settings/components/tabs/ModelsTab.tsx
+#~ msgid "settings.models.chosen_automatically"
+#~ msgstr "Choisi automatiquement"
+
+#. js-lingui-explicit-id
+#: src/shared/ui/ModelPickerModal.tsx
+#~ msgid "model_picker.close"
+#~ msgstr "Fermer"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/ModelsTab.tsx
+#~ msgid "settings.models.installed.delete"
+#~ msgstr "Supprimer"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/ModelsTab.tsx
+#~ msgid "settings.models.installed.english"
+#~ msgstr "Anglais"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/LanguageModelList.tsx
+#~ msgid "settings.models.language.g1_description"
+#~ msgstr "Modèle de nettoyage de Glimpse"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/LanguageModelList.tsx
+#~ msgid "settings.models.language"
+#~ msgstr "Langue"
+
+#. js-lingui-explicit-id
+#: src/shared/ui/ModelPickerModal.tsx
+#~ msgid "model_picker.multilingual"
+#~ msgstr "Multilingue"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/ModelsTab.tsx
+#~ msgid "settings.models.installed.multilingual"
+#~ msgstr "Multilingue"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/ModelsTab.tsx
+#~ msgid "settings.models.installed.ane.v2"
+#~ msgstr "Neural Engine"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/ModelSectionParts.tsx
+#~ msgid "settings.models.on_this_computer"
+#~ msgstr "Sur cet ordinateur"
+
+#. js-lingui-explicit-id
+#: src/shared/ui/ModelPickerModal.tsx
+#~ msgid "model_picker.use"
+#~ msgstr "Utiliser"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/ModelRow.tsx
+#~ msgid "settings.models.installed.use"
+#~ msgstr "Utiliser"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/CleanupModelField.tsx
+#~ msgid "settings.models.status.locked"
+#~ msgstr "Verrouillé"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/SpeechModelList.tsx
+#: src/features/settings/components/tabs/ModelsTab.tsx
+#~ msgid "settings.models.add_model"
+#~ msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/ModelCatalog.tsx
+#~ msgid "model_picker.diarizer.speakers_detail"
+#~ msgstr "La limite s'applique par piste audio."
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/ModelCatalog.tsx
+#~ msgid "model_picker.diarizer.speakers"
+#~ msgstr "Jusqu'à 8 interlocuteurs"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/SpeechModelList.tsx
+#~ msgid "model_picker.diarizer.description.v2"
+#~ msgstr "Identifie les personnes qui parlent dans les transcriptions de la Bibliothèque."
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/ModelsTab.tsx
+#~ msgid "settings.models.installed"
+#~ msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/ModelList.tsx
+#~ msgid "settings.models.in_use"
+#~ msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/onboarding/FirstDictationGuide.tsx
 msgid "onboarding.first_dictation.prompt"
 msgstr "« Glimpse transforme ma voix en texte. »"
@@ -1800,6 +1944,14 @@ msgstr "{0, plural, one {# dictée} other {# dictées}} · {1, plural, one {# mo
 #: src/features/library/components/LibraryImportModal.tsx
 msgid "library.import.summary.file_count"
 msgstr "{0, plural, one {# fichier} other {# fichiers}}"
+
+#. js-lingui-explicit-id
+#. placeholder {0}: cleanupModel.supported_languages.length
+#. placeholder {0}: stats.langCount
+#: src/features/settings/components/useCleanupModels.tsx
+#: src/features/settings/components/useSpeechModels.tsx
+msgid "settings.models.language_count"
+msgstr ""
 
 #. js-lingui-explicit-id
 #. placeholder {0}: previewForApp.replacementsCount
@@ -2177,18 +2329,6 @@ msgid "settings.account.activate.input_aria"
 msgstr "Code d'activation"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
-msgid "model_picker.active"
-msgstr "Actif"
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
-#: src/features/settings/components/SpeechProviderRow.tsx
-#: src/features/settings/components/tabs/ModelsTab.tsx
-msgid "settings.models.card.active"
-msgstr "Actif"
-
-#. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.toast.dictionary_add"
 msgstr "Ajouter"
@@ -2242,6 +2382,11 @@ msgstr "Ajouter des instructions personnalisées"
 #: src/features/library/components/LibraryImportModal.tsx
 msgid "library.import.add_files"
 msgstr "Ajouter des fichiers"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/ModelsTab.tsx
+msgid "settings.models.add"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/dictionary/components/DictionaryView.tsx
@@ -2430,7 +2575,7 @@ msgid "settings.modal.tab.app"
 msgstr "Application"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "model_picker.ane.title"
 msgstr "Apple Neural Engine"
 
@@ -2497,8 +2642,13 @@ msgid "settings.app.auto_update"
 msgstr "Mise à jour automatique"
 
 #. js-lingui-explicit-id
+#: src/features/settings/components/ModelList.tsx
+msgid "settings.models.automatic"
+msgstr "Automatique"
+
+#. js-lingui-explicit-id
 #. placeholder {0}: choice.defaultModel
-#: src/features/settings/components/SpeechProviderRow.tsx
+#: src/features/settings/components/useSpeechModels.tsx
 msgid "settings.speech_model.model.automatic_default"
 msgstr "Automatique ({0})"
 
@@ -2520,11 +2670,6 @@ msgstr "Automatisation"
 #. js-lingui-explicit-id
 #: src/Home.tsx
 msgid "home.sidebar.back"
-msgstr "Retour"
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/tabs/ModelsTab.tsx
-msgid "settings.models.back"
 msgstr "Retour"
 
 #. js-lingui-explicit-id
@@ -2569,24 +2714,11 @@ msgid "library.bookmark.unnamed"
 msgstr "Signet"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/tabs/ModelsTab.tsx
-msgid "settings.models.browse_all"
-msgstr "Parcourir tous les modèles"
-
-#. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
+#: src/features/settings/components/useCleanupModels.tsx
+#: src/features/settings/components/useSpeechModels.tsx
 msgid "model_picker.built_in"
 msgstr "Intégré"
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/tabs/ModelsTab.tsx
-msgid "settings.models.installed.built_in"
-msgstr "Intégré"
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
-msgid "settings.models.language.apple_description"
-msgstr "Intégré à macOS"
 
 #. js-lingui-explicit-id
 #: src/features/license/components/MemberCard.tsx
@@ -2599,13 +2731,14 @@ msgid "live.missed.apps"
 msgstr "Les appels dans ces apps ne peuvent être enregistrés qu'avec « Système entier »."
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
-msgid "model_picker.cancel"
+#: src/features/settings/components/AccountView.tsx
+msgid "settings.account.action.deactivate_cancel"
 msgstr "Annuler"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/AccountView.tsx
-msgid "settings.account.action.deactivate_cancel"
+#: src/features/settings/components/ModelCatalog.tsx
+#: src/features/settings/components/ModelChoice.tsx
+msgid "model_picker.cancel"
 msgstr "Annuler"
 
 #. js-lingui-explicit-id
@@ -2667,12 +2800,12 @@ msgid "onboarding.first_dictation.cancel_shortcut_aria"
 msgstr "Annuler le changement de raccourci"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "model_picker.cancelled"
 msgstr "Annulé"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "model_picker.filter.capabilities"
 msgstr "Fonctionnalités"
 
@@ -2687,7 +2820,7 @@ msgid "live.status.catching_up"
 msgstr "Mise à jour en cours"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "model_picker.filter.category"
 msgstr "Catégorie"
 
@@ -2748,11 +2881,6 @@ msgid "transcription.language.unsupported_description"
 msgstr "Choisissez un modèle compatible pour les activer."
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
-msgid "model_picker.title"
-msgstr "Choisir un modèle"
-
-#. js-lingui-explicit-id
 #: src/features/settings/components/ProviderSheet.tsx
 msgid "settings.general.cleanup.model_placeholder"
 msgstr "Choisir un modèle"
@@ -2763,11 +2891,6 @@ msgid "dictionary.warning.switch_model"
 msgstr "Choisissez un modèle avec prise en charge du dictionnaire pour utiliser ces mots."
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/ModelSectionParts.tsx
-msgid "settings.models.choose_automatically"
-msgstr "Choisir automatiquement"
-
-#. js-lingui-explicit-id
 #: src/features/license/components/DictationStatsPanel.tsx
 msgid "settings.stats.mode.aria"
 msgstr "Choisir le mode d'affichage de l'activité"
@@ -2776,12 +2899,6 @@ msgstr "Choisir le mode d'affichage de l'activité"
 #: src/features/settings/components/tabs/AboutTab.tsx
 msgid "settings.about.data.export_dialog_title"
 msgstr "Choisir l'emplacement d'enregistrement du jeu de données"
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
-#: src/features/settings/components/tabs/ModelsTab.tsx
-msgid "settings.models.chosen_automatically"
-msgstr "Choisi automatiquement"
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/steps/LicenseStep.tsx
@@ -2804,17 +2921,23 @@ msgid "transcriptions.item.cleaning"
 msgstr "Nettoyage en cours…"
 
 #. js-lingui-explicit-id
+#: src/features/settings/components/tabs/ModelsTab.tsx
+msgid "settings.models.cleanup"
+msgstr "Nettoyage"
+
+#. js-lingui-explicit-id
 #: src/features/license/components/TrialEndedScreen.tsx
 msgid "trial_ended.cleanup.name"
 msgstr "Nettoyage"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/GeneralTab.tsx
+#: src/features/settings/components/tabs/ModelsTab.tsx
 msgid "settings.general.shortcuts.cleanup_locked.v4"
 msgstr "Le Nettoyage IA est inclus avec une licence Glimpse."
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
+#: src/features/settings/components/tabs/ModelsTab.tsx
 msgid "settings.models.cleanup_off"
 msgstr "Le Nettoyage IA est désactivé pour tous vos raccourcis."
 
@@ -2862,11 +2985,6 @@ msgstr "Cliquer pour afficher les cartes"
 #: src/features/library/components/LibraryView.tsx
 msgid "library.view.layout.to_list"
 msgstr "Cliquer pour afficher les rangées"
-
-#. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
-msgid "model_picker.close"
-msgstr "Fermer"
 
 #. js-lingui-explicit-id
 #: src/shared/ui/WindowControls.tsx
@@ -2924,9 +3042,7 @@ msgid "native.menu.close_window"
 msgstr "Fermer la fenêtre"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
 #: src/features/settings/components/ProviderSheet.tsx
-#: src/features/settings/components/SpeechProviderRow.tsx
 msgid "settings.models.location.cloud"
 msgstr "Cloud"
 
@@ -3034,11 +3150,6 @@ msgid "home.support.feedback.email_copied.v2"
 msgstr "Copié"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
-msgid "model_picker.error.copied"
-msgstr "Copié"
-
-#. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.toast.copy_done"
 msgstr "Copié"
@@ -3046,6 +3157,11 @@ msgstr "Copié"
 #. js-lingui-explicit-id
 #: src/features/transcriptions/components/TranscriptionItem.tsx
 msgid "transcriptions.item.copied"
+msgstr "Copié"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/ModelCatalog.tsx
+msgid "model_picker.error.copied"
 msgstr "Copié"
 
 #. js-lingui-explicit-id
@@ -3094,7 +3210,7 @@ msgid "settings.error.copy"
 msgstr "Copier l'erreur"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "model_picker.error.copy"
 msgstr "Copier le message d'erreur"
 
@@ -3427,12 +3543,12 @@ msgid "settings.local_api.model.currently_loaded"
 msgstr "actuellement chargé : {loadedModelLabel}"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
+#: src/features/settings/components/useCleanupModels.tsx
 msgid "settings.language_model.provider.custom"
 msgstr "Personnalisé"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/SpeechProviderRow.tsx
+#: src/features/settings/components/useSpeechModels.tsx
 msgid "settings.speech_model.provider.custom"
 msgstr "Personnalisé"
 
@@ -3502,18 +3618,13 @@ msgid "settings.app.text_size.default"
 msgstr "Par défaut"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
-msgid "model_picker.delete"
-msgstr "Supprimer"
-
-#. js-lingui-explicit-id
 #: src/features/transcriptions/components/TranscriptionItem.tsx
 msgid "transcriptions.item.delete"
 msgstr "Supprimer"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/tabs/ModelsTab.tsx
-msgid "settings.models.installed.delete"
+#: src/features/settings/components/ModelCatalog.tsx
+msgid "model_picker.delete"
 msgstr "Supprimer"
 
 #. js-lingui-explicit-id
@@ -3599,7 +3710,7 @@ msgid "personalization.delete_mode.title"
 msgstr "Supprimer le mode ?"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/tabs/ModelsTab.tsx
+#: src/features/settings/components/ModelChoice.tsx
 msgid "settings.models.installed.delete_model"
 msgstr "Supprimer le modèle"
 
@@ -3735,8 +3846,8 @@ msgid "record.warning.dismiss"
 msgstr "Ignorer"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/tabs/ModelsTab.tsx
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
+#: src/features/settings/components/useSpeechModels.tsx
 msgid "model_picker.language_unsupported"
 msgstr "Ne prend pas en charge {unsupportedLanguage}"
 
@@ -3752,6 +3863,7 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/ProviderSheet.tsx
+#: src/features/settings/components/tabs/ModelsTab.tsx
 msgid "settings.models.provider.done"
 msgstr "Terminé"
 
@@ -3771,19 +3883,19 @@ msgid "shortcuts.key.down"
 msgstr "Bas"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
+#: src/features/settings/components/ModelChoice.tsx
 msgid "model_picker.download"
 msgstr "Télécharger"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
-msgid "model_picker.error.title"
+#: src/shared/lib/modelStats.ts
+msgid "models.download_failed.failed"
 msgstr "Échec du téléchargement"
 
 #. js-lingui-explicit-id
-#: src/shared/lib/modelStats.ts
-msgid "models.download_failed.failed"
+#: src/features/settings/components/ModelCatalog.tsx
+msgid "model_picker.error.title"
 msgstr "Échec du téléchargement"
 
 #. js-lingui-explicit-id
@@ -3793,7 +3905,7 @@ msgid "onboarding.downloads.failed"
 msgstr "Échec du téléchargement"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "model_picker.ane.download"
 msgstr "Télécharger l'encodeur Neural Engine"
 
@@ -3803,12 +3915,12 @@ msgid "models.download_failed.damaged"
 msgstr "Le téléchargement est endommagé"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
+#: src/features/settings/components/useCleanupModels.tsx
 msgid "settings.models.status.downloading"
 msgstr "Téléchargement…"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/tabs/ModelsTab.tsx
+#: src/features/settings/components/useSpeechModels.tsx
 msgid "settings.models.automatic.downloading"
 msgstr "Téléchargement {modelLabel} {percent} %"
 
@@ -3934,13 +4046,9 @@ msgid "settings.models.provider.endpoint"
 msgstr "Point de terminaison"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
+#: src/features/settings/components/useSpeechModels.tsx
 msgid "model_picker.english"
-msgstr "Anglais"
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/tabs/ModelsTab.tsx
-msgid "settings.models.installed.english"
 msgstr "Anglais"
 
 #. js-lingui-explicit-id
@@ -3984,7 +4092,7 @@ msgid "home.sidebar.expand"
 msgstr "Développer la barre latérale"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "model_picker.category.experimental"
 msgstr "Expérimental"
 
@@ -4059,7 +4167,7 @@ msgid "updates.whats_new.load_failed"
 msgstr "Impossible de charger le journal des modifications"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/tabs/ModelsTab.tsx
+#: src/features/settings/components/useSpeechModels.tsx
 msgid "settings.models.card.fallback"
 msgstr "Secours"
 
@@ -4109,7 +4217,7 @@ msgid "library.import_error.file_not_found"
 msgstr "Fichier introuvable. Il a peut-être été déplacé ou supprimé."
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "model_picker.filter.aria_v2"
 msgstr "Filtrer les modèles"
 
@@ -4224,7 +4332,7 @@ msgid "home.support.title"
 msgstr "Obtenir de l'aide"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/tabs/ModelsTab.tsx
+#: src/features/settings/components/useSpeechModels.tsx
 msgid "settings.models.installed.loading"
 msgstr "Préparation en cours…"
 
@@ -4264,7 +4372,7 @@ msgid "native.toast.cleanup_model_unsupported"
 msgstr "Glimpse C1 ne peut pas s’exécuter sur le processeur graphique de cet ordinateur."
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
+#: src/features/settings/components/useCleanupModels.tsx
 msgid "settings.models.language.cleanup_language_unsupported"
 msgstr "Glimpse C1 ne prend pas encore en charge {missingLanguage}."
 
@@ -4342,11 +4450,6 @@ msgstr "Glimpse a besoin d'une autorisation pour enregistrer l'audio système."
 #: src/features/onboarding/steps/PermissionsStep.tsx
 msgid "onboarding.permissions.subtitle"
 msgstr "Glimpse en a besoin pour vous écouter et saisir du texte à votre place."
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
-msgid "settings.models.language.g1_description"
-msgstr "Modèle de nettoyage de Glimpse"
 
 #. js-lingui-explicit-id
 #: src/features/personalization/components/PersonalityModal.tsx
@@ -4567,7 +4670,7 @@ msgid "import.importing"
 msgstr "Importation en cours…"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "model_picker.ane.toggle"
 msgstr "Inclure l'encodeur Apple Neural Engine"
 
@@ -4689,14 +4792,9 @@ msgid "live.prefs.text_size.large"
 msgstr "L"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
-msgid "model_picker.diarizer.description.v2"
-msgstr "Identifie les personnes qui parlent dans les transcriptions de la Bibliothèque."
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
-msgid "settings.models.language"
-msgstr "Langue"
+#: src/features/settings/components/tabs/ModelsTab.tsx
+msgid "settings.models.speakers.detail"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AppTab.tsx
@@ -4709,7 +4807,7 @@ msgid "import.cat.language"
 msgstr "Langue"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
+#: src/features/settings/components/useCleanupModels.tsx
 msgid "settings.models.provider.language_title"
 msgstr "Fournisseur de modèle de langage"
 
@@ -4764,12 +4862,12 @@ msgid "shortcuts.key.left_modifier"
 msgstr "{key} gauche"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "model_picker.category.legacy"
 msgstr "Hérité"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/tabs/ModelsTab.tsx
+#: src/features/settings/components/useSpeechModels.tsx
 msgid "settings.models.installed.legacy"
 msgstr "Hérité"
 
@@ -4833,11 +4931,6 @@ msgstr "Licence inactive"
 #: src/features/settings/components/tabs/AppTab.tsx
 msgid "settings.app.theme.light"
 msgstr "Clair"
-
-#. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
-msgid "model_picker.diarizer.speakers_detail"
-msgstr "La limite s'applique par piste audio."
 
 #. js-lingui-explicit-id
 #: src/features/library/components/LibraryView.tsx
@@ -4920,9 +5013,7 @@ msgid "home.local_api.running"
 msgstr "API locale"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
 #: src/features/settings/components/ProviderSheet.tsx
-#: src/features/settings/components/SpeechProviderRow.tsx
 msgid "settings.models.group.server"
 msgstr "Serveur local"
 
@@ -4930,11 +5021,6 @@ msgstr "Serveur local"
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.error.cpu_unsupported"
 msgstr "Les modèles vocaux locaux ne peuvent pas s’exécuter sur le processeur de cet ordinateur."
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
-msgid "settings.models.status.locked"
-msgstr "Verrouillé"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AboutTab.tsx
@@ -5110,12 +5196,12 @@ msgid "library.error_details.model_not_installed"
 msgstr "Modèle non installé."
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "model_picker.variant"
 msgstr "Variante du modèle"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "model_picker.variant_installed"
 msgstr "Variante du modèle (installée)"
 
@@ -5205,16 +5291,6 @@ msgid "home.drag_import.subtitle"
 msgstr "MP3, WAV, M4A, MP4, MOV, et plus encore"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
-msgid "model_picker.multilingual"
-msgstr "Multilingue"
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/tabs/ModelsTab.tsx
-msgid "settings.models.installed.multilingual"
-msgstr "Multilingue"
-
-#. js-lingui-explicit-id
 #: src/features/license/components/DictationStatsPanel.tsx
 msgid "settings.stats.post.5"
 msgstr "Mon clavier commence à être jaloux. {wpm} mots par minute avec @try_glimpse_app"
@@ -5241,12 +5317,7 @@ msgid "library.detect_speakers_unavailable"
 msgstr "Nécessite le modèle de détection des intervenants"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/tabs/ModelsTab.tsx
-msgid "settings.models.installed.ane.v2"
-msgstr "Neural Engine"
-
-#. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "model_picker.ane.installed"
 msgstr "Encodeur Neural Engine installé"
 
@@ -5389,7 +5460,7 @@ msgid "library.retranscribe.no_models_installed"
 msgstr "Aucun modèle disponible. Téléchargez-en un ou ajoutez un fournisseur dans Réglages > Modèles."
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "model_picker.no_matches"
 msgstr "Aucun modèle ne correspond."
 
@@ -5525,7 +5596,7 @@ msgid "library.error_details.insufficient_disk_space"
 msgstr "Espace disque insuffisant."
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
+#: src/features/settings/components/useCleanupModels.tsx
 msgid "settings.models.status.not_installed"
 msgstr "Non installé"
 
@@ -5540,13 +5611,13 @@ msgid "record.setup.apps.not_running"
 msgstr "Aucun son en cours"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
-#: src/features/settings/components/SpeechProviderRow.tsx
+#: src/features/settings/components/useCleanupModels.tsx
+#: src/features/settings/components/useSpeechModels.tsx
 msgid "settings.models.status.not_set_up"
 msgstr "Non configuré"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
+#: src/features/settings/components/useCleanupModels.tsx
 msgid "settings.models.status.unsupported"
 msgstr "Non pris en charge"
 
@@ -5586,7 +5657,7 @@ msgid "settings.stats.card.of_dictating"
 msgstr "de dictée cette année"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
+#: src/features/settings/components/useCleanupModels.tsx
 msgid "settings.models.status.off"
 msgstr "Désactivé"
 
@@ -5619,11 +5690,6 @@ msgstr "Les plus anciens en premier"
 #: src/features/import/components/ImportStep.tsx
 msgid "import.cat.auto_launch.on"
 msgstr "Activé"
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/ModelSectionParts.tsx
-msgid "settings.models.on_this_computer"
-msgstr "Sur cet ordinateur"
 
 #. js-lingui-explicit-id
 #: src/features/license/components/PlanPicker.tsx
@@ -6354,11 +6420,6 @@ msgid "library.retranscribe.loading"
 msgstr "Retranscription en cours…"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
-msgid "model_picker.retry"
-msgstr "Réessayer"
-
-#. js-lingui-explicit-id
 #: src/features/updates/components/UpdateChecker.tsx
 msgid "updates.retry"
 msgstr "Réessayer"
@@ -6371,6 +6432,11 @@ msgstr "Réessayer"
 #. js-lingui-explicit-id
 #: src/features/transcriptions/components/TranscriptionItem.tsx
 msgid "transcriptions.item.retry"
+msgstr "Réessayer"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/ModelCatalog.tsx
+msgid "model_picker.retry"
 msgstr "Réessayer"
 
 #. js-lingui-explicit-id
@@ -6450,7 +6516,7 @@ msgid "settings.about.restart_onboarding_description"
 msgstr "relancer l'assistant de configuration"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "model_picker.ane.detail"
 msgstr "Exécute l'encodeur sur le Neural Engine. Plus rapide et moins énergivore. Le premier chargement est plus long pendant que macOS l'optimise."
 
@@ -6561,12 +6627,12 @@ msgid "library.view.search_placeholder"
 msgstr "Rechercher dans la bibliothèque…"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "model_picker.search"
 msgstr "Rechercher des modèles"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "model_picker.search_aria"
 msgstr "Rechercher des modèles"
 
@@ -6661,8 +6727,8 @@ msgid "settings.general.shortcuts.column.cleanup_tip.v2"
 msgstr "Envoie la dictée de ce raccourci à votre modèle de langage et aux modes d’écriture. Si du texte est sélectionné, dictez une instruction pour le reformuler. Choisissez le modèle dans Modèles."
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
-#: src/features/settings/components/SpeechProviderRow.tsx
+#: src/features/settings/components/useCleanupModels.tsx
+#: src/features/settings/components/useSpeechModels.tsx
 msgid "settings.models.provider.title"
 msgstr "Serveur ou cloud"
 
@@ -6713,13 +6779,13 @@ msgid "settings.general.shortcuts.more"
 msgstr "Options du raccourci"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
-msgid "settings.models.cleanup_off.shortcuts"
+#: src/features/settings/components/tabs/GeneralTab.tsx
+msgid "settings.general.shortcuts"
 msgstr "Raccourcis"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/tabs/GeneralTab.tsx
-msgid "settings.general.shortcuts"
+#: src/features/settings/components/tabs/ModelsTab.tsx
+msgid "settings.models.cleanup_off.shortcuts"
 msgstr "Raccourcis"
 
 #. js-lingui-explicit-id
@@ -6739,7 +6805,7 @@ msgid "library.detail.speaker_menu.show_all"
 msgstr "Afficher tous les intervenants"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "model_picker.error.show"
 msgstr "Afficher les détails de l'erreur"
 
@@ -6913,6 +6979,7 @@ msgstr "Intervenant 2 :"
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/OnboardingScreen.tsx
+#: src/features/settings/components/tabs/ModelsTab.tsx
 msgid "onboarding.downloads.speakers"
 msgstr "Détection des intervenants"
 
@@ -6952,7 +7019,7 @@ msgid "native.toast.speech_provider_title"
 msgstr "Fournisseur vocal"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/SpeechProviderRow.tsx
+#: src/features/settings/components/useSpeechModels.tsx
 msgid "settings.models.provider.speech_title"
 msgstr "Fournisseur de reconnaissance vocale"
 
@@ -6972,7 +7039,7 @@ msgid "settings.about.data.format_csv"
 msgstr "Tableur (CSV)"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "model_picker.category.standard"
 msgstr "Standard"
 
@@ -7666,7 +7733,7 @@ msgid "onboarding.first_dictation.title.v2"
 msgstr "Essayez votre première dictée"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/LanguageModelList.tsx
+#: src/features/settings/components/useCleanupModels.tsx
 msgid "settings.language_model.apple.not_enabled"
 msgstr "Activez Apple Intelligence dans les Réglages Système pour utiliser cette fonctionnalité."
 
@@ -7722,6 +7789,7 @@ msgstr "Non émis"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/GeneralTab.tsx
+#: src/features/settings/components/tabs/ModelsTab.tsx
 msgid "settings.general.shortcuts.cleanup_locked.unlock.v3"
 msgstr "Déverrouiller"
 
@@ -7786,11 +7854,6 @@ msgid "plans.devices.many"
 msgstr "Jusqu’à {devices} Mac ou PC"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
-msgid "model_picker.diarizer.speakers"
-msgstr "Jusqu'à 8 interlocuteurs"
-
-#. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.toast.update_action"
 msgstr "Mettre à jour"
@@ -7831,16 +7894,6 @@ msgid "settings.app.analytics.v2"
 msgstr "Données d’utilisation"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
-msgid "model_picker.use"
-msgstr "Utiliser"
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/ModelRow.tsx
-msgid "settings.models.installed.use"
-msgstr "Utiliser"
-
-#. js-lingui-explicit-id
 #. placeholder {0}: personality.name
 #: src/features/personalization/components/PersonalizationView.tsx
 msgid "personalization.mode.toggle"
@@ -7872,7 +7925,7 @@ msgid "updates.available_version"
 msgstr "v{version} disponible"
 
 #. js-lingui-explicit-id
-#: src/shared/ui/ModelPickerModal.tsx
+#: src/features/settings/components/ModelCatalog.tsx
 msgid "models.card.verifying"
 msgstr "Vérification de l'installation"
 
