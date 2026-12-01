@@ -3843,6 +3843,11 @@ msgid "home.drag_import.title"
 msgstr "Перетащите файлы для расшифровки"
 
 #. js-lingui-explicit-id
+#: src/Home.tsx
+msgid "home.drag_actions.title"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/personalization/components/PersonalizationView.tsx
 msgid "personalization.mode.duplicate"
 msgstr "Дублировать"

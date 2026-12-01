@@ -36,3 +36,11 @@ export async function revealActionFile(file: string): Promise<void> {
 export async function trashActionFile(file: string): Promise<void> {
   await invoke("trash_action_file", { file });
 }
+
+export async function actionFiles(paths: string[]): Promise<string[]> {
+  return invoke<string[]>("action_files", { paths });
+}
+
+export async function addActionFiles(paths: string[]): Promise<string[]> {
+  return invoke<string[]>("add_action_files", { paths });
+}

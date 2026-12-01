@@ -138,6 +138,7 @@ struct State {
 
 static STATE: LazyLock<Mutex<State>> = LazyLock::new(Default::default);
 static HOLDS: Mutex<Vec<Arc<Hold>>> = Mutex::new(Vec::new());
+static ADDING: Mutex<()> = Mutex::new(());
 
 fn folder() -> PathBuf {
     STATE.lock().data_dir.join("actions")
@@ -192,6 +193,12 @@ fn watch(app: &AppHandle<AppRuntime>, folder: &Path) {
     });
 }
 
+fn listed(path: &Path) -> bool {
+    path.file_name()
+        .and_then(|name| name.to_str())
+        .is_some_and(|name| !name.starts_with('.') && !name.ends_with('~'))
+}
+
 fn changed(app: &AppHandle<AppRuntime>) {
     let _ = app.emit(EVENT_CHANGED, ());
 }
@@ -203,13 +210,7 @@ fn reload(app: &AppHandle<AppRuntime>) {
         .flatten()
         .flatten()
         .map(|entry| entry.path())
-        .filter(|path| {
-            path.is_file()
-                && path
-                    .file_name()
-                    .and_then(|name| name.to_str())
-                    .is_some_and(|name| !name.starts_with('.') && !name.ends_with('~'))
-        })
+        .filter(|path| path.is_file() && listed(path))
         .filter_map(|path| Action::load(path, env.as_deref()))
         .collect();
     actions.sort_by(|a, b| {
@@ -1911,6 +1912,93 @@ pub fn create_action_file(name: String, app: AppHandle<AppRuntime>) -> Result<()
     Ok(())
 }
 
+/// Whether the file has `@glimpse` header lines, which media files can't.
+fn is_action_file(path: &Path) -> bool {
+    listed(path) && Action::load(path.to_path_buf(), None).is_some_and(|action| action.header.found)
+}
+
+/// The paths that are action files.
+#[tauri::command]
+pub async fn action_files(paths: Vec<String>) -> Result<Vec<String>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        paths
+            .into_iter()
+            .filter(|path| is_action_file(Path::new(path)))
+            .collect()
+    })
+    .await
+    .map_err(|err| err.to_string())
+}
+
+/// Copies the action files into the actions folder, switched off, and
+/// returns the other paths. A file with the same name goes to the Trash.
+#[tauri::command]
+pub async fn add_action_files(
+    paths: Vec<String>,
+    app: AppHandle<AppRuntime>,
+) -> Result<Vec<String>, String> {
+    tauri::async_runtime::spawn_blocking(move || add_files(paths, &app))
+        .await
+        .map_err(|err| err.to_string())?
+}
+
+fn add_files(paths: Vec<String>, app: &AppHandle<AppRuntime>) -> Result<Vec<String>, String> {
+    let (scripts, rest): (Vec<String>, Vec<String>) = paths
+        .into_iter()
+        .partition(|path| is_action_file(Path::new(path)));
+    if scripts.is_empty() {
+        return Ok(rest);
+    }
+    let _adding = ADDING.lock();
+    let folder = ensure_folder(app)?;
+    let mut failed = None;
+    for script in &scripts {
+        if let Err(err) = add_file(Path::new(script), &folder, app) {
+            failed.get_or_insert(err);
+        }
+    }
+    reload(app);
+    changed(app);
+    failed.map_or(Ok(rest), Err)
+}
+
+fn add_file(source: &Path, folder: &Path, app: &AppHandle<AppRuntime>) -> Result<(), String> {
+    let Some(file) = source.file_name().and_then(|name| name.to_str()) else {
+        return Ok(());
+    };
+    let target = folder.join(file);
+    let content = std::fs::read(source).map_err(|err| err.to_string())?;
+    if std::fs::read(&target).is_ok_and(|old| old == content) {
+        return Ok(());
+    }
+    // The file system can match the name without its case.
+    let old = target
+        .exists()
+        .then(|| {
+            STATE
+                .lock()
+                .actions
+                .iter()
+                .find(|action| action.file.eq_ignore_ascii_case(file))
+                .cloned()
+        })
+        .flatten();
+    if let Some(old) = &old {
+        stop(&old.name)?;
+    }
+    app.state::<AppState>()
+        .persist_settings_with(|_, next| {
+            next.enabled_actions.retain(|enabled| {
+                enabled != file && old.as_ref().is_none_or(|old| *enabled != old.file)
+            })
+        })
+        .map_err(|err| err.to_string())?;
+    if target.exists() {
+        crate::platform::move_to_trash(&target).map_err(|err| err.to_string())?;
+    }
+    std::fs::write(&target, content).map_err(|err| err.to_string())
+}
+
 /// A new action's header lines, commented the way its language reads. It
 /// starts off, so the phrase does nothing until its switch is on.
 fn starter(path: &Path) -> String {
@@ -1931,8 +2019,7 @@ fn starter(path: &Path) -> String {
     // Windows PowerShell reads a script without a BOM in the system code page.
     format!(
         "{bom}{comment} @glimpse.description {name}\n\
-         {comment} @glimpse.say run {phrase}\n\
-         {comment} What you say after the phrase comes in on stdin, and what this prints shows as a toast.\n",
+         {comment} @glimpse.say run {phrase}\n",
         bom = if extension == "ps1" { "\u{feff}" } else { "" },
         phrase = name.to_lowercase(),
     )

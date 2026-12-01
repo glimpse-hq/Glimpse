@@ -53,11 +53,17 @@ import PersonalizationView from "./features/personalization/components/Personali
 import LibraryView from "./features/library/components/LibraryView";
 import RecordingView from "./features/recording/components/RecordingView";
 import ActionsView from "./features/actions/components/ActionsView";
+import { actionFiles, addActionFiles } from "./features/actions/api";
 import LocalApiSidebarStatus from "./features/settings/components/LocalApiSidebarStatus";
 import NewsMenu from "./features/news/components/NewsMenu";
 import AskPrompt from "./features/asks/components/AskPrompt";
 import AnnouncementScreen from "./features/news/components/AnnouncementScreen";
 import { newsKeys, useAnnouncement } from "./features/news/queries";
+import {
+  SUPPORTED_EXTENSIONS,
+  getFileExtension,
+} from "./features/library/components/library-utils";
+import { showErrorToast } from "./shared/lib/errorToast";
 import AccountPill from "./features/license/components/AccountPill";
 import { getLocalApiStatus } from "./features/settings/models-api";
 import type { LocalApiStatus } from "./types";
@@ -145,7 +151,8 @@ const Home = ({ onReady }: HomeProps) => {
   const supportMenuRef = useRef<HTMLDivElement>(null);
   const supportPopupRef = useRef<HTMLDivElement>(null);
 
-  const [dragActive, setDragActive] = useState(false);
+  const [dragKind, setDragKind] = useState<"library" | "actions" | null>(null);
+  const dragPathsRef = useRef<string[] | null>(null);
   const [localApiStatus, setLocalApiStatus] = useState<LocalApiStatus | null>(
     () => cachedLocalApiStatus,
   );
@@ -242,7 +249,7 @@ const Home = ({ onReady }: HomeProps) => {
   useEffect(() => {
     licenseGateActiveRef.current = licenseGateActive;
     if (!licenseGateActive) {
-      setDragActive(false);
+      setDragKind(null);
       setPendingImportPaths(null);
     }
   }, [licenseGateActive]);
@@ -318,7 +325,8 @@ const Home = ({ onReady }: HomeProps) => {
           setIsSettingsOpen(false);
           setAccountSource("settings_account");
           setActiveView("home");
-          setDragActive(false);
+          dragPathsRef.current = null;
+          setDragKind(null);
           setPendingImportPaths(null);
         },
       ],
@@ -392,23 +400,54 @@ const Home = ({ onReady }: HomeProps) => {
     };
   }, [openGatedView, queryClient]);
 
-  const showDropTarget = (payload: { paths?: string[] } | undefined) => {
-    if (!licenseGateActiveRef.current) return;
-    if (payload?.paths?.length) setDragActive(true);
+  const endDrag = () => {
+    dragPathsRef.current = null;
+    setDragKind(null);
   };
-  useTauriEvent<{ paths?: string[] }>("tauri://drag-enter", showDropTarget);
-  useTauriEvent<{ paths?: string[] }>("tauri://drag-over", showDropTarget);
-  useTauriEvent("tauri://drag-leave", () => setDragActive(false));
-  useTauriEvent<{ paths?: string[] }>("tauri://drag-drop", (payload) => {
-    setDragActive(false);
+  const isMedia = (path: string) =>
+    SUPPORTED_EXTENSIONS.includes(getFileExtension(path));
+  useTauriEvent<{ paths?: string[] }>("tauri://drag-enter", (payload) => {
+    const paths = payload?.paths;
+    if (!licenseGateActiveRef.current || !paths?.length) return;
+    if (paths.some(isMedia)) {
+      setDragKind("library");
+      return;
+    }
+    dragPathsRef.current = paths;
+    actionFiles(paths)
+      .catch(() => [])
+      .then((actions) => {
+        if (dragPathsRef.current !== paths) return;
+        setDragKind(actions.length === paths.length ? "actions" : "library");
+      });
+  });
+  useTauriEvent("tauri://drag-leave", endDrag);
+  useTauriEvent<{ paths?: string[] }>("tauri://drag-drop", async (payload) => {
+    endDrag();
     if (!payload?.paths?.length) return;
     if (!licenseGateActiveRef.current) {
       openGatedView("library");
       return;
     }
-    setPendingImportPaths(Array.from(new Set(payload.paths)));
-    setActiveView("library");
+    const paths = Array.from(new Set(payload.paths));
+    const media = paths.filter(isMedia);
+    const others = paths.filter((path) => !isMedia(path));
+    let rest: string[] = [];
+    if (others.length) {
+      try {
+        rest = await addActionFiles(others);
+      } catch (err) {
+        showErrorToast(String(err));
+      }
+    }
+    const imports = [...media, ...rest];
     setIsSettingsOpen(false);
+    if (imports.length) {
+      setPendingImportPaths(imports);
+      setActiveView("library");
+    } else {
+      setActiveView("actions");
+    }
   });
   useTauriEvent<string[]>(
     "library:open_import",
@@ -1115,7 +1154,7 @@ const Home = ({ onReady }: HomeProps) => {
       </main>
 
       <AnimatePresence>
-        {dragActive && (
+        {dragKind && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -1130,24 +1169,43 @@ const Home = ({ onReady }: HomeProps) => {
               transition={{ duration: 0.2, ease: "easeOut" }}
               className="flex flex-col items-center justify-center rounded-2xl border border-border-secondary bg-surface-overlay px-8 py-6 shadow-2xl"
             >
-              <div className="ui-text-section-label ui-color-muted">
-                {t({
-                  id: "home.drag_import.eyebrow",
-                  message: "Library Import",
-                })}
-              </div>
-              <div className="mt-2 ui-text-title font-medium ui-color-primary">
-                {t({
-                  id: "home.drag_import.title",
-                  message: "Drop files to transcribe",
-                })}
-              </div>
-              <div className="mt-1 ui-text-body-sm ui-color-disabled">
-                {t({
-                  id: "home.drag_import.subtitle",
-                  message: "MP3, WAV, M4A, MP4, MOV, and more",
-                })}
-              </div>
+              {dragKind === "actions" ? (
+                <>
+                  <div className="ui-text-section-label ui-color-muted">
+                    {t({
+                      id: "home.sidebar.actions",
+                      message: "Actions",
+                    })}
+                  </div>
+                  <div className="mt-2 ui-text-title font-medium ui-color-primary">
+                    {t({
+                      id: "home.drag_actions.title",
+                      message: "Drop to add",
+                    })}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="ui-text-section-label ui-color-muted">
+                    {t({
+                      id: "home.drag_import.eyebrow",
+                      message: "Library Import",
+                    })}
+                  </div>
+                  <div className="mt-2 ui-text-title font-medium ui-color-primary">
+                    {t({
+                      id: "home.drag_import.title",
+                      message: "Drop files to transcribe",
+                    })}
+                  </div>
+                  <div className="mt-1 ui-text-body-sm ui-color-disabled">
+                    {t({
+                      id: "home.drag_import.subtitle",
+                      message: "MP3, WAV, M4A, MP4, MOV, and more",
+                    })}
+                  </div>
+                </>
+              )}
             </motion.div>
           </motion.div>
         )}

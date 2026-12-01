@@ -3843,6 +3843,11 @@ msgid "home.drag_import.title"
 msgstr "ट्रांसक्राइब करने के लिए फ़ाइलें यहाँ छोड़ें"
 
 #. js-lingui-explicit-id
+#: src/Home.tsx
+msgid "home.drag_actions.title"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/personalization/components/PersonalizationView.tsx
 msgid "personalization.mode.duplicate"
 msgstr "डुप्लिकेट करें"

@@ -23,6 +23,8 @@ pub(crate) struct ShortcutLine {
 }
 
 pub(crate) struct Header {
+    /// Whether the header has any `@glimpse.` line.
+    pub(crate) found: bool,
     pub(crate) shebang: Option<String>,
     pub(crate) description: Option<String>,
     pub(crate) shortcuts: Vec<ShortcutLine>,
@@ -43,6 +45,7 @@ const DEFAULT_TIMEOUT: Duration = Duration::from_secs(30);
 
 pub(crate) fn parse(content: &str) -> Header {
     let mut header = Header {
+        found: false,
         shebang: None,
         description: None,
         shortcuts: Vec::new(),
@@ -82,6 +85,7 @@ pub(crate) fn parse(content: &str) -> Header {
         let Some(at) = line.find("@glimpse.") else {
             continue;
         };
+        header.found = true;
         let after = &line[at + "@glimpse.".len()..];
         let key_len = after
             .find(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))

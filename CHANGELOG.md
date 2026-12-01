@@ -6,6 +6,7 @@
 - An action can also run after every dictation, or when a Library recording is ready.
 - Actions have their own screen in the sidebar, where you turn each one on. An action's shortcuts show in Settings under its name, where you can change them.
 - The + next to Open Folder makes a new action, with a phrase to start from.
+- Drop an action's script on the Glimpse window to add it.
 - Scripts and AI agents can use new `glimpse` commands to show a notice (`toast`), ask you something (`ask`), use the writing model set in Settings or the one on this computer (`llm`), and clean up text (`clean`).
 
 ### New Features
