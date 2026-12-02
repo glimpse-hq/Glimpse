@@ -1234,6 +1234,11 @@ impl PillController {
         *self.shortcut_origin.lock()
     }
 
+    pub(crate) fn refresh_force_cancel(&self, enabled: bool) {
+        let status = self.status.lock();
+        arm_force_cancel(enabled, *status);
+    }
+
     pub(crate) fn cancel(&self, app: &AppHandle<AppRuntime>, how: &str) {
         let (stage, since_stop, audio_seconds) = match self.status() {
             PillStatus::Listening => {
@@ -1275,7 +1280,7 @@ impl PillController {
 
         self.stop_audio_spectrum_emitter();
         let state = app.state::<AppState>();
-        let _ = state.stop_streaming_session(app);
+        let streaming = state.take_streaming_session();
         state.take_piece_session();
         collapse_expanded_pill(app);
         state.request_cancellation();
@@ -1288,6 +1293,11 @@ impl PillController {
         {
             self.resume_paused_media();
             tracing::error!("Failed to stop recorder: {err}");
+        }
+        // Its worker can be mid-decode or loading a model, so it stops off the shortcut thread.
+        if let Some(session) = streaming {
+            let app = app.clone();
+            std::thread::spawn(move || session.stop(&app));
         }
 
         if let Some(path) = state.take_pending_path() {
