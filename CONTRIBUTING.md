@@ -6,7 +6,7 @@ Thanks for helping out. Glimpse is a small project with a big surface area: loca
 
 |                   | What you can do                               |
 | ----------------- | --------------------------------------------- |
-| **Translations**  | Help localize Glimpse into your language      |
+| **Translations**  | Ask for a language or fix a translation       |
 | **Bug reports**   | Tell us when something breaks                 |
 | **Feature ideas** | Suggest improvements on GitHub                |
 | **Code**          | Fix bugs, polish UI, improve the Rust backend |
@@ -16,17 +16,7 @@ Thanks for helping out. Glimpse is a small project with a big surface area: loca
 
 ## Translations
 
-Translations run on [Lokalise](https://lokalise.com/), by invite. Email [hello@sayglimpse.com](mailto:hello@sayglimpse.com) with:
-
-- The language(s) you want to translate
-- Whether you're a native speaker
-- Any prior translation experience (optional)
-
-Applications are reviewed by hand, and not every language gets approved, depending on demand and capacity. If you're in, you'll get a Lokalise invite by email.
-
-Active translators get a **Personal** license (full access on up to 5 devices) as thanks.
-
-> <a href="https://lokalise.com/"><img src="./assets/readme/lokalise.png" width="18" alt="Lokalise" align="center" /></a>&ensp;Translations supported by [Lokalise](https://lokalise.com/)
+Want Glimpse in your language, or found a wrong translation? [Open an issue](https://github.com/glimpse-hq/Glimpse/issues/new). You can also send a pull request that edits `src/locales/<language>/messages.po`.
 
 ---
 
