@@ -2736,11 +2736,6 @@ msgid "live.missed.apps"
 msgstr "इन ऐप्स की कॉल केवल “पूरा सिस्टम” के साथ रिकॉर्ड की जा सकती हैं।"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/ShortcutList.tsx
-msgid "settings.general.shortcuts.cancel"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/settings/components/AccountView.tsx
 msgid "settings.account.action.deactivate_cancel"
 msgstr "रद्द करें"
@@ -2808,6 +2803,11 @@ msgstr "रद्द करें"
 #: src/features/onboarding/steps/ReadyStep.tsx
 msgid "onboarding.first_dictation.cancel_shortcut_aria"
 msgstr "शॉर्टकट बदलाव रद्द करें"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/ShortcutList.tsx
+msgid "settings.general.force_cancel"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/ModelCatalog.tsx
@@ -7145,6 +7145,11 @@ msgid "settings.general.microphone_test.stop"
 msgstr "रोकें"
 
 #. js-lingui-explicit-id
+#: src/features/settings/components/ShortcutList.tsx
+msgid "settings.general.force_cancel.body"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/settings/components/tabs/LocalApiTab.tsx
 msgid "settings.local_api.stop"
 msgstr "API रोकें"
@@ -7158,11 +7163,6 @@ msgstr "रिकॉर्डिंग रोकें"
 #: src/features/transcriptions/components/TranscriptionItem.tsx
 msgid "transcriptions.item.stop_retry"
 msgstr "ट्रांसक्रिप्शन रोकें"
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/ShortcutList.tsx
-msgid "settings.general.shortcuts.cancel_description"
-msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/LocalApiTab.tsx
@@ -7620,6 +7620,11 @@ msgstr "ऑटो शब्दकोश टॉगल करें"
 #: src/features/settings/components/tabs/AppTab.tsx
 msgid "settings.app.auto_update.toggle_aria"
 msgstr "ऑटो‑अपडेट टॉगल करें"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/ShortcutList.tsx
+msgid "settings.general.force_cancel.toggle_aria"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts

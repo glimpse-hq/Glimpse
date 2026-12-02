@@ -2736,11 +2736,6 @@ msgid "live.missed.apps"
 msgstr "Calls in these apps can only be recorded with Entire system."
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/ShortcutList.tsx
-msgid "settings.general.shortcuts.cancel"
-msgstr "Cancel"
-
-#. js-lingui-explicit-id
 #: src/features/settings/components/AccountView.tsx
 msgid "settings.account.action.deactivate_cancel"
 msgstr "Cancel"
@@ -2808,6 +2803,11 @@ msgstr "Cancel"
 #: src/features/onboarding/steps/ReadyStep.tsx
 msgid "onboarding.first_dictation.cancel_shortcut_aria"
 msgstr "Cancel shortcut change"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/ShortcutList.tsx
+msgid "settings.general.force_cancel"
+msgstr "Cancel with Escape"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/ModelCatalog.tsx
@@ -7145,6 +7145,11 @@ msgid "settings.general.microphone_test.stop"
 msgstr "Stop"
 
 #. js-lingui-explicit-id
+#: src/features/settings/components/ShortcutList.tsx
+msgid "settings.general.force_cancel.body"
+msgstr "stop a dictation without pasting"
+
+#. js-lingui-explicit-id
 #: src/features/settings/components/tabs/LocalApiTab.tsx
 msgid "settings.local_api.stop"
 msgstr "Stop API"
@@ -7158,11 +7163,6 @@ msgstr "Stop recording"
 #: src/features/transcriptions/components/TranscriptionItem.tsx
 msgid "transcriptions.item.stop_retry"
 msgstr "Stop transcription"
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/ShortcutList.tsx
-msgid "settings.general.shortcuts.cancel_description"
-msgstr "stop without pasting"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/LocalApiTab.tsx
@@ -7620,6 +7620,11 @@ msgstr "Toggle Auto Dictionary"
 #: src/features/settings/components/tabs/AppTab.tsx
 msgid "settings.app.auto_update.toggle_aria"
 msgstr "Toggle auto-update"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/ShortcutList.tsx
+msgid "settings.general.force_cancel.toggle_aria"
+msgstr "Toggle Cancel with Escape"
 
 #. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts

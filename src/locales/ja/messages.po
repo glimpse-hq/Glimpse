@@ -1599,11 +1599,6 @@ msgid "live.missed.apps"
 msgstr "これらのアプリの通話は「システム全体」でのみ録音できます。"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/ShortcutList.tsx
-msgid "settings.general.shortcuts.cancel"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/settings/components/AccountView.tsx
 msgid "settings.account.action.deactivate_cancel"
 msgstr "キャンセル"
@@ -1671,6 +1666,11 @@ msgstr "キャンセル"
 #: src/features/onboarding/steps/ReadyStep.tsx
 msgid "onboarding.first_dictation.cancel_shortcut_aria"
 msgstr "ショートカットの変更をキャンセル"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/ShortcutList.tsx
+msgid "settings.general.force_cancel"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/ModelCatalog.tsx
@@ -6008,6 +6008,11 @@ msgid "settings.general.microphone_test.stop"
 msgstr "停止"
 
 #. js-lingui-explicit-id
+#: src/features/settings/components/ShortcutList.tsx
+msgid "settings.general.force_cancel.body"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/settings/components/tabs/LocalApiTab.tsx
 msgid "settings.local_api.stop"
 msgstr "APIを停止"
@@ -6021,11 +6026,6 @@ msgstr "録音を停止"
 #: src/features/transcriptions/components/TranscriptionItem.tsx
 msgid "transcriptions.item.stop_retry"
 msgstr "文字起こしを停止"
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/ShortcutList.tsx
-msgid "settings.general.shortcuts.cancel_description"
-msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/LocalApiTab.tsx
@@ -6483,6 +6483,11 @@ msgstr "自動辞書を切り替え"
 #: src/features/settings/components/tabs/AppTab.tsx
 msgid "settings.app.auto_update.toggle_aria"
 msgstr "自動アップデートを切り替え"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/ShortcutList.tsx
+msgid "settings.general.force_cancel.toggle_aria"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts

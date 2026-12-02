@@ -5,6 +5,7 @@ import { Broom, DotsThree, Ghost, Trash } from "@phosphor-icons/react";
 import HoverTip from "../../../shared/ui/HoverTip";
 import SettingCard from "../../../shared/ui/SettingCard";
 import Checkbox from "../../../shared/ui/Checkbox";
+import ToggleSwitch from "../../../shared/ui/ToggleSwitch";
 import { Dropdown } from "../../../shared/ui/Dropdown";
 import { useClickOutside } from "../../../shared/hooks/useClickOutside";
 import { useMenuKeyboard } from "../../../shared/hooks/useMenuKeyboard";
@@ -14,15 +15,11 @@ import { useLicenseGate } from "../../license/queries";
 import { useActions } from "../../actions/queries";
 import { revealActionFile } from "../../actions/api";
 import { detectAppPlatform } from "../../../platform/service";
-import type {
-  ActionBehavior,
-  ShortcutBinding,
-  ShortcutBindings,
-} from "../../../types";
+import type { ShortcutBinding, ShortcutBindings } from "../../../types";
 
 const isWindows = detectAppPlatform() === "windows";
 
-type ShortcutMode = "smart" | "hold" | "toggle" | "cancel";
+type ShortcutMode = "smart" | "hold" | "toggle";
 type CaptureMode = {
   mode: ShortcutMode;
   index: number;
@@ -34,7 +31,7 @@ type ActionShortcutError = {
   shortcut: string;
 } | null;
 
-const MODES: ShortcutMode[] = ["smart", "hold", "toggle", "cancel"];
+const MODES: ShortcutMode[] = ["smart", "hold", "toggle"];
 export const MAX_PER_MODE = 3;
 
 type ShortcutListProps = {
@@ -49,7 +46,7 @@ type ShortcutListProps = {
     action: string,
     index: number,
     shortcut: string,
-    mode: ActionBehavior,
+    mode: ShortcutMode,
   ) => void;
   onUpdate: (
     mode: ShortcutMode,
@@ -59,6 +56,8 @@ type ShortcutListProps = {
   onAdd: (mode: ShortcutMode) => void;
   onRemove: (mode: ShortcutMode, index: number) => void;
   onMove: (from: ShortcutMode, index: number, to: ShortcutMode) => void;
+  forceCancelEnabled: boolean;
+  onForceCancelChange: (enabled: boolean) => void;
 };
 
 const ShortcutList = ({
@@ -74,6 +73,8 @@ const ShortcutList = ({
   onAdd,
   onRemove,
   onMove,
+  forceCancelEnabled,
+  onForceCancelChange,
 }: ShortcutListProps) => {
   const { t } = useLingui();
   const licensed = useLicenseGate();
@@ -89,7 +90,6 @@ const ShortcutList = ({
   const modeWithRoom = MODES.find(
     (mode) => bindings[mode].length < MAX_PER_MODE,
   );
-  const startCount = rows.filter((row) => row.mode !== "cancel").length;
   const behaviorOptions = [
     {
       value: "smart" as const,
@@ -113,17 +113,6 @@ const ShortcutList = ({
       description: t({
         id: "settings.general.shortcuts.toggle_description",
         message: "tap to start, tap to stop",
-      }),
-    },
-  ];
-  const shortcutOptions = [
-    ...behaviorOptions,
-    {
-      value: "cancel" as const,
-      label: t({ id: "settings.general.shortcuts.cancel", message: "Cancel" }),
-      description: t({
-        id: "settings.general.shortcuts.cancel_description",
-        message: "stop without pasting",
       }),
     },
   ];
@@ -190,8 +179,6 @@ const ShortcutList = ({
             ? formatShortcutForDisplay(binding.shortcut, { symbols: true })
             : addShortcutLabel;
           const invalid = Boolean(invalidDrafts[mode]?.[index]);
-          const isCancel = mode === "cancel";
-          const lastStart = !isCancel && startCount <= 1;
           return (
             <div
               key={`${mode}-${index}`}
@@ -210,21 +197,20 @@ const ShortcutList = ({
                 value={mode}
                 ariaLabel={behaviorLabel}
                 onChange={(next) => onMove(mode, index, next)}
-                options={shortcutOptions.map((option) => ({
+                options={behaviorOptions.map((option) => ({
                   ...option,
                   locked:
                     option.value !== mode &&
-                    (bindings[option.value].length >= MAX_PER_MODE ||
-                      (option.value === "cancel" && lastStart)),
+                    bindings[option.value].length >= MAX_PER_MODE,
                 }))}
                 fitButtonToWidestOption
                 buttonClassName={BEHAVIOR_BUTTON_CLASS}
-                menuClassName={BEHAVIOR_MENU_CLASS}
+                menuClassName="!right-auto min-w-[220px]"
               />
               <div className="flex w-6 justify-center justify-self-center">
                 <Checkbox
-                  checked={!isCancel && binding.cleanup_enabled}
-                  disabled={cleanupDisabled || isCancel}
+                  checked={binding.cleanup_enabled}
+                  disabled={cleanupDisabled}
                   tone="cloud"
                   ariaLabel={`${cleanupLabel}, ${display}`}
                   onChange={() =>
@@ -236,8 +222,7 @@ const ShortcutList = ({
               </div>
               <div className="flex w-6 justify-center justify-self-center">
                 <Checkbox
-                  checked={!isCancel && binding.temporary}
-                  disabled={isCancel}
+                  checked={binding.temporary}
                   tone="local"
                   ariaLabel={`${notSavedLabel}, ${display}`}
                   onChange={() =>
@@ -252,7 +237,7 @@ const ShortcutList = ({
                 })}
                 icon={<Trash size={12} aria-hidden="true" />}
                 destructive
-                disabled={lastStart}
+                disabled={rows.length <= 1}
                 onSelect={() => onRemove(mode, index)}
               />
             </div>
@@ -308,7 +293,7 @@ const ShortcutList = ({
                     }
                   />
                   {action.listen ? (
-                    <Dropdown<ActionBehavior>
+                    <Dropdown<ShortcutMode>
                       value={entry.behavior}
                       ariaLabel={behaviorLabel}
                       onChange={(next) =>
@@ -322,7 +307,7 @@ const ShortcutList = ({
                       options={behaviorOptions}
                       fitButtonToWidestOption
                       buttonClassName={BEHAVIOR_BUTTON_CLASS}
-                      menuClassName={BEHAVIOR_MENU_CLASS}
+                      menuClassName="!right-auto min-w-[220px]"
                     />
                   ) : (
                     <span className="px-1 ui-text-body-sm ui-color-primary">
@@ -362,12 +347,35 @@ const ShortcutList = ({
             })}
           </Fragment>
         ))}
+
+        <div className="col-span-5 mt-3 flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <span className="block ui-text-label-strong ui-color-primary">
+              {t({
+                id: "settings.general.force_cancel",
+                message: "Cancel with Escape",
+              })}
+            </span>
+            <span className="mt-0.5 block ui-text-meta ui-color-muted">
+              {t({
+                id: "settings.general.force_cancel.body",
+                message: "stop a dictation without pasting",
+              })}
+            </span>
+          </div>
+          <ToggleSwitch
+            enabled={forceCancelEnabled}
+            onToggle={() => onForceCancelChange(!forceCancelEnabled)}
+            ariaLabel={t({
+              id: "settings.general.force_cancel.toggle_aria",
+              message: "Toggle Cancel with Escape",
+            })}
+          />
+        </div>
       </div>
     </SettingCard>
   );
 };
-
-const BEHAVIOR_MENU_CLASS = "!right-auto min-w-[220px]";
 
 const BEHAVIOR_BUTTON_CLASS =
   "h-7 !rounded-md !border-0 !bg-transparent !px-1 !py-0 ui-text-body-sm hover:!bg-transparent";

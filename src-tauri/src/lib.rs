@@ -946,6 +946,7 @@ impl AppState {
             .expect("Failed to initialize transcription storage");
 
         let recorder = Arc::new(RecorderManager::new());
+        pill::set_force_cancel_enabled(settings.force_cancel_enabled);
         let should_start_in_background =
             should_start_in_background(launched_via_autostart(), settings.start_in_background);
 
@@ -1115,6 +1116,7 @@ impl AppState {
     pub fn persist_settings(&self, next: UserSettings) -> GlimpseResult<UserSettings> {
         let mut guard = self.settings.lock();
         let next = Self::canonicalize_and_save(&self.settings_store, next)?;
+        pill::set_force_cancel_enabled(next.force_cancel_enabled);
         *guard = next.clone();
         Ok(next)
     }
@@ -1128,6 +1130,7 @@ impl AppState {
         let mut next = prev.clone();
         mutate(&prev, &mut next);
         let next = Self::canonicalize_and_save(&self.settings_store, next)?;
+        pill::set_force_cancel_enabled(next.force_cancel_enabled);
         *guard = next.clone();
         Ok((prev, next))
     }

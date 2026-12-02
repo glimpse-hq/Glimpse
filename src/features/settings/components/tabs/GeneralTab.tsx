@@ -21,7 +21,7 @@ import type { DeviceInfo, LlmProvider } from "../../../../types";
 import type { TranscriptionLanguageOption } from "../../../../shared/lib/transcriptionLanguages";
 import type { ShortcutBinding, ShortcutBindings } from "../../../../types";
 
-type ShortcutMode = "smart" | "hold" | "toggle" | "cancel";
+type ShortcutMode = "smart" | "hold" | "toggle";
 type CaptureMode = {
   mode: ShortcutMode;
   index: number;
@@ -65,6 +65,8 @@ type GeneralTabProps = {
   autoDictionaryEnabled: boolean;
   autoDictionarySupported: boolean;
   setAutoDictionaryEnabled: (value: boolean) => void;
+  forceCancelEnabled: boolean;
+  setForceCancelEnabled: (value: boolean) => void;
   licenseGateActive: boolean;
   llmProvider: LlmProvider;
   llmAuto: boolean;
@@ -97,6 +99,8 @@ const GeneralTab = ({
   autoDictionaryEnabled,
   autoDictionarySupported,
   setAutoDictionaryEnabled,
+  forceCancelEnabled,
+  setForceCancelEnabled,
   licenseGateActive,
   llmProvider,
   llmAuto,
@@ -343,6 +347,8 @@ const GeneralTab = ({
             onAdd={addShortcutBinding}
             onRemove={removeShortcutBinding}
             onMove={moveShortcutBinding}
+            forceCancelEnabled={forceCancelEnabled}
+            onForceCancelChange={setForceCancelEnabled}
           />
 
           {cleanupWaitsForModel && (

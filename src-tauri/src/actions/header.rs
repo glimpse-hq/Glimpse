@@ -235,7 +235,6 @@ pub(crate) fn behavior_name(behavior: ShortcutAction) -> &'static str {
         ShortcutAction::Smart => "smart",
         ShortcutAction::Hold => "hold",
         ShortcutAction::Toggle => "toggle",
-        ShortcutAction::Cancel => "cancel",
     }
 }
 
