@@ -778,6 +778,10 @@ pub fn run() {
                 #[cfg(target_os = "windows")]
                 platform::windows::crash::exit_if_session_ending();
             }
+            // No code means the last window closed; Glimpse keeps running in the tray.
+            tauri::RunEvent::ExitRequested {
+                code: None, api, ..
+            } => api.prevent_exit(),
             #[cfg(target_os = "windows")]
             tauri::RunEvent::ExitRequested { .. } => {
                 platform::windows::crash::note_exit_requested();
