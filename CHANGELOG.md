@@ -1,3 +1,9 @@
+1.5.1
+
+### Fixes
+
+- Closing the Glimpse window keeps Glimpse running in the menu bar or system tray again, instead of quitting it.
+
 1.5.0
 
 ### Actions
