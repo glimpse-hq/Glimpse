@@ -51,7 +51,6 @@ const KEY_PERSONALITIES_NOTES_SEEDED: &str = "personalities_notes_seeded";
 const KEY_DICTIONARY: &str = "dictionary";
 const KEY_AUTO_DICTIONARY_ENABLED: &str = "auto_dictionary_enabled";
 const KEY_AUTO_DICTIONARY_IGNORED: &str = "auto_dictionary_ignored";
-const KEY_FORCE_CANCEL_ENABLED: &str = "force_cancel_enabled";
 const KEY_ENABLED_ACTIONS: &str = "enabled_actions";
 const KEY_REPLACEMENTS: &str = "replacements";
 const KEY_PERSONALITIES: &str = "personalities";
@@ -109,6 +108,9 @@ pub struct ShortcutBindings {
     pub hold: Vec<ShortcutBinding>,
     #[serde(default)]
     pub toggle: Vec<ShortcutBinding>,
+    /// Keys that cancel a dictation in progress.
+    #[serde(default)]
+    pub cancel: Vec<ShortcutBinding>,
 }
 
 impl ShortcutBindings {
@@ -194,8 +196,6 @@ pub struct UserSettings {
     pub auto_dictionary_enabled: bool,
     #[serde(default)]
     pub auto_dictionary_ignored: Vec<String>,
-    #[serde(default)]
-    pub force_cancel_enabled: bool,
     /// File names of the actions switched on.
     #[serde(default)]
     pub enabled_actions: Vec<String>,
@@ -276,6 +276,7 @@ pub fn default_shortcut_bindings() -> ShortcutBindings {
             temporary: false,
             cleanup_enabled: false,
         }],
+        cancel: Vec::new(),
     }
 }
 
@@ -524,7 +525,6 @@ impl Default for UserSettings {
             dictionary: Vec::new(),
             auto_dictionary_enabled: false,
             auto_dictionary_ignored: Vec::new(),
-            force_cancel_enabled: false,
             enabled_actions: Vec::new(),
             replacements: Vec::new(),
             personalities: default_personalities(),
@@ -999,8 +999,6 @@ impl SettingsStore {
                 KEY_AUTO_DICTIONARY_IGNORED,
                 settings.auto_dictionary_ignored.clone(),
             )?;
-            settings.force_cancel_enabled =
-                loader.value(KEY_FORCE_CANCEL_ENABLED, settings.force_cancel_enabled)?;
             settings.enabled_actions =
                 loader.value(KEY_ENABLED_ACTIONS, settings.enabled_actions.clone())?;
             settings.replacements =
@@ -1315,10 +1313,6 @@ impl SettingsStore {
             (
                 KEY_AUTO_DICTIONARY_IGNORED,
                 json(&settings.auto_dictionary_ignored)?,
-            ),
-            (
-                KEY_FORCE_CANCEL_ENABLED,
-                json(&settings.force_cancel_enabled)?,
             ),
             (KEY_ENABLED_ACTIONS, json(&settings.enabled_actions)?),
             (KEY_REPLACEMENTS, json(&settings.replacements)?),

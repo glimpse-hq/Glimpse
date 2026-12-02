@@ -48,7 +48,6 @@ pub(crate) struct UpdateSettingsArgs {
     #[serde(default)]
     pub llm_auto: bool,
     pub auto_dictionary_enabled: bool,
-    pub force_cancel_enabled: bool,
     #[serde(default)]
     pub media_action: MediaAction,
     pub auto_update_enabled: bool,
@@ -95,6 +94,14 @@ fn canonicalize_shortcut_bindings(args: &UpdateSettingsArgs) -> Result<ShortcutB
         smart: normalize_mode(&args.shortcut_bindings.smart)?,
         hold: normalize_mode(&args.shortcut_bindings.hold)?,
         toggle: normalize_mode(&args.shortcut_bindings.toggle)?,
+        cancel: normalize_mode(&args.shortcut_bindings.cancel)?
+            .into_iter()
+            .map(|binding| ShortcutBinding {
+                temporary: false,
+                cleanup_enabled: false,
+                ..binding
+            })
+            .collect(),
     })
 }
 
@@ -144,6 +151,12 @@ fn validate_update_settings_args(args: &UpdateSettingsArgs) -> Result<(), String
             return Err(format!("{name} shortcut cannot be empty when enabled"));
         }
     }
+    collect_enabled_shortcuts(
+        &mut enabled_shortcuts,
+        "Cancel",
+        true,
+        &args.shortcut_bindings.cancel,
+    )?;
 
     for i in 0..enabled_shortcuts.len() {
         for j in (i + 1)..enabled_shortcuts.len() {
@@ -401,7 +414,6 @@ pub(crate) fn update_settings(
             &next.llm_provider,
         );
         next.auto_dictionary_enabled = args.auto_dictionary_enabled;
-        next.force_cancel_enabled = args.force_cancel_enabled;
         next.media_action = args.media_action;
         next.auto_update_enabled = args.auto_update_enabled;
         next.auto_launch_enabled = args.auto_launch_enabled;
@@ -550,7 +562,6 @@ mod tests {
             llm_service_provider: String::new(),
             llm_auto: false,
             auto_dictionary_enabled: false,
-            force_cancel_enabled: false,
             media_action: MediaAction::Pause,
             auto_update_enabled: true,
             auto_launch_enabled: false,

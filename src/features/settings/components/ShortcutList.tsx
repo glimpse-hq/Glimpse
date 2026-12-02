@@ -14,11 +14,15 @@ import { useLicenseGate } from "../../license/queries";
 import { useActions } from "../../actions/queries";
 import { revealActionFile } from "../../actions/api";
 import { detectAppPlatform } from "../../../platform/service";
-import type { ShortcutBinding, ShortcutBindings } from "../../../types";
+import type {
+  ActionBehavior,
+  ShortcutBinding,
+  ShortcutBindings,
+} from "../../../types";
 
 const isWindows = detectAppPlatform() === "windows";
 
-type ShortcutMode = "smart" | "hold" | "toggle";
+type ShortcutMode = "smart" | "hold" | "toggle" | "cancel";
 type CaptureMode = {
   mode: ShortcutMode;
   index: number;
@@ -30,7 +34,7 @@ type ActionShortcutError = {
   shortcut: string;
 } | null;
 
-const MODES: ShortcutMode[] = ["smart", "hold", "toggle"];
+const MODES: ShortcutMode[] = ["smart", "hold", "toggle", "cancel"];
 export const MAX_PER_MODE = 3;
 
 type ShortcutListProps = {
@@ -45,7 +49,7 @@ type ShortcutListProps = {
     action: string,
     index: number,
     shortcut: string,
-    mode: ShortcutMode,
+    mode: ActionBehavior,
   ) => void;
   onUpdate: (
     mode: ShortcutMode,
@@ -85,6 +89,7 @@ const ShortcutList = ({
   const modeWithRoom = MODES.find(
     (mode) => bindings[mode].length < MAX_PER_MODE,
   );
+  const startCount = rows.filter((row) => row.mode !== "cancel").length;
   const behaviorOptions = [
     {
       value: "smart" as const,
@@ -108,6 +113,17 @@ const ShortcutList = ({
       description: t({
         id: "settings.general.shortcuts.toggle_description",
         message: "tap to start, tap to stop",
+      }),
+    },
+  ];
+  const shortcutOptions = [
+    ...behaviorOptions,
+    {
+      value: "cancel" as const,
+      label: t({ id: "settings.general.shortcuts.cancel", message: "Cancel" }),
+      description: t({
+        id: "settings.general.shortcuts.cancel_description",
+        message: "stop without pasting",
       }),
     },
   ];
@@ -174,6 +190,8 @@ const ShortcutList = ({
             ? formatShortcutForDisplay(binding.shortcut, { symbols: true })
             : addShortcutLabel;
           const invalid = Boolean(invalidDrafts[mode]?.[index]);
+          const isCancel = mode === "cancel";
+          const lastStart = !isCancel && startCount <= 1;
           return (
             <div
               key={`${mode}-${index}`}
@@ -192,20 +210,21 @@ const ShortcutList = ({
                 value={mode}
                 ariaLabel={behaviorLabel}
                 onChange={(next) => onMove(mode, index, next)}
-                options={behaviorOptions.map((option) => ({
+                options={shortcutOptions.map((option) => ({
                   ...option,
                   locked:
                     option.value !== mode &&
-                    bindings[option.value].length >= MAX_PER_MODE,
+                    (bindings[option.value].length >= MAX_PER_MODE ||
+                      (option.value === "cancel" && lastStart)),
                 }))}
                 fitButtonToWidestOption
                 buttonClassName={BEHAVIOR_BUTTON_CLASS}
-                menuClassName="!left-auto min-w-[220px]"
+                menuClassName={BEHAVIOR_MENU_CLASS}
               />
               <div className="flex w-6 justify-center justify-self-center">
                 <Checkbox
-                  checked={binding.cleanup_enabled}
-                  disabled={cleanupDisabled}
+                  checked={!isCancel && binding.cleanup_enabled}
+                  disabled={cleanupDisabled || isCancel}
                   tone="cloud"
                   ariaLabel={`${cleanupLabel}, ${display}`}
                   onChange={() =>
@@ -217,7 +236,8 @@ const ShortcutList = ({
               </div>
               <div className="flex w-6 justify-center justify-self-center">
                 <Checkbox
-                  checked={binding.temporary}
+                  checked={!isCancel && binding.temporary}
+                  disabled={isCancel}
                   tone="local"
                   ariaLabel={`${notSavedLabel}, ${display}`}
                   onChange={() =>
@@ -232,7 +252,7 @@ const ShortcutList = ({
                 })}
                 icon={<Trash size={12} aria-hidden="true" />}
                 destructive
-                disabled={rows.length <= 1}
+                disabled={lastStart}
                 onSelect={() => onRemove(mode, index)}
               />
             </div>
@@ -288,7 +308,7 @@ const ShortcutList = ({
                     }
                   />
                   {action.listen ? (
-                    <Dropdown<ShortcutMode>
+                    <Dropdown<ActionBehavior>
                       value={entry.behavior}
                       ariaLabel={behaviorLabel}
                       onChange={(next) =>
@@ -302,7 +322,7 @@ const ShortcutList = ({
                       options={behaviorOptions}
                       fitButtonToWidestOption
                       buttonClassName={BEHAVIOR_BUTTON_CLASS}
-                      menuClassName="!left-auto min-w-[220px]"
+                      menuClassName={BEHAVIOR_MENU_CLASS}
                     />
                   ) : (
                     <span className="px-1 ui-text-body-sm ui-color-primary">
@@ -346,6 +366,8 @@ const ShortcutList = ({
     </SettingCard>
   );
 };
+
+const BEHAVIOR_MENU_CLASS = "!right-auto min-w-[220px]";
 
 const BEHAVIOR_BUTTON_CLASS =
   "h-7 !rounded-md !border-0 !bg-transparent !px-1 !py-0 ui-text-body-sm hover:!bg-transparent";

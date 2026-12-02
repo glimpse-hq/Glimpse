@@ -75,9 +75,10 @@ import type {
   LocalApiLogEntry,
   LocalApiStatus,
   RemoteSpeechProvider,
+  ActionBehavior,
 } from "../../types";
 
-type ShortcutMode = "smart" | "hold" | "toggle";
+type ShortcutMode = "smart" | "hold" | "toggle" | "cancel";
 type CaptureTarget = {
   mode: ShortcutMode;
   index: number;
@@ -133,6 +134,7 @@ const defaultShortcutBindings = (): ShortcutBindings => ({
   ],
   hold: [],
   toggle: [],
+  cancel: [],
 });
 
 // The list shows only the shortcuts you have; a disabled mode has none.
@@ -168,6 +170,7 @@ const bindingsFromSettings = (settings: StoredSettings): ShortcutBindings => {
       settings.shortcut_bindings?.toggle,
       settings.toggle_shortcut,
     ),
+    cancel: settings.shortcut_bindings?.cancel ?? [],
   };
 };
 
@@ -180,6 +183,7 @@ const bindingCount = (bindings: ShortcutBindings) =>
 const withoutShortcutCleanup = (
   bindings: ShortcutBindings,
 ): ShortcutBindings => ({
+  ...bindings,
   smart: bindings.smart.map((binding) => ({
     ...binding,
     cleanup_enabled: false,
@@ -288,7 +292,6 @@ export function useSettingsForm({
   const [llmServiceProvider, setLlmServiceProvider] = useState("");
   const [llmAuto, setLlmAuto] = useState(false);
   const [autoDictionaryEnabled, setAutoDictionaryEnabled] = useState(false);
-  const [forceCancelEnabled, setForceCancelEnabled] = useState(false);
   const [mediaAction, setMediaAction] = useState<MediaAction>("off");
   const [autoUpdateEnabled, setAutoUpdateEnabled] = useState(false);
   const [autoLaunchEnabled, setAutoLaunchEnabledState] = useState(false);
@@ -441,7 +444,7 @@ export function useSettingsForm({
 
   // Action shortcuts live in their script files, outside the settings save.
   const updateActionShortcut = useCallback(
-    (action: string, index: number, shortcut: string, mode: ShortcutMode) => {
+    (action: string, index: number, shortcut: string, mode: ActionBehavior) => {
       setActionShortcutError(null);
       saveActionShortcut({ file: action, index, shortcut, behavior: mode })
         .then(clearSettingsErrorIfNoInvalidDrafts)
@@ -547,7 +550,6 @@ export function useSettingsForm({
       setLlmServiceProvider(s.llm_service_provider);
       setLlmAuto(s.llm_auto);
       setAutoDictionaryEnabled(s.auto_dictionary_enabled);
-      setForceCancelEnabled(s.force_cancel_enabled);
       setMediaAction(s.media_action);
       setAutoUpdateEnabled(s.auto_update_enabled);
       setAutoLaunchEnabledState(s.auto_launch_enabled);
@@ -785,7 +787,6 @@ export function useSettingsForm({
         autoDictionaryEnabled: autoDictionarySupported
           ? autoDictionaryEnabled
           : false,
-        forceCancelEnabled,
         mediaAction,
         autoUpdateEnabled,
         autoLaunchEnabled,
@@ -829,7 +830,6 @@ export function useSettingsForm({
       llmAuto,
       autoDictionarySupported,
       autoDictionaryEnabled,
-      forceCancelEnabled,
       mediaAction,
       autoUpdateEnabled,
       autoLaunchEnabled,
@@ -1006,7 +1006,7 @@ export function useSettingsForm({
     onShortcutCaptured: (combo) => {
       clearPendingSettingsSave();
       const target = captureActiveRef.current;
-      if (target?.action) {
+      if (target?.action && target.mode !== "cancel") {
         captureActiveRef.current = null;
         updateActionShortcut(target.action, target.index, combo, target.mode);
       } else if (target) {
@@ -1429,7 +1429,8 @@ export function useSettingsForm({
 
   const removeShortcutBinding = useCallback(
     (mode: ShortcutMode, index: number) => {
-      if (bindingCount(shortcutBindingsRef.current) <= 1) return;
+      if (mode !== "cancel" && bindingCount(shortcutBindingsRef.current) <= 1)
+        return;
       discardInvalidShortcutDraft();
       const activeTarget = captureActiveRef.current;
       if (activeTarget?.mode === mode && !activeTarget.action) {
@@ -1907,8 +1908,6 @@ export function useSettingsForm({
     autoDictionaryEnabled,
     autoDictionarySupported,
     setAutoDictionaryEnabled,
-    forceCancelEnabled,
-    setForceCancelEnabled,
     mediaAction,
     setMediaAction,
     autoUpdateEnabled,

@@ -22,7 +22,7 @@
 - The Library has folders, kept as real folders on disk. Pick one from the menu next to the Library title, and move items from their menu.
 - Glimpse C1.2, a new version of the cleanup model, removes more filler and is less likely to change what you meant.
 - Cmd+F, or Ctrl+F on Windows, opens search on Home.
-- Turn on Force Cancel in Settings to stop a dictation with Escape without pasting it.
+- Shortcuts can cancel: set one to Cancel in Settings, like Escape, to stop a dictation without pasting it.
 - Right-click a Library item and choose Copy Path to copy the path of its folder.
 
 ### Improvements

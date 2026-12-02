@@ -7,13 +7,13 @@ use anyhow::{Result, anyhow};
 use crossbeam_channel::{Receiver, Sender, select, unbounded};
 use parking_lot::Mutex;
 use serde::Serialize;
-use tauri::{AppHandle, Emitter, Manager};
+use tauri::{AppHandle, Emitter};
 
 pub(crate) use super::keyboard::Hotkey;
 use super::keyboard::{
     Key, KeyEvent, KeyboardListener, Modifiers, blocking_hotkeys, empty_blocking_hotkeys,
 };
-use crate::{AppRuntime, AppState, pill};
+use crate::{AppRuntime, pill};
 
 pub(crate) const SHORTCUT_CAPTURE_EVENT: &str = "shortcut:capture";
 
@@ -52,6 +52,7 @@ pub(crate) enum ShortcutAction {
     Smart,
     Hold,
     Toggle,
+    Cancel,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -97,7 +98,13 @@ impl HotkeyCoordinator {
 
         let app_handle = app.clone();
         let session = WorkerSession::spawn("shortcut-registration", move |stop_rx| {
-            let blocked = blocking_hotkeys(bindings.iter().map(|binding| binding.hotkey).collect());
+            let (cancel, start): (Vec<&RegisteredHotkey>, Vec<&RegisteredHotkey>) = bindings
+                .iter()
+                .partition(|binding| binding.action == ShortcutAction::Cancel);
+            let blocked = blocking_hotkeys(
+                start.iter().map(|binding| binding.hotkey).collect(),
+                cancel.iter().map(|binding| binding.hotkey).collect(),
+            );
             let listener = KeyboardListener::new(blocked)?;
             let mut state = RegisteredShortcutState::new(bindings);
             loop {
@@ -109,14 +116,8 @@ impl HotkeyCoordinator {
                         };
 
                         LAST_KEY_AT.store(unix_now(), Ordering::Relaxed);
-                        if event.is_escape_press() {
-                            if crate::voice_prompt::skip_shown(&app_handle) {
-                                continue;
-                            }
-                            if pill::force_cancel_armed() {
-                                app_handle.state::<AppState>().pill().cancel(&app_handle, "escape");
-                                continue;
-                            }
+                        if event.is_escape_press() && crate::voice_prompt::skip_shown(&app_handle) {
+                            continue;
                         }
 
                         let matched = state.process(event);

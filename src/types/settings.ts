@@ -70,6 +70,7 @@ export type ShortcutBindings = {
   smart: ShortcutBinding[];
   hold: ShortcutBinding[];
   toggle: ShortcutBinding[];
+  cancel: ShortcutBinding[];
 };
 
 export type StoredSettings = {
@@ -104,7 +105,6 @@ export type StoredSettings = {
   dictionary: string[];
   auto_dictionary_enabled: boolean;
   auto_dictionary_ignored: string[];
-  force_cancel_enabled: boolean;
   replacements: Replacement[];
   personalities: Personality[];
   media_action: MediaAction;

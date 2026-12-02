@@ -1599,6 +1599,11 @@ msgid "live.missed.apps"
 msgstr "これらのアプリの通話は「システム全体」でのみ録音できます。"
 
 #. js-lingui-explicit-id
+#: src/features/settings/components/ShortcutList.tsx
+msgid "settings.general.shortcuts.cancel"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/settings/components/AccountView.tsx
 msgid "settings.account.action.deactivate_cancel"
 msgstr "キャンセル"
@@ -3148,11 +3153,6 @@ msgstr "仕事用、年払い。"
 #: src/features/license/components/MemberCard.tsx
 msgid "member_card.edition_blurb_personal_short"
 msgstr "あなた用。"
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/tabs/GeneralTab.tsx
-msgid "settings.general.force_cancel"
-msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/steps/LicenseStep.tsx
@@ -4862,11 +4862,6 @@ msgid "dictionary.add_prompt"
 msgstr "Enterキーを押すと「{0}」を新しい項目として追加します。"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/tabs/GeneralTab.tsx
-msgid "settings.general.force_cancel.body"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/onboarding/FirstDictationGuide.tsx
 msgid "onboarding.first_dictation.waiting.v5"
 msgstr "上のショートカットを押すか、下のボタンを押したままにしてください。"
@@ -6028,6 +6023,11 @@ msgid "transcriptions.item.stop_retry"
 msgstr "文字起こしを停止"
 
 #. js-lingui-explicit-id
+#: src/features/settings/components/ShortcutList.tsx
+msgid "settings.general.shortcuts.cancel_description"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/settings/components/tabs/LocalApiTab.tsx
 msgid "settings.local_api.status.stopped"
 msgstr "停止中"
@@ -6483,11 +6483,6 @@ msgstr "自動辞書を切り替え"
 #: src/features/settings/components/tabs/AppTab.tsx
 msgid "settings.app.auto_update.toggle_aria"
 msgstr "自動アップデートを切り替え"
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/tabs/GeneralTab.tsx
-msgid "settings.general.force_cancel.toggle_aria"
-msgstr ""
 
 #. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts

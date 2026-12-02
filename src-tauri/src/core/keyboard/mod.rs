@@ -12,7 +12,18 @@ mod macos;
 #[cfg(target_os = "windows")]
 mod windows;
 
-pub(crate) type BlockingHotkeys = Arc<[Hotkey]>;
+#[derive(Clone)]
+pub(crate) struct BlockingHotkeys {
+    always: Arc<[Hotkey]>,
+    // Cancel keys belong to other apps unless a dictation is running.
+    while_dictating: Arc<[Hotkey]>,
+}
+
+impl BlockingHotkeys {
+    pub(crate) fn is_empty(&self) -> bool {
+        self.always.is_empty() && self.while_dictating.is_empty()
+    }
+}
 
 pub(crate) struct KeyboardListener {
     events: Receiver<KeyEvent>,
@@ -718,12 +729,18 @@ impl KeyEvent {
     }
 }
 
-pub(crate) fn blocking_hotkeys(hotkeys: Vec<Hotkey>) -> BlockingHotkeys {
-    Arc::from(hotkeys.into_boxed_slice())
+pub(crate) fn blocking_hotkeys(
+    always: Vec<Hotkey>,
+    while_dictating: Vec<Hotkey>,
+) -> BlockingHotkeys {
+    BlockingHotkeys {
+        always: Arc::from(always.into_boxed_slice()),
+        while_dictating: Arc::from(while_dictating.into_boxed_slice()),
+    }
 }
 
 pub(crate) fn empty_blocking_hotkeys() -> BlockingHotkeys {
-    blocking_hotkeys(Vec::new())
+    blocking_hotkeys(Vec::new(), Vec::new())
 }
 
 // `swallowed` holds the modifiers whose key-down was blocked. Only the modifier that
@@ -744,19 +761,23 @@ pub(crate) fn should_block_event(
             return false;
         }
         return blocking_hotkeys
+            .always
             .iter()
             .any(|hotkey| hotkey.key.is_none() && hotkey.modifiers.matches(event.modifiers));
     }
 
     // Otherwise Escape would also hit the frontmost app, which can be the asking agent's terminal.
-    if !blocking_hotkeys.is_empty() && event.is_escape_press() && escape_is_ours() {
+    if !blocking_hotkeys.is_empty()
+        && event.is_escape_press()
+        && crate::voice_prompt::escape_skips()
+    {
         return true;
     }
 
     event.key.is_some_and(|_| {
-        blocking_hotkeys
-            .iter()
-            .any(|hotkey| hotkey.matches_event(event))
+        let matches = |hotkeys: &[Hotkey]| hotkeys.iter().any(|hotkey| hotkey.matches_event(event));
+        matches(&blocking_hotkeys.always)
+            || (crate::pill::dictation_active() && matches(&blocking_hotkeys.while_dictating))
     })
 }
 
@@ -767,19 +788,17 @@ pub(crate) fn should_forward_event(blocking_hotkeys: &BlockingHotkeys, event: &K
     {
         return true;
     }
-    if event.is_escape_press() && escape_is_ours() {
+    if event.is_escape_press() && crate::voice_prompt::escape_skips() {
         return true;
     }
 
     event.key.is_some_and(|key| {
         blocking_hotkeys
+            .always
             .iter()
+            .chain(blocking_hotkeys.while_dictating.iter())
             .any(|hotkey| hotkey.key == Some(key))
     })
-}
-
-fn escape_is_ours() -> bool {
-    crate::voice_prompt::escape_skips() || crate::pill::force_cancel_armed()
 }
 
 impl KeyEvent {
@@ -817,7 +836,10 @@ mod tests {
 
     #[test]
     fn modifier_only_hotkeys_block_modifier_events() {
-        let hotkeys = blocking_hotkeys(vec![Hotkey::new(Modifiers::OPT_RIGHT, None).unwrap()]);
+        let hotkeys = blocking_hotkeys(
+            vec![Hotkey::new(Modifiers::OPT_RIGHT, None).unwrap()],
+            Vec::new(),
+        );
 
         assert!(should_block_event(
             &hotkeys,

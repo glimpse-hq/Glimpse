@@ -216,7 +216,7 @@ pub fn track_dictation_stalled(
 }
 
 /// Records that you cancelled a dictation: the step it was on (recording,
-/// transcribing, or cleanup), how (shortcut or escape), the audio length as a
+/// transcribing, or cleanup), how (shortcut or cancel shortcut), the audio length as a
 /// bucket, and for a cancel after stopping, how soon after as a bucket.
 pub fn track_dictation_cancelled(
     app: &tauri::AppHandle<AppRuntime>,

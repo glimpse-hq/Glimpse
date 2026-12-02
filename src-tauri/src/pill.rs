@@ -29,15 +29,10 @@ const CANCEL_PRESS_GRACE: Duration = Duration::from_millis(200);
 // press found still downloading, or one setup finished without.
 static ANNOUNCE_MODEL_READY: Mutex<Option<String>> = Mutex::new(None);
 // Read from the keyboard hook, which must not lock.
-static FORCE_CANCEL_ENABLED: AtomicBool = AtomicBool::new(false);
 static DICTATION_ACTIVE: AtomicBool = AtomicBool::new(false);
 
-pub(crate) fn set_force_cancel_enabled(enabled: bool) {
-    FORCE_CANCEL_ENABLED.store(enabled, Ordering::Relaxed);
-}
-
-pub(crate) fn force_cancel_armed() -> bool {
-    FORCE_CANCEL_ENABLED.load(Ordering::Relaxed) && DICTATION_ACTIVE.load(Ordering::Relaxed)
+pub(crate) fn dictation_active() -> bool {
+    DICTATION_ACTIVE.load(Ordering::Relaxed)
 }
 
 // Called under the status lock, so the flag changes in the same order as the status.
@@ -1584,6 +1579,11 @@ pub(crate) fn handle_registered_hotkey_event(
                 pill.handle_toggle_press(app, options);
             }
         }
+        hotkeys::ShortcutAction::Cancel => {
+            if state == HotkeyState::Pressed {
+                pill.cancel(app, "cancel_shortcut");
+            }
+        }
     }
 }
 
@@ -1688,6 +1688,16 @@ pub fn register_shortcuts(app: &AppHandle<AppRuntime>) -> anyhow::Result<()> {
                 cleanup_enabled: binding.cleanup_enabled,
                 action_key: None,
             },
+        );
+    }
+
+    for binding in &settings.shortcut_bindings.cancel {
+        add_binding(
+            "Cancel",
+            true,
+            &binding.shortcut,
+            hotkeys::ShortcutAction::Cancel,
+            hotkeys::ShortcutOptions::default(),
         );
     }
 

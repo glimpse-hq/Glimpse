@@ -2736,6 +2736,11 @@ msgid "live.missed.apps"
 msgstr "Anrufe in diesen Apps können nur mit „Gesamtes System“ aufgezeichnet werden."
 
 #. js-lingui-explicit-id
+#: src/features/settings/components/ShortcutList.tsx
+msgid "settings.general.shortcuts.cancel"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/settings/components/AccountView.tsx
 msgid "settings.account.action.deactivate_cancel"
 msgstr "Abbrechen"
@@ -4285,11 +4290,6 @@ msgstr "Für die Arbeit, jährliche Abrechnung."
 #: src/features/license/components/MemberCard.tsx
 msgid "member_card.edition_blurb_personal_short"
 msgstr "Für Sie."
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/tabs/GeneralTab.tsx
-msgid "settings.general.force_cancel"
-msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/steps/LicenseStep.tsx
@@ -5999,11 +5999,6 @@ msgid "dictionary.add_prompt"
 msgstr "Drücke die Eingabetaste, um „{0}“ als neuen Eintrag hinzuzufügen."
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/tabs/GeneralTab.tsx
-msgid "settings.general.force_cancel.body"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/onboarding/FirstDictationGuide.tsx
 msgid "onboarding.first_dictation.waiting.v5"
 msgstr "Drücke das obige Tastenkürzel oder halte die Schaltfläche unten gedrückt."
@@ -7165,6 +7160,11 @@ msgid "transcriptions.item.stop_retry"
 msgstr "Transkription stoppen"
 
 #. js-lingui-explicit-id
+#: src/features/settings/components/ShortcutList.tsx
+msgid "settings.general.shortcuts.cancel_description"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/settings/components/tabs/LocalApiTab.tsx
 msgid "settings.local_api.status.stopped"
 msgstr "Angehalten"
@@ -7620,11 +7620,6 @@ msgstr "Auto-Wörterbuch ein-/ausschalten"
 #: src/features/settings/components/tabs/AppTab.tsx
 msgid "settings.app.auto_update.toggle_aria"
 msgstr "Automatische Updates umschalten"
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/tabs/GeneralTab.tsx
-msgid "settings.general.force_cancel.toggle_aria"
-msgstr ""
 
 #. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
