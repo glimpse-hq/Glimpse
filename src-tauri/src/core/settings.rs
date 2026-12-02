@@ -473,7 +473,6 @@ pub(crate) fn update_settings(
     }
 
     state.emit_settings_changed(app, &next);
-    state.pill().refresh_force_cancel(next.force_cancel_enabled);
     if follows_new_languages(&prev, &next) {
         crate::speech::follow_model_upgrade(app);
     }

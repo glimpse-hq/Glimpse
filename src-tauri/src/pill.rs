@@ -29,16 +29,21 @@ const CANCEL_PRESS_GRACE: Duration = Duration::from_millis(200);
 // press found still downloading, or one setup finished without.
 static ANNOUNCE_MODEL_READY: Mutex<Option<String>> = Mutex::new(None);
 // Read from the keyboard hook, which must not lock.
-static FORCE_CANCEL_ARMED: AtomicBool = AtomicBool::new(false);
+static FORCE_CANCEL_ENABLED: AtomicBool = AtomicBool::new(false);
+static DICTATION_ACTIVE: AtomicBool = AtomicBool::new(false);
+
+pub(crate) fn set_force_cancel_enabled(enabled: bool) {
+    FORCE_CANCEL_ENABLED.store(enabled, Ordering::Relaxed);
+}
 
 pub(crate) fn force_cancel_armed() -> bool {
-    FORCE_CANCEL_ARMED.load(Ordering::Relaxed)
+    FORCE_CANCEL_ENABLED.load(Ordering::Relaxed) && DICTATION_ACTIVE.load(Ordering::Relaxed)
 }
 
 // Called under the status lock, so the flag changes in the same order as the status.
-fn arm_force_cancel(enabled: bool, status: PillStatus) {
-    FORCE_CANCEL_ARMED.store(
-        enabled && matches!(status, PillStatus::Listening | PillStatus::Processing),
+fn note_dictation_active(status: PillStatus) {
+    DICTATION_ACTIVE.store(
+        matches!(status, PillStatus::Listening | PillStatus::Processing),
         Ordering::Relaxed,
     );
 }
@@ -472,7 +477,6 @@ impl PillController {
     }
 
     pub fn transition_to(&self, app: &AppHandle<AppRuntime>, new_status: PillStatus) {
-        let force_cancel = app.state::<AppState>().force_cancel_enabled();
         let previous = {
             let mut status = self.status.lock();
             if *status == new_status {
@@ -480,7 +484,7 @@ impl PillController {
             }
             let previous = *status;
             *status = new_status;
-            arm_force_cancel(force_cancel, new_status);
+            note_dictation_active(new_status);
             self.listening
                 .store(new_status == PillStatus::Listening, Ordering::Relaxed);
             previous
@@ -1012,7 +1016,6 @@ impl PillController {
 
     fn stop_and_process_inner(&self, app: &AppHandle<AppRuntime>, auto_paste: bool) {
         let state = app.state::<AppState>();
-        let force_cancel = state.force_cancel_enabled();
         // One status-locked step, so a press from another thread never reads
         // Listening without a recording as stale, and a rapid cancel finds the token.
         let (mode, stopped_at, cancel_token, previous) = {
@@ -1024,7 +1027,7 @@ impl PillController {
             *self.stopped_at.lock() = Some(stopped_at);
             let cancel_token = state.create_transcription_token();
             let previous = std::mem::replace(&mut *status, PillStatus::Processing);
-            arm_force_cancel(force_cancel, PillStatus::Processing);
+            note_dictation_active(PillStatus::Processing);
             self.listening.store(false, Ordering::Relaxed);
             (mode, stopped_at, cancel_token, previous)
         };
@@ -1206,14 +1209,13 @@ impl PillController {
         app: &AppHandle<AppRuntime>,
         origin: Option<hotkeys::ShortcutAction>,
     ) -> bool {
-        let force_cancel = app.state::<AppState>().force_cancel_enabled();
         {
             let mut status = self.status.lock();
             if *status != PillStatus::Idle {
                 return false;
             }
             *status = PillStatus::Processing;
-            arm_force_cancel(force_cancel, PillStatus::Processing);
+            note_dictation_active(PillStatus::Processing);
             *self.shortcut_origin.lock() = origin;
             *self.stopped_at.lock() = Some(Instant::now());
         }
@@ -1232,11 +1234,6 @@ impl PillController {
 
     pub(crate) fn shortcut_origin(&self) -> Option<hotkeys::ShortcutAction> {
         *self.shortcut_origin.lock()
-    }
-
-    pub(crate) fn refresh_force_cancel(&self, enabled: bool) {
-        let status = self.status.lock();
-        arm_force_cancel(enabled, *status);
     }
 
     pub(crate) fn cancel(&self, app: &AppHandle<AppRuntime>, how: &str) {
@@ -1294,10 +1291,8 @@ impl PillController {
             self.resume_paused_media();
             tracing::error!("Failed to stop recorder: {err}");
         }
-        // Its worker can be mid-decode or loading a model, so it stops off the shortcut thread.
         if let Some(session) = streaming {
-            let app = app.clone();
-            std::thread::spawn(move || session.stop(&app));
+            session.discard();
         }
 
         if let Some(path) = state.take_pending_path() {
