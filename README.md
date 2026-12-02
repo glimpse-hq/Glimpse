@@ -50,7 +50,7 @@ Something broken or bugging you? [Open an issue](https://github.com/glimpse-hq/G
 
 ## Features
 
-**Free, always**
+**Always free**
 
 - **Local transcription.** Turn your wifi off, it still works. ANE supported on Apple Silicon. Pick a model in **Settings → Models**.
 - **Custom dictionary.** Teach it names, brands, or terms.
@@ -64,8 +64,9 @@ Something broken or bugging you? [Open an issue](https://github.com/glimpse-hq/G
 - **Recording Mode.** Record meetings, calls and lectures from your microphone and your computer's audio, or only the apps you pick, like Zoom or your browser. No bot joins the call. Follow a live transcript while you record, and drop bookmarks. [More](https://sayglimpse.com/meeting-transcription)
 - **Speaker detection.** [NVIDIA Nemotron 3 Diarization](https://sayglimpse.com/nemotron-3-diarization) labels up to 8 speakers on your computer, live and after the recording. Runs on Metal, Vulkan or CPU, no NVIDIA card needed.
 - **Library.** Drop in audio or video, scrub the synced transcript, assign speakers, export to `.txt`, `.md`, `.srt`, or `.vtt`.
-- **AI Cleanup.** Polish dictated text with Glimpse's on-device cleanup model, or your own LLM in **Settings → Providers**.
+- **AI Cleanup.** Polish dictated text with Glimpse's on-device cleanup model, or your own LLM in **Settings → Models**.
 - **Edit Mode.** Highlight text, say what you want, and watch it rewrite in place.
+- **Actions.** Scripts in any language that run when you press their shortcut or start a dictation with their phrase. They get what you said and can show an answer, type it, or ask you something. [More](https://github.com/glimpse-hq/Glimpse/wiki/Actions)
 - **Personalization.** Different tones per app or site, with [snippets](https://github.com/glimpse-hq/Glimpse/wiki/snippets) for dynamic context.
 - **Local API.** An OpenAI-compatible speech endpoint, running on your machine.
 - **CLI.** An optional `glimpse` command for the terminal.
@@ -95,7 +96,7 @@ Transcription stays on-device by default. Enabling an external speech or LLM pro
 The app sends anonymous usage telemetry to [PostHog EU](https://posthog.com/) to help prioritize development. It's tied to a random install ID, not your identity, and stored in the EU. Opt out anytime in **Settings → App**.
 
 <details>
-<summary>Exactly what's sent, and what isn't</summary>
+<summary>What's sent and what isn't</summary>
 
 - **Collected:** app version and platform, launches and uptime, whether the app quit normally, durations and counts, which built-in features you use, whether microphone and accessibility permissions are granted, your dictation and display language settings, a coarse hardware class (memory size range, chip family, graphics vendor), country, and bounded error/crash categories. A crash also records a code location (source file and line, or module and offset) so we can find the bug. If the app crashed, the next launch reads the crash report your OS saved and sends only the error type and module and offset frames.
 - **Never sent:** transcripts, audio, API keys, prompts, raw error text or stacks, full file paths, microphone names, the apps you record, model or provider names you type in, provider endpoints, your IP address, or anything personally identifiable.
@@ -114,7 +115,6 @@ Questions, bugs, or feedback: [hello@sayglimpse.com](mailto:hello@sayglimpse.com
 
 ## Acknowledgments
 
-- <a href="https://lokalise.com/"><img src="./assets/readme/lokalise.png" width="16" alt="Lokalise" align="center" /></a> [Lokalise](https://lokalise.com/), localization platform and OSS supporter
 - [Tauri](https://v2.tauri.app/), app framework
 - [Glimpse-Speech](https://github.com/glimpse-hq/Glimpse-Speech) (MIT), local transcription engine
 - [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp) (MIT), on-device inference for Whisper and other speech models, through [our fork](https://github.com/glimpse-hq/transcribe.cpp)
@@ -128,13 +128,14 @@ Speech models are downloaded in-app from Hugging Face. The live list lives in **
 - **Parakeet TDT V3 GGUF** (CC-BY-4.0), converted by [`handy-computer`](https://huggingface.co/handy-computer/parakeet-tdt-0.6b-v3-gguf) and hosted by [`Glimpse-Dictation`](https://huggingface.co/Glimpse-Dictation/Parakeet-TDT-0.6B-V3-coreml) with a Neural Engine build
 - **Parakeet Ultra GGUF** (CC-BY-4.0), via [Glimpse's conversion](https://huggingface.co/Glimpse-Dictation/Parakeet-Ultra-coreml) of [`moondream/parakeet-ultra`](https://huggingface.co/moondream/parakeet-ultra), with a Neural Engine build
 - **Parakeet Unified GGUF** (NVIDIA Open Model License, English-only), converted by [`handy-computer`](https://huggingface.co/handy-computer/parakeet-unified-en-0.6b-gguf) and hosted by [`Glimpse-Dictation`](https://huggingface.co/Glimpse-Dictation/Parakeet-Unified-EN-0.6B-coreml) with a Neural Engine build
+- **Nemotron Unified GGUF** (OpenMDW 1.1), via [Glimpse's conversion](https://huggingface.co/Glimpse-Dictation/Nemotron-Unified-ASR-0.6B-coreml) of [`nvidia/nemotron-labs-unified-asr-0.6b`](https://huggingface.co/nvidia/nemotron-labs-unified-asr-0.6b), with a Neural Engine build
 - **Nemotron Streaming GGUF**, [English](https://huggingface.co/Glimpse-Dictation/Nemotron-Speech-Streaming-EN-0.6B-gguf) (NVIDIA Open Model License) and [3.5 multilingual](https://huggingface.co/Glimpse-Dictation/Nemotron-3.5-ASR-Streaming-0.6B-gguf) (OpenMDW 1.1), converted by [`handy-computer`](https://huggingface.co/handy-computer) and hosted by `Glimpse-Dictation`
 - **NVIDIA Nemotron 3 Diarization GGUF** (OpenMDW 1.1), speaker detection, via [Glimpse's conversion](https://huggingface.co/Glimpse-Dictation/Nemotron-3-Diarization-gguf) of [`nvidia/Nemotron-3-Diarization`](https://huggingface.co/nvidia/Nemotron-3-Diarization)
 - **Qwen3-ASR GGUF** (Apache-2.0), converted by [`handy-computer`](https://huggingface.co/handy-computer/Qwen3-ASR-0.6B-gguf) and hosted by [`Glimpse-Dictation`](https://huggingface.co/Glimpse-Dictation/Qwen3-ASR-0.6B-coreml) with a Neural Engine build
 
 The on-device cleanup model:
 
-- **[Glimpse C1 2B](https://huggingface.co/Glimpse-Dictation/Glimpse-C1-2B)**, Glimpse's adapter (Glimpse C1 License: free to use through Glimpse) on [Ternary Bonsai 2](https://huggingface.co/prism-ml) by PrismML (Apache-2.0), which is built from [Qwen3.5](https://huggingface.co/Qwen) by Alibaba Cloud (Apache-2.0). Its LICENSE and NOTICE.txt are installed with the model files.
+- **[Glimpse C1.2 2B](https://huggingface.co/Glimpse-Dictation/Glimpse-C1-2B)**, Glimpse's adapter (Glimpse C1 License: free to use through Glimpse) on [Ternary Bonsai 2](https://huggingface.co/prism-ml) by PrismML (Apache-2.0), which is built from [Qwen3.5](https://huggingface.co/Qwen) by Alibaba Cloud (Apache-2.0). Its LICENSE and NOTICE.txt are installed with the model files.
 
 ## License
 
