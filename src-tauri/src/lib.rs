@@ -1067,6 +1067,10 @@ impl AppState {
         self.settings.lock().analytics_first_run
     }
 
+    pub(crate) fn force_cancel_enabled(&self) -> bool {
+        self.settings.lock().force_cancel_enabled
+    }
+
     /// Read auto-update setting from the in-memory cache (no DB hit).
     pub fn is_auto_update_enabled(&self) -> bool {
         self.settings.lock().auto_update_enabled

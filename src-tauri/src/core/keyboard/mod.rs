@@ -749,10 +749,7 @@ pub(crate) fn should_block_event(
     }
 
     // Otherwise Escape would also hit the frontmost app, which can be the asking agent's terminal.
-    if !blocking_hotkeys.is_empty()
-        && event.is_escape_press()
-        && crate::voice_prompt::escape_skips()
-    {
+    if !blocking_hotkeys.is_empty() && event.is_escape_press() && escape_is_ours() {
         return true;
     }
 
@@ -770,7 +767,7 @@ pub(crate) fn should_forward_event(blocking_hotkeys: &BlockingHotkeys, event: &K
     {
         return true;
     }
-    if event.is_escape_press() && crate::voice_prompt::escape_skips() {
+    if event.is_escape_press() && escape_is_ours() {
         return true;
     }
 
@@ -779,6 +776,10 @@ pub(crate) fn should_forward_event(blocking_hotkeys: &BlockingHotkeys, event: &K
             .iter()
             .any(|hotkey| hotkey.key == Some(key))
     })
+}
+
+fn escape_is_ours() -> bool {
+    crate::voice_prompt::escape_skips() || crate::pill::force_cancel_armed()
 }
 
 impl KeyEvent {

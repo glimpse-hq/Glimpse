@@ -104,6 +104,7 @@ export type StoredSettings = {
   dictionary: string[];
   auto_dictionary_enabled: boolean;
   auto_dictionary_ignored: string[];
+  force_cancel_enabled: boolean;
   replacements: Replacement[];
   personalities: Personality[];
   media_action: MediaAction;

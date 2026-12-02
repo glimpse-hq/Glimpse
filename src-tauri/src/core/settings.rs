@@ -48,6 +48,7 @@ pub(crate) struct UpdateSettingsArgs {
     #[serde(default)]
     pub llm_auto: bool,
     pub auto_dictionary_enabled: bool,
+    pub force_cancel_enabled: bool,
     #[serde(default)]
     pub media_action: MediaAction,
     pub auto_update_enabled: bool,
@@ -400,6 +401,7 @@ pub(crate) fn update_settings(
             &next.llm_provider,
         );
         next.auto_dictionary_enabled = args.auto_dictionary_enabled;
+        next.force_cancel_enabled = args.force_cancel_enabled;
         next.media_action = args.media_action;
         next.auto_update_enabled = args.auto_update_enabled;
         next.auto_launch_enabled = args.auto_launch_enabled;
@@ -548,6 +550,7 @@ mod tests {
             llm_service_provider: String::new(),
             llm_auto: false,
             auto_dictionary_enabled: false,
+            force_cancel_enabled: false,
             media_action: MediaAction::Pause,
             auto_update_enabled: true,
             auto_launch_enabled: false,

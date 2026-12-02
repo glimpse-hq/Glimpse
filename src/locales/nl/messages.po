@@ -3240,6 +3240,11 @@ msgid "transcriptions.item.copy_original_text"
 msgstr "Oorspronkelijke tekst kopiëren"
 
 #. js-lingui-explicit-id
+#: src/features/library/components/LibraryCard.tsx
+msgid "library.card.copy_path"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/transcriptions/components/TranscriptionItem.tsx
 msgid "transcriptions.item.copy_selection"
 msgstr "Selectie kopiëren"
@@ -4280,6 +4285,11 @@ msgstr "Voor zakelijk gebruik, jaarlijks gefactureerd."
 #: src/features/license/components/MemberCard.tsx
 msgid "member_card.edition_blurb_personal_short"
 msgstr "Voor jou."
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/GeneralTab.tsx
+msgid "settings.general.force_cancel"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/steps/LicenseStep.tsx
@@ -5989,6 +5999,11 @@ msgid "dictionary.add_prompt"
 msgstr "Druk op Enter om \"{0}\" als nieuw item toe te voegen."
 
 #. js-lingui-explicit-id
+#: src/features/settings/components/tabs/GeneralTab.tsx
+msgid "settings.general.force_cancel.body"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/onboarding/FirstDictationGuide.tsx
 msgid "onboarding.first_dictation.waiting.v5"
 msgstr "Druk op de sneltoets hierboven of houd de knop hieronder ingedrukt."
@@ -7605,6 +7620,11 @@ msgstr "Auto Dictionary schakelen"
 #: src/features/settings/components/tabs/AppTab.tsx
 msgid "settings.app.auto_update.toggle_aria"
 msgstr "Automatisch bijwerken in-/uitschakelen"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/GeneralTab.tsx
+msgid "settings.general.force_cancel.toggle_aria"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
