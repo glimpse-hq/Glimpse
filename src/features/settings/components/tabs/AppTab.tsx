@@ -603,7 +603,10 @@ const AppTab = ({
             </SectionLabel>
 
             {permissionRowCount > 0 && (
-              <SettingCard equalizeRows className="flex-1 gap-3">
+              <SettingCard
+                equalizeRows
+                className={permissionRowCount > 1 ? "flex-1 gap-3" : "gap-3"}
+              >
                 {platformCapabilities.showsMicrophonePermission && (
                   <SettingRow
                     title={t({
@@ -677,7 +680,7 @@ const AppTab = ({
             )}
 
             {/* One card in each column grows, so both columns end level. */}
-            <SettingCard className={permissionRowCount > 0 ? "" : "flex-1"}>
+            <SettingCard className={permissionRowCount > 1 ? "" : "flex-1"}>
               <ToggleRow
                 title={t({
                   id: "settings.app.analytics.v2",
