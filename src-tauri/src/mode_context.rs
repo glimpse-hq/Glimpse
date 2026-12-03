@@ -106,7 +106,7 @@ fn format_mode_context_with_snippets(
 
 /// The frontmost app, window and URL, or None without Accessibility access.
 pub fn active_context() -> Option<ActiveContext> {
-    permissions::check_accessibility_permission()
+    permissions::is_trusted()
         .then(accessibility_context::get_active_context)
         .flatten()
 }

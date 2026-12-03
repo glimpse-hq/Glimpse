@@ -3,16 +3,107 @@
 #[cfg(target_os = "macos")]
 mod macos {
     use std::process::Command;
+    use std::sync::LazyLock;
     use std::sync::atomic::{AtomicBool, Ordering};
+    use std::time::{Duration, Instant};
 
-    /// Check if accessibility (AX) permission is granted.
-    pub fn check_accessibility_permission() -> bool {
-        #[link(name = "ApplicationServices", kind = "framework")]
-        unsafe extern "C" {
-            fn AXIsProcessTrusted() -> u8;
-        }
+    #[link(name = "ApplicationServices", kind = "framework")]
+    unsafe extern "C" {
+        fn AXIsProcessTrusted() -> u8;
+    }
 
+    #[link(name = "CoreGraphics", kind = "framework")]
+    unsafe extern "C" {
+        fn CGPreflightPostEventAccess() -> bool;
+    }
+
+    pub const POST_EVENTS_CHECK_ARG: &str = "--check-post-events";
+
+    pub fn post_events_allowed() -> bool {
+        unsafe { CGPreflightPostEventAccess() }
+    }
+
+    // From 27.3, Choose Apps leaves Glimpse trusted but unable to send keys or
+    // watch for shortcuts.
+    static TRUST_IS_PARTIAL: LazyLock<bool> = LazyLock::new(|| {
+        let version = objc2_foundation::NSProcessInfo::processInfo().operatingSystemVersion();
+        (version.majorVersion, version.minorVersion) >= (27, 3)
+    });
+    static POST_ALLOWED: LazyLock<AtomicBool> =
+        LazyLock::new(|| AtomicBool::new(post_events_allowed()));
+    static WAS_TRUSTED: AtomicBool = AtomicBool::new(false);
+    static PROBING: AtomicBool = AtomicBool::new(false);
+    static LAST_PROBE: parking_lot::Mutex<Option<Instant>> = parking_lot::Mutex::new(None);
+
+    /// Whether Glimpse is in the Accessibility list, which is enough to read
+    /// the frontmost app and window even when it can't send keys.
+    pub fn is_trusted() -> bool {
         unsafe { AXIsProcessTrusted() != 0 }
+    }
+
+    /// Whether Glimpse can watch for shortcuts and paste into any app. Cheap:
+    /// on 27.3 it reads the last check, which reruns when trust turns on.
+    pub fn check_accessibility_permission() -> bool {
+        let trusted = is_trusted();
+        if !*TRUST_IS_PARTIAL {
+            return trusted;
+        }
+        if !trusted {
+            WAS_TRUSTED.store(false, Ordering::Release);
+            POST_ALLOWED.store(false, Ordering::Release);
+            return false;
+        }
+        if !WAS_TRUSTED.swap(true, Ordering::AcqRel) {
+            refresh_accessibility();
+        }
+        POST_ALLOWED.load(Ordering::Acquire)
+    }
+
+    /// Same as `check_accessibility_permission`, but waits for a fresh check.
+    pub fn current_accessibility() -> bool {
+        if *TRUST_IS_PARTIAL && is_trusted() {
+            WAS_TRUSTED.store(true, Ordering::Release);
+            probe();
+        }
+        check_accessibility_permission()
+    }
+
+    /// Rechecks full access in the background, at most once a second.
+    pub fn refresh_accessibility() {
+        if !*TRUST_IS_PARTIAL || !is_trusted() {
+            return;
+        }
+        {
+            let mut last = LAST_PROBE.lock();
+            if last.is_some_and(|at| at.elapsed() < Duration::from_secs(1)) {
+                return;
+            }
+            *last = Some(Instant::now());
+        }
+        if PROBING.swap(true, Ordering::AcqRel) {
+            return;
+        }
+        let spawned = std::thread::Builder::new()
+            .name("accessibility-probe".to_string())
+            .spawn(|| {
+                probe();
+                PROBING.store(false, Ordering::Release);
+            });
+        if spawned.is_err() {
+            PROBING.store(false, Ordering::Release);
+        }
+    }
+
+    // Core Graphics keeps its first answer for the life of the process, so a
+    // fresh process reads the current grant.
+    fn probe() {
+        let code = std::env::current_exe()
+            .and_then(|exe| Command::new(exe).arg(POST_EVENTS_CHECK_ARG).status())
+            .ok()
+            .and_then(|status| status.code());
+        if let Some(code @ (0 | 1)) = code {
+            POST_ALLOWED.store(code == 0, Ordering::Release);
+        }
     }
 
     static ACCESSIBILITY_WATCH: AtomicBool = AtomicBool::new(false);
@@ -28,7 +119,7 @@ mod macos {
             .name("accessibility-watch".to_string())
             .spawn(move || {
                 while !check_accessibility_permission() {
-                    std::thread::sleep(std::time::Duration::from_secs(1));
+                    std::thread::sleep(Duration::from_secs(1));
                 }
                 ACCESSIBILITY_WATCH.store(false, Ordering::Release);
                 on_granted();
@@ -38,14 +129,36 @@ mod macos {
         }
     }
 
-    /// Opens the Accessibility pane with a tile beside it that drags Glimpse
-    /// into the list. Main thread only.
-    pub fn open_accessibility_settings(instruction: &str) -> Result<(), String> {
+    /// Opens the Accessibility pane with a guide beside it. Main thread only.
+    pub fn open_accessibility_settings(
+        strings: &crate::native_i18n::MenuStrings,
+    ) -> Result<(), String> {
+        use std::ffi::{CString, c_char};
         unsafe extern "C" {
-            fn glimpse_show_accessibility_guide(instruction: *const std::ffi::c_char);
+            fn glimpse_show_accessibility_guide(
+                strings: *const *const c_char,
+                has_access: extern "C" fn() -> bool,
+            );
         }
-        let instruction = std::ffi::CString::new(instruction).map_err(|e| e.to_string())?;
-        unsafe { glimpse_show_accessibility_guide(instruction.as_ptr()) };
+        extern "C" fn has_access() -> bool {
+            refresh_accessibility();
+            check_accessibility_permission()
+        }
+        let strings = [
+            "native.permission.accessibility_drag",
+            "native.permission.guide_title",
+            "native.permission.remove_app",
+            "native.permission.add_app",
+            "native.permission.every_warning",
+            "native.permission.password",
+            "native.permission.warnings_note",
+            "native.permission.learn_more",
+        ]
+        .map(|key| CString::new(strings.get(key)).map_err(|err| err.to_string()))
+        .into_iter()
+        .collect::<Result<Vec<_>, _>>()?;
+        let pointers: Vec<*const c_char> = strings.iter().map(|s| s.as_ptr()).collect();
+        unsafe { glimpse_show_accessibility_guide(pointers.as_ptr(), has_access) };
         Ok(())
     }
 
@@ -186,7 +299,17 @@ mod other {
         true
     }
 
-    pub fn open_accessibility_settings(_instruction: &str) -> Result<(), String> {
+    pub fn current_accessibility() -> bool {
+        true
+    }
+
+    pub fn is_trusted() -> bool {
+        true
+    }
+
+    pub fn open_accessibility_settings(
+        _strings: &crate::native_i18n::MenuStrings,
+    ) -> Result<(), String> {
         Err("Accessibility settings are only available on macOS".to_string())
     }
 
