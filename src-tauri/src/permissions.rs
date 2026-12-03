@@ -31,9 +31,10 @@ mod macos {
     });
     static POST_ALLOWED: LazyLock<AtomicBool> =
         LazyLock::new(|| AtomicBool::new(post_events_allowed()));
-    static WAS_TRUSTED: AtomicBool = AtomicBool::new(false);
-    static PROBING: AtomicBool = AtomicBool::new(false);
+    static CHECKED: AtomicBool = AtomicBool::new(false);
+    // When the last check started. Held while a check runs.
     static LAST_PROBE: parking_lot::Mutex<Option<Instant>> = parking_lot::Mutex::new(None);
+    const PROBE_INTERVAL: Duration = Duration::from_secs(1);
 
     /// Whether Glimpse is in the Accessibility list, which is enough to read
     /// the frontmost app and window even when it can't send keys.
@@ -42,27 +43,28 @@ mod macos {
     }
 
     /// Whether Glimpse can watch for shortcuts and paste into any app. Cheap:
-    /// on 27.3 it reads the last check, which reruns when trust turns on.
+    /// on 27.3 it reads the last check, and rechecks until one succeeds after
+    /// trust turns on.
     pub fn check_accessibility_permission() -> bool {
         let trusted = is_trusted();
         if !*TRUST_IS_PARTIAL {
             return trusted;
         }
         if !trusted {
-            WAS_TRUSTED.store(false, Ordering::Release);
+            CHECKED.store(false, Ordering::Release);
             POST_ALLOWED.store(false, Ordering::Release);
             return false;
         }
-        if !WAS_TRUSTED.swap(true, Ordering::AcqRel) {
+        if !CHECKED.load(Ordering::Acquire) {
             refresh_accessibility();
         }
         POST_ALLOWED.load(Ordering::Acquire)
     }
 
-    /// Same as `check_accessibility_permission`, but waits for a fresh check.
+    /// Same as `check_accessibility_permission`, but waits for a check from
+    /// the last second.
     pub fn current_accessibility() -> bool {
         if *TRUST_IS_PARTIAL && is_trusted() {
-            WAS_TRUSTED.store(true, Ordering::Release);
             probe();
         }
         check_accessibility_permission()
@@ -73,36 +75,32 @@ mod macos {
         if !*TRUST_IS_PARTIAL || !is_trusted() {
             return;
         }
-        {
-            let mut last = LAST_PROBE.lock();
-            if last.is_some_and(|at| at.elapsed() < Duration::from_secs(1)) {
-                return;
-            }
-            *last = Some(Instant::now());
-        }
-        if PROBING.swap(true, Ordering::AcqRel) {
-            return;
-        }
-        let spawned = std::thread::Builder::new()
-            .name("accessibility-probe".to_string())
-            .spawn(|| {
-                probe();
-                PROBING.store(false, Ordering::Release);
-            });
-        if spawned.is_err() {
-            PROBING.store(false, Ordering::Release);
+        let due = LAST_PROBE
+            .try_lock()
+            .is_some_and(|last| last.is_none_or(|at| at.elapsed() >= PROBE_INTERVAL));
+        if due {
+            let _ = std::thread::Builder::new()
+                .name("accessibility-probe".to_string())
+                .spawn(probe);
         }
     }
 
     // Core Graphics keeps its first answer for the life of the process, so a
-    // fresh process reads the current grant.
+    // fresh process reads the current grant. Callers waiting on a running
+    // check share its answer.
     fn probe() {
+        let mut last = LAST_PROBE.lock();
+        if last.is_some_and(|at| at.elapsed() < PROBE_INTERVAL) {
+            return;
+        }
+        *last = Some(Instant::now());
         let code = std::env::current_exe()
             .and_then(|exe| Command::new(exe).arg(POST_EVENTS_CHECK_ARG).status())
             .ok()
             .and_then(|status| status.code());
         if let Some(code @ (0 | 1)) = code {
             POST_ALLOWED.store(code == 0, Ordering::Release);
+            CHECKED.store(true, Ordering::Release);
         }
     }
 
