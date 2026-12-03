@@ -55,7 +55,7 @@ type GeneralTabProps = {
     index: number,
     patch: Partial<ShortcutBinding>,
   ) => void;
-  addShortcutBinding: (mode: ShortcutMode) => void;
+  addShortcutBinding: (mode: ShortcutMode) => number | undefined;
   removeShortcutBinding: (mode: ShortcutMode, index: number) => void;
   moveShortcutBinding: (
     from: ShortcutMode,
