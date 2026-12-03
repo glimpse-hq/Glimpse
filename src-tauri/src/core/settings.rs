@@ -513,6 +513,7 @@ fn shortcuts_changed(prev: &UserSettings, next: &UserSettings) -> bool {
         || prev.smart_enabled != next.smart_enabled
         || prev.hold_enabled != next.hold_enabled
         || prev.toggle_enabled != next.toggle_enabled
+        || prev.force_cancel_enabled != next.force_cancel_enabled
 }
 
 #[cfg(test)]

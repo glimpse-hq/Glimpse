@@ -347,8 +347,6 @@ const GeneralTab = ({
             onAdd={addShortcutBinding}
             onRemove={removeShortcutBinding}
             onMove={moveShortcutBinding}
-            forceCancelEnabled={forceCancelEnabled}
-            onForceCancelChange={setForceCancelEnabled}
           />
 
           {cleanupWaitsForModel && (
@@ -427,6 +425,33 @@ const GeneralTab = ({
               </div>
               <span className="ui-text-meta ui-color-muted block mt-0.5">
                 {autoDictionaryBody}
+              </span>
+            </div>
+          </div>
+          <div className="rounded-lg bg-surface-surface">
+            <div className="py-2 px-2.5">
+              <div className="flex items-center justify-between">
+                <span className="ui-text-label-strong ui-color-primary">
+                  {t({
+                    id: "settings.general.force_cancel",
+                    message: "Force Cancel",
+                  })}
+                </span>
+                <ToggleSwitch
+                  enabled={forceCancelEnabled}
+                  onToggle={() => setForceCancelEnabled(!forceCancelEnabled)}
+                  ariaLabel={t({
+                    id: "settings.general.force_cancel.toggle_aria",
+                    message: "Toggle Force Cancel",
+                  })}
+                />
+              </div>
+              <span className="ui-text-meta ui-color-muted block mt-0.5">
+                {t({
+                  id: "settings.general.force_cancel.body",
+                  message:
+                    "press Escape while dictating to stop without pasting",
+                })}
               </span>
             </div>
           </div>

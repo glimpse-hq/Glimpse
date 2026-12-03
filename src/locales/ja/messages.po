@@ -1668,11 +1668,6 @@ msgid "onboarding.first_dictation.cancel_shortcut_aria"
 msgstr "ショートカットの変更をキャンセル"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/ShortcutList.tsx
-msgid "settings.general.force_cancel"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/settings/components/ModelCatalog.tsx
 msgid "model_picker.cancelled"
 msgstr "キャンセルしました"
@@ -3153,6 +3148,11 @@ msgstr "仕事用、年払い。"
 #: src/features/license/components/MemberCard.tsx
 msgid "member_card.edition_blurb_personal_short"
 msgstr "あなた用。"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/GeneralTab.tsx
+msgid "settings.general.force_cancel"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/steps/LicenseStep.tsx
@@ -4862,6 +4862,11 @@ msgid "dictionary.add_prompt"
 msgstr "Enterキーを押すと「{0}」を新しい項目として追加します。"
 
 #. js-lingui-explicit-id
+#: src/features/settings/components/tabs/GeneralTab.tsx
+msgid "settings.general.force_cancel.body"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/onboarding/FirstDictationGuide.tsx
 msgid "onboarding.first_dictation.waiting.v5"
 msgstr "上のショートカットを押すか、下のボタンを押したままにしてください。"
@@ -6008,11 +6013,6 @@ msgid "settings.general.microphone_test.stop"
 msgstr "停止"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/ShortcutList.tsx
-msgid "settings.general.force_cancel.body"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/settings/components/tabs/LocalApiTab.tsx
 msgid "settings.local_api.stop"
 msgstr "APIを停止"
@@ -6485,7 +6485,7 @@ msgid "settings.app.auto_update.toggle_aria"
 msgstr "自動アップデートを切り替え"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/ShortcutList.tsx
+#: src/features/settings/components/tabs/GeneralTab.tsx
 msgid "settings.general.force_cancel.toggle_aria"
 msgstr ""
 

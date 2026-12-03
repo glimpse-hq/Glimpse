@@ -29,15 +29,10 @@ const CANCEL_PRESS_GRACE: Duration = Duration::from_millis(200);
 // press found still downloading, or one setup finished without.
 static ANNOUNCE_MODEL_READY: Mutex<Option<String>> = Mutex::new(None);
 // Read from the keyboard hook, which must not lock.
-static FORCE_CANCEL_ENABLED: AtomicBool = AtomicBool::new(false);
 static DICTATION_ACTIVE: AtomicBool = AtomicBool::new(false);
 
-pub(crate) fn set_force_cancel_enabled(enabled: bool) {
-    FORCE_CANCEL_ENABLED.store(enabled, Ordering::Relaxed);
-}
-
-pub(crate) fn force_cancel_armed() -> bool {
-    FORCE_CANCEL_ENABLED.load(Ordering::Relaxed) && DICTATION_ACTIVE.load(Ordering::Relaxed)
+pub(crate) fn dictation_active() -> bool {
+    DICTATION_ACTIVE.load(Ordering::Relaxed)
 }
 
 // Called under the status lock, so the flag changes in the same order as the status.
@@ -1277,7 +1272,9 @@ impl PillController {
 
         self.stop_audio_spectrum_emitter();
         let state = app.state::<AppState>();
-        let streaming = state.take_streaming_session();
+        if let Some(session) = state.take_streaming_session() {
+            session.discard();
+        }
         state.take_piece_session();
         collapse_expanded_pill(app);
         state.request_cancellation();
@@ -1290,9 +1287,6 @@ impl PillController {
         {
             self.resume_paused_media();
             tracing::error!("Failed to stop recorder: {err}");
-        }
-        if let Some(session) = streaming {
-            session.discard();
         }
 
         if let Some(path) = state.take_pending_path() {
@@ -1691,13 +1685,18 @@ pub fn register_shortcuts(app: &AppHandle<AppRuntime>) -> anyhow::Result<()> {
         );
     }
 
+    let cancel = settings
+        .force_cancel_enabled
+        .then(|| hotkeys::parse_shortcut("Escape"))
+        .and_then(Result::ok);
     let registered: Vec<String> = parsed_shortcuts
         .iter()
         .map(|(label, hotkey)| format!("{label}={hotkey}"))
+        .chain(cancel.map(|hotkey| format!("Cancel={hotkey}")))
         .collect();
     tracing::info!("Shortcuts {}", registered.join(" "));
     bindings.extend(crate::actions::shortcut_bindings(app, &settings));
-    state.hotkeys.replace_registrations(app, bindings)
+    state.hotkeys.replace_registrations(app, bindings, cancel)
 }
 
 pub fn start_hold_recording(app: &AppHandle<AppRuntime>) -> bool {

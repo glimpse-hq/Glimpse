@@ -5,7 +5,6 @@ import { Broom, DotsThree, Ghost, Trash } from "@phosphor-icons/react";
 import HoverTip from "../../../shared/ui/HoverTip";
 import SettingCard from "../../../shared/ui/SettingCard";
 import Checkbox from "../../../shared/ui/Checkbox";
-import ToggleSwitch from "../../../shared/ui/ToggleSwitch";
 import { Dropdown } from "../../../shared/ui/Dropdown";
 import { useClickOutside } from "../../../shared/hooks/useClickOutside";
 import { useMenuKeyboard } from "../../../shared/hooks/useMenuKeyboard";
@@ -56,8 +55,6 @@ type ShortcutListProps = {
   onAdd: (mode: ShortcutMode) => void;
   onRemove: (mode: ShortcutMode, index: number) => void;
   onMove: (from: ShortcutMode, index: number, to: ShortcutMode) => void;
-  forceCancelEnabled: boolean;
-  onForceCancelChange: (enabled: boolean) => void;
 };
 
 const ShortcutList = ({
@@ -73,8 +70,6 @@ const ShortcutList = ({
   onAdd,
   onRemove,
   onMove,
-  forceCancelEnabled,
-  onForceCancelChange,
 }: ShortcutListProps) => {
   const { t } = useLingui();
   const licensed = useLicenseGate();
@@ -347,31 +342,6 @@ const ShortcutList = ({
             })}
           </Fragment>
         ))}
-
-        <div className="col-span-5 mt-3 flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <span className="block ui-text-label-strong ui-color-primary">
-              {t({
-                id: "settings.general.force_cancel",
-                message: "Cancel with Escape",
-              })}
-            </span>
-            <span className="mt-0.5 block ui-text-meta ui-color-muted">
-              {t({
-                id: "settings.general.force_cancel.body",
-                message: "stop a dictation without pasting",
-              })}
-            </span>
-          </div>
-          <ToggleSwitch
-            enabled={forceCancelEnabled}
-            onToggle={() => onForceCancelChange(!forceCancelEnabled)}
-            ariaLabel={t({
-              id: "settings.general.force_cancel.toggle_aria",
-              message: "Toggle Cancel with Escape",
-            })}
-          />
-        </div>
       </div>
     </SettingCard>
   );

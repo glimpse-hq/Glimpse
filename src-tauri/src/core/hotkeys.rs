@@ -88,6 +88,7 @@ impl HotkeyCoordinator {
         &self,
         app: &AppHandle<AppRuntime>,
         bindings: Vec<RegisteredHotkey>,
+        cancel: Option<Hotkey>,
     ) -> Result<()> {
         self.stop_registration();
 
@@ -97,8 +98,11 @@ impl HotkeyCoordinator {
 
         let app_handle = app.clone();
         let session = WorkerSession::spawn("shortcut-registration", move |stop_rx| {
-            let blocked = blocking_hotkeys(bindings.iter().map(|binding| binding.hotkey).collect());
-            let listener = KeyboardListener::new(blocked)?;
+            let blocked = blocking_hotkeys(
+                bindings.iter().map(|binding| binding.hotkey).collect(),
+                cancel,
+            );
+            let listener = KeyboardListener::new(blocked.clone())?;
             let mut state = RegisteredShortcutState::new(bindings);
             loop {
                 select! {
@@ -109,14 +113,12 @@ impl HotkeyCoordinator {
                         };
 
                         LAST_KEY_AT.store(unix_now(), Ordering::Relaxed);
-                        if event.is_escape_press() {
-                            if crate::voice_prompt::skip_shown(&app_handle) {
-                                continue;
-                            }
-                            if pill::force_cancel_armed() {
-                                app_handle.state::<AppState>().pill().cancel(&app_handle, "escape");
-                                continue;
-                            }
+                        if event.is_escape_press() && crate::voice_prompt::skip_shown(&app_handle) {
+                            continue;
+                        }
+                        if blocked.cancels(&event) {
+                            app_handle.state::<AppState>().pill().cancel(&app_handle, "escape");
+                            continue;
                         }
 
                         let matched = state.process(event);

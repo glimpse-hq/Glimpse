@@ -12,7 +12,33 @@ mod macos;
 #[cfg(target_os = "windows")]
 mod windows;
 
-pub(crate) type BlockingHotkeys = Arc<[Hotkey]>;
+#[derive(Clone)]
+pub(crate) struct BlockingHotkeys {
+    hotkeys: Arc<[Hotkey]>,
+    cancel: Option<Hotkey>,
+}
+
+impl BlockingHotkeys {
+    pub(crate) fn is_empty(&self) -> bool {
+        self.hotkeys.is_empty()
+    }
+
+    fn iter(&self) -> impl Iterator<Item = &Hotkey> {
+        self.hotkeys.iter()
+    }
+
+    /// The cancel shortcut belongs to Glimpse only while dictating, so it keeps working in other apps.
+    /// It still fires with a Hold shortcut's modifiers down.
+    pub(crate) fn cancels(&self, event: &KeyEvent) -> bool {
+        event.is_key_down
+            && !event.repeat
+            && self.cancel.is_some_and(|cancel| {
+                cancel.key == event.key && cancel.modifiers.held_within(event.modifiers)
+            })
+            && !self.iter().any(|hotkey| hotkey.matches_event(event))
+            && crate::pill::dictation_active()
+    }
+}
 
 pub(crate) struct KeyboardListener {
     events: Receiver<KeyEvent>,
@@ -153,6 +179,24 @@ impl Modifiers {
         }
 
         self.contains(Self::FN) == event.contains(Self::FN)
+    }
+
+    /// Like `matches`, but `held` may include modifiers this set doesn't name.
+    fn held_within(self, held: Self) -> bool {
+        let mut relevant = held;
+        for (left, right) in [
+            (Self::CMD_LEFT, Self::CMD_RIGHT),
+            (Self::SHIFT_LEFT, Self::SHIFT_RIGHT),
+            (Self::CTRL_LEFT, Self::CTRL_RIGHT),
+            (Self::OPT_LEFT, Self::OPT_RIGHT),
+            (Self::FN, Self::FN),
+        ] {
+            if !self.contains(left) && !self.contains(right) {
+                relevant.remove(left);
+                relevant.remove(right);
+            }
+        }
+        self.matches(relevant)
     }
 
     fn parse_single(token: &str) -> Option<Self> {
@@ -718,12 +762,15 @@ impl KeyEvent {
     }
 }
 
-pub(crate) fn blocking_hotkeys(hotkeys: Vec<Hotkey>) -> BlockingHotkeys {
-    Arc::from(hotkeys.into_boxed_slice())
+pub(crate) fn blocking_hotkeys(hotkeys: Vec<Hotkey>, cancel: Option<Hotkey>) -> BlockingHotkeys {
+    BlockingHotkeys {
+        hotkeys: Arc::from(hotkeys.into_boxed_slice()),
+        cancel,
+    }
 }
 
 pub(crate) fn empty_blocking_hotkeys() -> BlockingHotkeys {
-    blocking_hotkeys(Vec::new())
+    blocking_hotkeys(Vec::new(), None)
 }
 
 // `swallowed` holds the modifiers whose key-down was blocked. Only the modifier that
@@ -749,7 +796,7 @@ pub(crate) fn should_block_event(
     }
 
     // Otherwise Escape would also hit the frontmost app, which can be the asking agent's terminal.
-    if !blocking_hotkeys.is_empty() && event.is_escape_press() && escape_is_ours() {
+    if (!blocking_hotkeys.is_empty() && escape_skips(event)) || blocking_hotkeys.cancels(event) {
         return true;
     }
 
@@ -767,7 +814,7 @@ pub(crate) fn should_forward_event(blocking_hotkeys: &BlockingHotkeys, event: &K
     {
         return true;
     }
-    if event.is_escape_press() && escape_is_ours() {
+    if escape_skips(event) || blocking_hotkeys.cancels(event) {
         return true;
     }
 
@@ -778,8 +825,8 @@ pub(crate) fn should_forward_event(blocking_hotkeys: &BlockingHotkeys, event: &K
     })
 }
 
-fn escape_is_ours() -> bool {
-    crate::voice_prompt::escape_skips() || crate::pill::force_cancel_armed()
+fn escape_skips(event: &KeyEvent) -> bool {
+    event.is_escape_press() && crate::voice_prompt::escape_skips()
 }
 
 impl KeyEvent {
@@ -817,7 +864,8 @@ mod tests {
 
     #[test]
     fn modifier_only_hotkeys_block_modifier_events() {
-        let hotkeys = blocking_hotkeys(vec![Hotkey::new(Modifiers::OPT_RIGHT, None).unwrap()]);
+        let hotkeys =
+            blocking_hotkeys(vec![Hotkey::new(Modifiers::OPT_RIGHT, None).unwrap()], None);
 
         assert!(should_block_event(
             &hotkeys,
