@@ -13,6 +13,7 @@ use parking_lot::Mutex;
 use std::ffi::c_void;
 use std::ptr::NonNull;
 use std::sync::Arc;
+#[cfg(debug_assertions)]
 use tauri::{PhysicalPosition, PhysicalRect, PhysicalSize};
 use wgpu::rwh;
 
@@ -129,6 +130,7 @@ struct Geometry {
     frame: NSRect,
     scale: f64,
     // Tao's physical coordinates flip y around the primary screen's height.
+    #[cfg(debug_assertions)]
     primary_height: f64,
 }
 
@@ -174,6 +176,7 @@ pub fn reduce_motion() -> bool {
     objc2_app_kit::NSWorkspace::sharedWorkspace().accessibilityDisplayShouldReduceMotion()
 }
 
+#[cfg(debug_assertions)]
 fn primary_height(mtm: MainThreadMarker) -> f64 {
     NSScreen::screens(mtm)
         .firstObject()
@@ -237,6 +240,7 @@ impl Window {
             geometry: Mutex::new(Geometry {
                 frame: panel.frame(),
                 scale: panel.backingScaleFactor(),
+                #[cfg(debug_assertions)]
                 primary_height: primary_height(mtm),
             }),
             panel: MainThreadBound::new(panel, mtm),
@@ -249,6 +253,7 @@ impl Window {
         *self.geometry.lock() = Geometry {
             frame,
             scale,
+            #[cfg(debug_assertions)]
             primary_height: primary_height(mtm),
         };
     }
@@ -311,6 +316,7 @@ impl Window {
         self.id
     }
 
+    #[cfg(debug_assertions)]
     pub fn frame_physical(&self) -> PhysicalRect<i32, u32> {
         let Geometry {
             frame,
