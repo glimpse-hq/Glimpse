@@ -615,9 +615,9 @@ const LibraryCardMenu = ({
                   disabled={!item.audio_path}
                   onClick={() => {
                     setOpen(false);
-                    void navigator.clipboard.writeText(
-                      item.audio_path.replace(/[\\/][^\\/]*$/, ""),
-                    );
+                    navigator.clipboard
+                      .writeText(item.audio_path.replace(/[\\/][^\\/]*$/, ""))
+                      .catch((err) => showErrorToast(String(err)));
                   }}
                   className={menuItemClass}
                 >
