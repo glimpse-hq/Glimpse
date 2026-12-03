@@ -28,6 +28,8 @@ mod native_i18n;
 mod native_ui;
 mod notifications;
 mod permissions;
+#[cfg(target_os = "macos")]
+pub use permissions::{POST_EVENTS_CHECK_ARG, post_events_allowed};
 mod personalization;
 mod personalization_snippets;
 mod pill;
@@ -1412,9 +1414,9 @@ pub(crate) fn end_shortcut_capture(app: &AppHandle<AppRuntime>) -> Result<(), St
 
 #[tauri::command]
 fn open_accessibility_settings(app: AppHandle<AppRuntime>) -> Result<(), String> {
-    let instruction = toast::native(&app, "native.permission.accessibility_drag");
+    let strings = native_i18n::MenuStrings::resolve(&app.state::<AppState>().current_settings());
     app.run_on_main_thread(move || {
-        if let Err(err) = permissions::open_accessibility_settings(&instruction) {
+        if let Err(err) = permissions::open_accessibility_settings(&strings) {
             tracing::warn!("{err}");
         }
     })
@@ -1424,8 +1426,10 @@ fn open_accessibility_settings(app: AppHandle<AppRuntime>) -> Result<(), String>
 }
 
 #[tauri::command]
-fn check_accessibility_permission() -> bool {
-    permissions::check_accessibility_permission()
+async fn check_accessibility_permission() -> bool {
+    tauri::async_runtime::spawn_blocking(permissions::current_accessibility)
+        .await
+        .unwrap_or(false)
 }
 
 #[tauri::command]

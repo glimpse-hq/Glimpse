@@ -2389,6 +2389,11 @@ msgid "library.import.add_files"
 msgstr "Ajouter des fichiers"
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.permission.add_app"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/settings/components/tabs/ModelsTab.tsx
 msgid "settings.models.add"
 msgstr ""
@@ -4072,6 +4077,11 @@ msgid "trial_ended.enter_key"
 msgstr "Saisir la clé de licence"
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.permission.password"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.setup.system_mode.all"
 msgstr "Système entier"
@@ -4867,6 +4877,11 @@ msgid "library.view.layout"
 msgstr "Disposition"
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.permission.learn_more"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AboutTab.tsx
 msgid "settings.about.data.skip_short_hint"
 msgstr "Exclut les clips de moins d'une seconde"
@@ -4890,6 +4905,11 @@ msgstr "Hérité"
 #: src/features/settings/components/useSpeechModels.tsx
 msgid "settings.models.installed.legacy"
 msgstr "Hérité"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.permission.guide_title"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/steps/LicenseStep.tsx
@@ -5710,6 +5730,11 @@ msgstr "Les plus anciens en premier"
 #: src/features/import/components/ImportStep.tsx
 msgid "import.cat.auto_launch.on"
 msgstr "Activé"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.permission.every_warning"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/license/components/PlanPicker.tsx
@@ -6725,6 +6750,11 @@ msgstr "Tout sélectionner"
 #: src/features/import/components/ImportStep.tsx
 msgid "import.app_picker.aria"
 msgstr "Sélectionner l'application source d'importation"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.permission.remove_app"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/GeneralTab.tsx
@@ -8186,6 +8216,11 @@ msgstr "Votre licence est inactive. La dictée reste gratuite. Certaines fonctio
 #: src/features/settings/components/AccountView.tsx
 msgid "settings.account.activate.checkout_return_hint_generic"
 msgstr "Votre clé de licence se trouve dans votre e-mail de confirmation. Collez-la ici, ou collez l'intégralité de l'e-mail."
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.permission.warnings_note"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts

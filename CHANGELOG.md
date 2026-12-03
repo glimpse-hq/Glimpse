@@ -3,6 +3,7 @@
 ### Fixes
 
 - Closing the Glimpse window keeps Glimpse running in the menu bar or system tray again, instead of quitting it.
+- On macOS 27.3, setup shows which buttons to press in System Settings so Glimpse can type in every app, and keeps your dictation on the clipboard if it can't.
 
 1.5.0
 

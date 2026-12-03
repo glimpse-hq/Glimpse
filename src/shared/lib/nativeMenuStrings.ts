@@ -453,6 +453,22 @@ export const NATIVE_MENU_STRINGS = [
     id: "native.permission.accessibility_drag",
     message: "Drag Glimpse into the list above",
   }),
+  msg({
+    id: "native.permission.guide_title",
+    message: "Let Glimpse type for you",
+  }),
+  msg({
+    id: "native.permission.remove_app",
+    message: "Select Glimpse, then remove it",
+  }),
+  msg({ id: "native.permission.add_app", message: "Add Glimpse" }),
+  msg({ id: "native.permission.every_warning", message: "On each warning" }),
+  msg({ id: "native.permission.password", message: "Enter your Mac password" }),
+  msg({
+    id: "native.permission.warnings_note",
+    message: "Your Mac shows these warnings for any app that can type for you.",
+  }),
+  msg({ id: "native.permission.learn_more", message: "Learn More" }),
 
   msg({
     id: "native.toast.model_switched_title",
