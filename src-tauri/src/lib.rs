@@ -1421,7 +1421,9 @@ fn open_accessibility_settings(app: AppHandle<AppRuntime>) -> Result<(), String>
 
 #[tauri::command]
 async fn check_accessibility_permission() -> bool {
-    tauri::async_runtime::spawn_blocking(permissions::current_accessibility).await.unwrap_or(false)
+    tauri::async_runtime::spawn_blocking(permissions::current_accessibility)
+        .await
+        .unwrap_or(false)
 }
 
 #[tauri::command]
