@@ -1420,6 +1420,7 @@ export function useSettingsForm({
       shortcutBindingsRef.current = next;
       setShortcutBindings(next);
       handleStartCapture(mode, nextIndex);
+      return nextIndex;
     },
     [clearPendingSettingsSave, discardInvalidShortcutDraft, handleStartCapture],
   );
