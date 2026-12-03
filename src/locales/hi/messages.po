@@ -2389,6 +2389,11 @@ msgid "library.import.add_files"
 msgstr "फ़ाइलें जोड़ें"
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.permission.add_app"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/settings/components/tabs/ModelsTab.tsx
 msgid "settings.models.add"
 msgstr ""
@@ -4067,6 +4072,11 @@ msgid "trial_ended.enter_key"
 msgstr "लाइसेंस कुंजी दर्ज करें"
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.permission.password"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.setup.system_mode.all"
 msgstr "पूरा सिस्टम"
@@ -4857,6 +4867,11 @@ msgid "library.view.layout"
 msgstr "लेआउट"
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.permission.learn_more"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AboutTab.tsx
 msgid "settings.about.data.skip_short_hint"
 msgstr "एक सेकंड से कम के क्लिप छोड़ता है"
@@ -4880,6 +4895,11 @@ msgstr "पुराना संस्करण"
 #: src/features/settings/components/useSpeechModels.tsx
 msgid "settings.models.installed.legacy"
 msgstr "पुराना (लेगेसी)"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.permission.guide_title"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/steps/LicenseStep.tsx
@@ -5700,6 +5720,11 @@ msgstr "सबसे पुराना पहले"
 #: src/features/import/components/ImportStep.tsx
 msgid "import.cat.auto_launch.on"
 msgstr "चालू"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.permission.every_warning"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/license/components/PlanPicker.tsx
@@ -6710,6 +6735,11 @@ msgstr "सब चुनें"
 #: src/features/import/components/ImportStep.tsx
 msgid "import.app_picker.aria"
 msgstr "इम्पोर्ट करने के लिए ऐप चुनें"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.permission.remove_app"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/GeneralTab.tsx
@@ -8166,6 +8196,11 @@ msgstr "आपका लाइसेंस निष्क्रिय है।
 #: src/features/settings/components/AccountView.tsx
 msgid "settings.account.activate.checkout_return_hint_generic"
 msgstr "आपकी लाइसेंस कुंजी आपके रसीद वाले ईमेल में है। उसे यहाँ पेस्ट करें या पूरा ईमेल पेस्ट करें।"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.permission.warnings_note"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts

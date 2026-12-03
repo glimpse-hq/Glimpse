@@ -2,6 +2,11 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
+    #[cfg(target_os = "macos")]
+    if std::env::args_os().nth(1).as_deref() == Some(glimpse_lib::POST_EVENTS_CHECK_ARG.as_ref()) {
+        std::process::exit(i32::from(!glimpse_lib::post_events_allowed()));
+    }
+
     if launched_as_cli() {
         if let Err(err) = glimpse_lib::run_cli() {
             eprintln!("{err:?}");

@@ -4,10 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { invoke } from "@tauri-apps/api/core";
 import { listen, emit, type UnlistenFn } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import {
-  checkMacAccessibilityPermission,
-  checkMacInputMonitoringPermission,
-} from "../../shared/lib/macosPermissions";
+import { checkMacInputMonitoringPermission } from "../../shared/lib/macosPermissions";
 import { getPlatformCapabilities } from "../../platform/service";
 import {
   getProviderPreset,
@@ -1058,7 +1055,7 @@ export function useSettingsForm({
         ? invoke<boolean>("check_microphone_permission")
         : Promise.resolve<boolean | null>(null),
       platformCapabilities.requiresAccessibilityPermission
-        ? checkMacAccessibilityPermission()
+        ? settingsApi.checkAccessibilityPermission()
         : Promise.resolve<boolean | null>(null),
       platformCapabilities.requiresInputMonitoringPermission
         ? checkMacInputMonitoringPermission()
