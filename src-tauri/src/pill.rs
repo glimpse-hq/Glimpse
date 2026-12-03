@@ -28,6 +28,20 @@ const CANCEL_PRESS_GRACE: Duration = Duration::from_millis(200);
 // The model whose finished download should say the shortcut works now: one a
 // press found still downloading, or one setup finished without.
 static ANNOUNCE_MODEL_READY: Mutex<Option<String>> = Mutex::new(None);
+// Read from the keyboard hook, which must not lock.
+static DICTATION_ACTIVE: AtomicBool = AtomicBool::new(false);
+
+pub(crate) fn dictation_active() -> bool {
+    DICTATION_ACTIVE.load(Ordering::Relaxed)
+}
+
+// Called under the status lock, so the flag changes in the same order as the status.
+fn note_dictation_active(status: PillStatus) {
+    DICTATION_ACTIVE.store(
+        matches!(status, PillStatus::Listening | PillStatus::Processing),
+        Ordering::Relaxed,
+    );
+}
 
 pub(crate) fn announce_model_ready(model: String) {
     *ANNOUNCE_MODEL_READY.lock() = Some(model);
@@ -465,6 +479,7 @@ impl PillController {
             }
             let previous = *status;
             *status = new_status;
+            note_dictation_active(new_status);
             self.listening
                 .store(new_status == PillStatus::Listening, Ordering::Relaxed);
             previous
@@ -694,13 +709,7 @@ impl PillController {
                     Some(elapsed) if elapsed < CANCEL_PRESS_GRACE => {
                         analytics::track_cancel_press_ignored(app, processing_stage(), elapsed);
                     }
-                    _ if action_holds && crate::actions::stop_holding(None) => toast::show(
-                        app,
-                        "info",
-                        None,
-                        &toast::native(app, "native.toast.cancelled"),
-                    ),
-                    _ => self.cancel_processing(app, "shortcut"),
+                    _ => self.cancel(app, "shortcut"),
                 }
             }
             return false;
@@ -1013,6 +1022,7 @@ impl PillController {
             *self.stopped_at.lock() = Some(stopped_at);
             let cancel_token = state.create_transcription_token();
             let previous = std::mem::replace(&mut *status, PillStatus::Processing);
+            note_dictation_active(PillStatus::Processing);
             self.listening.store(false, Ordering::Relaxed);
             (mode, stopped_at, cancel_token, previous)
         };
@@ -1200,6 +1210,7 @@ impl PillController {
                 return false;
             }
             *status = PillStatus::Processing;
+            note_dictation_active(PillStatus::Processing);
             *self.shortcut_origin.lock() = origin;
             *self.stopped_at.lock() = Some(Instant::now());
         }
@@ -1220,16 +1231,50 @@ impl PillController {
         *self.shortcut_origin.lock()
     }
 
-    pub fn cancel_processing(&self, app: &AppHandle<AppRuntime>, how: &str) {
-        if self.status() != PillStatus::Processing {
-            return;
-        }
-        let stage = processing_stage();
-        let since_stop = self.stopped_at.lock().map(|stopped| stopped.elapsed());
+    pub(crate) fn cancel(&self, app: &AppHandle<AppRuntime>, how: &str) {
+        let (stage, since_stop, audio_seconds) = match self.status() {
+            PillStatus::Listening => {
+                // Claimed under the status lock like a stop, so only one of them handles the recording.
+                {
+                    let status = self.status.lock();
+                    if *status != PillStatus::Listening
+                        || self.recording_mode.lock().take().is_none()
+                    {
+                        return;
+                    }
+                }
+                (
+                    "recording",
+                    None,
+                    self.recording_started_at
+                        .lock()
+                        .map(|started| started.elapsed().as_secs_f32()),
+                )
+            }
+            PillStatus::Processing => {
+                if crate::actions::holds_pill() && crate::actions::stop_holding(None) {
+                    toast::show(
+                        app,
+                        "info",
+                        None,
+                        &toast::native(app, "native.toast.cancelled"),
+                    );
+                    return;
+                }
+                (
+                    processing_stage(),
+                    self.stopped_at.lock().map(|stopped| stopped.elapsed()),
+                    *self.stopped_audio_seconds.lock(),
+                )
+            }
+            _ => return,
+        };
 
         self.stop_audio_spectrum_emitter();
         let state = app.state::<AppState>();
-        let _ = state.stop_streaming_session(app);
+        if let Some(session) = state.take_streaming_session() {
+            session.discard();
+        }
         state.take_piece_session();
         collapse_expanded_pill(app);
         state.request_cancellation();
@@ -1255,7 +1300,6 @@ impl PillController {
             &toast::native(app, "native.toast.cancelled"),
         );
         self.reset(app);
-        let audio_seconds = *self.stopped_audio_seconds.lock();
         analytics::track_dictation_cancelled(app, stage, how, audio_seconds, since_stop);
     }
 }
@@ -1641,13 +1685,18 @@ pub fn register_shortcuts(app: &AppHandle<AppRuntime>) -> anyhow::Result<()> {
         );
     }
 
+    let cancel = settings
+        .force_cancel_enabled
+        .then(|| hotkeys::parse_shortcut("Escape"))
+        .and_then(Result::ok);
     let registered: Vec<String> = parsed_shortcuts
         .iter()
         .map(|(label, hotkey)| format!("{label}={hotkey}"))
+        .chain(cancel.map(|hotkey| format!("Cancel={hotkey}")))
         .collect();
     tracing::info!("Shortcuts {}", registered.join(" "));
     bindings.extend(crate::actions::shortcut_bindings(app, &settings));
-    state.hotkeys.replace_registrations(app, bindings)
+    state.hotkeys.replace_registrations(app, bindings, cancel)
 }
 
 pub fn start_hold_recording(app: &AppHandle<AppRuntime>) -> bool {

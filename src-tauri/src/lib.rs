@@ -1044,6 +1044,12 @@ impl AppState {
         *self.piece_session.lock() = session;
     }
 
+    pub(crate) fn take_streaming_session(
+        &self,
+    ) -> Option<streaming_transcription::StreamingSession> {
+        self.streaming_session.lock().take()
+    }
+
     pub fn take_piece_session(&self) -> Option<dictation_pieces::PieceSession> {
         self.piece_session.lock().take()
     }

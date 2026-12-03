@@ -7,13 +7,13 @@ use anyhow::{Result, anyhow};
 use crossbeam_channel::{Receiver, Sender, select, unbounded};
 use parking_lot::Mutex;
 use serde::Serialize;
-use tauri::{AppHandle, Emitter};
+use tauri::{AppHandle, Emitter, Manager};
 
 pub(crate) use super::keyboard::Hotkey;
 use super::keyboard::{
     Key, KeyEvent, KeyboardListener, Modifiers, blocking_hotkeys, empty_blocking_hotkeys,
 };
-use crate::{AppRuntime, pill};
+use crate::{AppRuntime, AppState, pill};
 
 pub(crate) const SHORTCUT_CAPTURE_EVENT: &str = "shortcut:capture";
 
@@ -88,6 +88,7 @@ impl HotkeyCoordinator {
         &self,
         app: &AppHandle<AppRuntime>,
         bindings: Vec<RegisteredHotkey>,
+        cancel: Option<Hotkey>,
     ) -> Result<()> {
         self.stop_registration();
 
@@ -97,8 +98,11 @@ impl HotkeyCoordinator {
 
         let app_handle = app.clone();
         let session = WorkerSession::spawn("shortcut-registration", move |stop_rx| {
-            let blocked = blocking_hotkeys(bindings.iter().map(|binding| binding.hotkey).collect());
-            let listener = KeyboardListener::new(blocked)?;
+            let blocked = blocking_hotkeys(
+                bindings.iter().map(|binding| binding.hotkey).collect(),
+                cancel,
+            );
+            let listener = KeyboardListener::new(blocked.clone())?;
             let mut state = RegisteredShortcutState::new(bindings);
             loop {
                 select! {
@@ -110,6 +114,10 @@ impl HotkeyCoordinator {
 
                         LAST_KEY_AT.store(unix_now(), Ordering::Relaxed);
                         if event.is_escape_press() && crate::voice_prompt::skip_shown(&app_handle) {
+                            continue;
+                        }
+                        if blocked.cancels(&event) {
+                            app_handle.state::<AppState>().pill().cancel(&app_handle, "escape");
                             continue;
                         }
 

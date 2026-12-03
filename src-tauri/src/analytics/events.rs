@@ -558,6 +558,11 @@ pub fn track_settings_changes(
             previous.auto_dictionary_enabled,
             next.auto_dictionary_enabled,
         ),
+        (
+            "force_cancel_enabled",
+            previous.force_cancel_enabled,
+            next.force_cancel_enabled,
+        ),
     ] {
         if from_value != to_value {
             track_setting_changed(app, setting, from_value, to_value);

@@ -609,6 +609,23 @@ const LibraryCardMenu = ({
                   </span>
                 </button>
 
+                <button
+                  type="button"
+                  role="menuitem"
+                  disabled={!item.audio_path}
+                  onClick={() => {
+                    setOpen(false);
+                    navigator.clipboard
+                      .writeText(item.audio_path.replace(/[\\/][^\\/]*$/, ""))
+                      .catch((err) => showErrorToast(String(err)));
+                  }}
+                  className={menuItemClass}
+                >
+                  <span>
+                    {t({ id: "library.card.copy_path", message: "Copy Path" })}
+                  </span>
+                </button>
+
                 {isLibraryItemBusy(item.status) ? (
                   <button
                     type="button"
