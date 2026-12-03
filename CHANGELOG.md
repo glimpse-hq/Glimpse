@@ -1,5 +1,9 @@
 1.5.1
 
+### Improvements
+
+- Adding a shortcut in Settings pulls the plus button down and opens the new row in its place.
+
 ### Fixes
 
 - Closing the Glimpse window keeps Glimpse running in the menu bar or system tray again, instead of quitting it.
