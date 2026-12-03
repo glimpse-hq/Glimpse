@@ -11,6 +11,11 @@ static BOOL settingsReachable;
 static id guideMonitor;
 static NSString *const settingsBundleID = @"com.apple.systempreferences";
 static NSUInteger settingsRequest;
+static bool (*hasAccess)(void);
+static NSArray<NSString *> *guideText;
+static BOOL besideSettings;
+static BOOL showsRemoveStep;
+static NSTimeInterval trustChangedAt;
 
 @interface GlimpseDragView : NSView <NSDraggingSource>
 @property(nonatomic, strong) NSURL *bundleURL;
@@ -150,6 +155,52 @@ static NSUInteger settingsRequest;
 
 @end
 
+/// A solid card that only lets clicks through to the Learn More link: the
+/// steps just show what to look for in System Settings.
+@interface GlimpseCardView : NSView
+@end
+
+@interface GlimpseLinkButton : NSButton
+@end
+
+@implementation GlimpseCardView
+
+- (BOOL)wantsUpdateLayer {
+    return YES;
+}
+
+- (void)updateLayer {
+    self.layer.cornerRadius = 18;
+    self.layer.borderWidth = 1;
+    BOOL dark = [self.effectiveAppearance bestMatchFromAppearancesWithNames:@[
+        NSAppearanceNameAqua, NSAppearanceNameDarkAqua ]] == NSAppearanceNameDarkAqua;
+    self.layer.backgroundColor = (dark ? NSColor.blackColor : NSColor.whiteColor).CGColor;
+    self.layer.borderColor = NSColor.separatorColor.CGColor;
+}
+
+- (NSView *)hitTest:(NSPoint)point {
+    NSView *hit = [super hitTest:point];
+    return [hit isKindOfClass:GlimpseLinkButton.class] ? hit : nil;
+}
+
+@end
+
+@implementation GlimpseLinkButton
+
+- (BOOL)acceptsFirstMouse:(NSEvent *)event {
+    return YES;
+}
+
+- (void)resetCursorRects {
+    [self addCursorRect:self.bounds cursor:NSCursor.pointingHandCursor];
+}
+
+- (void)openGuideHelp:(id)sender {
+    [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:@"https://sayglimpse.com/docs/mac-access"]];
+}
+
+@end
+
 static NSArray *onScreenWindows(void) {
     return CFBridgingRelease(CGWindowListCopyWindowInfo(
         kCGWindowListOptionOnScreenOnly | kCGWindowListExcludeDesktopElements, kCGNullWindowID));
@@ -249,10 +300,150 @@ static void closeGuide(void) {
     }
     sawSettingsWindow = NO;
     settingsWindow = 0;
+    trustChangedAt = 0;
 }
 
-/// Pins the guide to the bottom right of System Settings while Settings or
-/// Glimpse is in front.
+static NSVisualEffectView *guideBackground(NSSize size) {
+    NSVisualEffectView *content = [[NSVisualEffectView alloc]
+        initWithFrame:NSMakeRect(0, 0, size.width, size.height)];
+    content.material = NSVisualEffectMaterialPopover;
+    content.state = NSVisualEffectStateActive;
+    CGFloat radius = 16;
+    NSImage *mask = [NSImage imageWithSize:NSMakeSize(2 * radius + 1, 2 * radius + 1)
+                                   flipped:NO
+                            drawingHandler:^BOOL(NSRect rect) {
+        [[NSBezierPath bezierPathWithRoundedRect:rect xRadius:radius yRadius:radius] fill];
+        return YES;
+    }];
+    mask.capInsets = NSEdgeInsetsMake(radius, radius, radius, radius);
+    content.maskImage = mask;
+    return content;
+}
+
+/// Apple's own label, so it matches System Settings in every language.
+static NSString *settingsLabel(NSString *key, NSString *fallback) {
+    NSBundle *bundle = [NSBundle bundleWithPath:
+        @"/System/Library/ExtensionKit/Extensions/SecurityPrivacyExtension.appex"];
+    return [bundle localizedStringForKey:key value:fallback table:nil] ?: fallback;
+}
+
+static NSImage *stepNumber(NSUInteger number) {
+    NSString *digit = [NSString stringWithFormat:@"%lu", (unsigned long)number];
+    return [NSImage imageWithSize:NSMakeSize(22, 22) flipped:NO drawingHandler:^BOOL(NSRect rect) {
+        [NSColor.controlAccentColor setFill];
+        [[NSBezierPath bezierPathWithOvalInRect:rect] fill];
+        NSDictionary *style = @{
+            NSFontAttributeName: [NSFont monospacedDigitSystemFontOfSize:12 weight:NSFontWeightBold],
+            NSForegroundColorAttributeName: NSColor.whiteColor,
+        };
+        NSSize size = [digit sizeWithAttributes:style];
+        [digit drawAtPoint:NSMakePoint(NSMidX(rect) - size.width / 2, NSMidY(rect) - size.height / 2)
+            withAttributes:style];
+        return YES;
+    }];
+}
+
+static NSView *stepRow(NSUInteger number, NSString *control, BOOL destructive, NSString *caption) {
+    NSMutableArray<NSView *> *views = [NSMutableArray arrayWithObject:
+        [NSImageView imageViewWithImage:stepNumber(number)]];
+    if (control != nil) {
+        NSButton *button = [NSButton buttonWithTitle:control target:nil action:nil];
+        button.controlSize = NSControlSizeLarge;
+        button.font = [NSFont systemFontOfSize:NSFont.systemFontSize];
+        if (destructive) {
+            button.attributedTitle = [[NSAttributedString alloc] initWithString:control attributes:@{
+                NSFontAttributeName: button.font,
+                NSForegroundColorAttributeName: NSColor.systemRedColor,
+            }];
+        }
+        [views addObject:button];
+    }
+    if (caption != nil) {
+        NSTextField *label = [NSTextField labelWithString:caption];
+        label.font = [NSFont systemFontOfSize:14];
+        [views addObject:label];
+    }
+    NSStackView *row = [NSStackView stackViewWithViews:views];
+    row.spacing = 10;
+    for (NSView *view in row.arrangedSubviews) {
+        view.accessibilityElement = NO;
+    }
+    row.accessibilityElement = YES;
+    row.accessibilityRole = NSAccessibilityStaticTextRole;
+    row.accessibilityLabel = control == nil ? caption
+        : caption == nil ? control : [NSString stringWithFormat:@"%@, %@", control, caption];
+    return row;
+}
+
+/// The controls to press in Apple's 27.3 flow, in order. One already added
+/// through Choose Apps has to be removed first.
+static void showSteps(NSURL *bundleURL, BOOL removeFirst) {
+    showsRemoveStep = removeFirst;
+    NSImageView *icon = [NSImageView imageViewWithImage:[NSWorkspace.sharedWorkspace iconForFile:bundleURL.path]];
+    [icon.widthAnchor constraintEqualToConstant:32].active = YES;
+    [icon.heightAnchor constraintEqualToConstant:32].active = YES;
+    NSTextField *title = [NSTextField labelWithString:guideText[1]];
+    title.font = [NSFont systemFontOfSize:17 weight:NSFontWeightSemibold];
+    NSStackView *header = [NSStackView stackViewWithViews:@[ icon, title ]];
+    header.spacing = 10;
+
+    NSMutableArray<NSView *> *rows = [NSMutableArray arrayWithObject:header];
+    NSUInteger step = 0;
+    if (removeFirst) {
+        [rows addObject:stepRow(++step, @"−", NO, guideText[2])];
+    }
+    [rows addObject:stepRow(++step, @"+", NO, guideText[3])];
+    [rows addObject:stepRow(++step, settingsLabel(@"ACCESSIBILITY_ADD_BYPASS", @"Override System Protections"), NO, nil)];
+    [rows addObject:stepRow(++step, settingsLabel(@"BYPASS_APPROVAL_OK", @"OK"), YES, guideText[4])];
+    [rows addObject:stepRow(++step, settingsLabel(@"ACCESSIBILITY_BYPASS_ALLOW",
+                                                  @"Allow System & App Protection Override"), YES, nil)];
+    [rows addObject:stepRow(++step, nil, NO, guideText[5])];
+
+    NSStackView *stack = [NSStackView stackViewWithViews:rows];
+    stack.orientation = NSUserInterfaceLayoutOrientationVertical;
+    stack.alignment = NSLayoutAttributeLeading;
+    stack.spacing = 12;
+    [stack setCustomSpacing:18 afterView:header];
+    CGFloat width = stack.fittingSize.width;
+
+    NSBox *line = [[NSBox alloc] init];
+    line.boxType = NSBoxSeparator;
+    NSTextField *note = [NSTextField wrappingLabelWithString:guideText[6]];
+    note.textColor = NSColor.secondaryLabelColor;
+    note.preferredMaxLayoutWidth = width;
+    GlimpseLinkButton *learnMore = [GlimpseLinkButton buttonWithTitle:guideText[7]
+                                                               target:nil
+                                                               action:@selector(openGuideHelp:)];
+    learnMore.target = learnMore;
+    learnMore.bordered = NO;
+    learnMore.contentTintColor = NSColor.linkColor;
+    [stack addArrangedSubview:line];
+    [stack addArrangedSubview:note];
+    [stack addArrangedSubview:learnMore];
+    [stack setCustomSpacing:18 afterView:rows.lastObject];
+    [stack setCustomSpacing:6 afterView:note];
+    [line.widthAnchor constraintEqualToConstant:width].active = YES;
+
+    stack.translatesAutoresizingMaskIntoConstraints = NO;
+    GlimpseCardView *content = [[GlimpseCardView alloc] init];
+    [content addSubview:stack];
+    // Padding as constraints: a leading-aligned stack's fitting size drops its trailing inset.
+    [NSLayoutConstraint activateConstraints:@[
+        [stack.leadingAnchor constraintEqualToAnchor:content.leadingAnchor constant:20],
+        [content.trailingAnchor constraintEqualToAnchor:stack.trailingAnchor constant:20],
+        [stack.topAnchor constraintEqualToAnchor:content.topAnchor constant:20],
+        [content.bottomAnchor constraintEqualToAnchor:stack.bottomAnchor constant:16],
+    ]];
+    NSSize size = content.fittingSize;
+    content.frame = (NSRect){NSZeroPoint, size};
+    [guidePanel setContentSize:size];
+    guidePanel.contentView = content;
+    [guidePanel invalidateShadow];
+}
+
+/// Pins the guide to System Settings while Settings or Glimpse is in front:
+/// over the list's bottom right, or beside the window when Apple's sheets
+/// would cover it.
 static void placeGuide(void) {
     CGRect quartz = settingsWindow != 0 ? windowFrame(settingsWindow) : CGRectNull;
     if (CGRectIsNull(quartz) || !settingsReachable) {
@@ -286,6 +477,12 @@ static void placeGuide(void) {
     NSSize size = guidePanel.frame.size;
     CGFloat x = MIN(MAX(anchor.x - size.width, NSMinX(visible) + 8), NSMaxX(visible) - size.width - 8);
     CGFloat y = MIN(MAX(anchor.y, NSMinY(visible) + 8), NSMaxY(visible) - size.height - 8);
+    if (besideSettings) {
+        CGFloat right = NSMaxX(settings) + 8;
+        x = right + size.width <= NSMaxX(visible) - 8 ? right
+                                                      : MAX(NSMinX(visible) + 8, NSMinX(settings) - size.width - 8);
+        y = MIN(MAX(NSMaxY(settings) - size.height, NSMinY(visible) + 8), NSMaxY(visible) - size.height - 8);
+    }
     [guidePanel setFrameOrigin:NSMakePoint(x, y)];
     if (!guidePanel.visible) {
         [guidePanel orderFrontRegardless];
@@ -294,23 +491,36 @@ static void placeGuide(void) {
 
 /// Closes the guide once access is granted or Settings quits.
 static void checkGuide(void) {
-    if (AXIsProcessTrusted() || (sawSettingsWindow && settingsPid() == 0) ||
+    NSString *front = NSWorkspace.sharedWorkspace.frontmostApplication.bundleIdentifier;
+    settingsReachable = [front isEqualToString:settingsBundleID] || NSApp.isActive;
+    // Checking access starts a process, so only while the guide can be seen.
+    if ((settingsReachable && hasAccess()) || (sawSettingsWindow && settingsPid() == 0) ||
         (!sawSettingsWindow && NSDate.date.timeIntervalSince1970 - guideOpenedAt > 10)) {
         closeGuide();
         return;
     }
-    NSString *front = NSWorkspace.sharedWorkspace.frontmostApplication.bundleIdentifier;
-    settingsReachable = [front isEqualToString:settingsBundleID] || NSApp.isActive;
+    // Full access also starts out as plain trust until the check catches up.
+    NSTimeInterval now = NSDate.date.timeIntervalSince1970;
+    if (!besideSettings || AXIsProcessTrusted() == showsRemoveStep) {
+        trustChangedAt = 0;
+    } else if (trustChangedAt == 0) {
+        trustChangedAt = now;
+    } else if (now - trustChangedAt > 2) {
+        trustChangedAt = 0;
+        showSteps(NSBundle.mainBundle.bundleURL.standardizedURL, !showsRemoveStep);
+    }
     if (settingsWindow == 0) {
         settingsFrame();
     }
     placeGuide();
 }
 
-/// Opens Accessibility in System Settings with a floating tile beside it that
-/// drags Glimpse into the list. Main thread only.
-void glimpse_show_accessibility_guide(const char *instruction) {
+/// Opens Accessibility in System Settings with a floating guide beside it: a
+/// tile that drags Glimpse into the list, or from 27.3 the controls to press.
+/// Main thread only.
+void glimpse_show_accessibility_guide(const char *const *strings, bool (*access)(void)) {
     closeGuide();
+    hasAccess = access;
     guideOpenedAt = NSDate.date.timeIntervalSince1970;
     openSettingsPane([NSURL URLWithString:
         @"x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Accessibility"]);
@@ -318,6 +528,16 @@ void glimpse_show_accessibility_guide(const char *instruction) {
     // A development binary has no bundle to drag.
     if (![bundleURL.pathExtension.lowercaseString isEqualToString:@"app"]) {
         return;
+    }
+
+    NSMutableArray<NSString *> *text = [NSMutableArray array];
+    for (NSUInteger i = 0; i < 8; i++) {
+        [text addObject:[NSString stringWithUTF8String:strings[i]]];
+    }
+    guideText = text;
+    besideSettings = NO;
+    if (@available(macOS 27.3, *)) {
+        besideSettings = YES;
     }
 
     NSSize size = NSMakeSize(360, 108);
@@ -336,31 +556,21 @@ void glimpse_show_accessibility_guide(const char *instruction) {
     guidePanel.hidesOnDeactivate = NO;
     guidePanel.releasedWhenClosed = NO;
 
-    NSVisualEffectView *content = [[NSVisualEffectView alloc]
-        initWithFrame:NSMakeRect(0, 0, size.width, size.height)];
-    content.material = NSVisualEffectMaterialPopover;
-    content.state = NSVisualEffectStateActive;
-    CGFloat radius = 16;
-    NSImage *mask = [NSImage imageWithSize:NSMakeSize(2 * radius + 1, 2 * radius + 1)
-                                   flipped:NO
-                            drawingHandler:^BOOL(NSRect rect) {
-        [[NSBezierPath bezierPathWithRoundedRect:rect xRadius:radius yRadius:radius] fill];
-        return YES;
-    }];
-    mask.capInsets = NSEdgeInsetsMake(radius, radius, radius, radius);
-    content.maskImage = mask;
-
-    NSString *hint = [NSString stringWithUTF8String:instruction];
-    NSTextField *label = [NSTextField labelWithString:hint];
-    label.frame = NSMakeRect(16, 70, size.width - 32, 20);
-    label.font = [NSFont systemFontOfSize:13 weight:NSFontWeightMedium];
-    label.lineBreakMode = NSLineBreakByTruncatingTail;
-    [content addSubview:label];
-    [content addSubview:[[GlimpseDragView alloc]
-                            initWithFrame:NSMakeRect(16, 16, size.width - 32, 44)
-                                bundleURL:bundleURL
-                                     hint:hint]];
-    guidePanel.contentView = content;
+    if (besideSettings) {
+        showSteps(bundleURL, AXIsProcessTrusted());
+    } else {
+        NSVisualEffectView *content = guideBackground(size);
+        NSTextField *label = [NSTextField labelWithString:guideText[0]];
+        label.frame = NSMakeRect(16, 70, size.width - 32, 20);
+        label.font = [NSFont systemFontOfSize:13 weight:NSFontWeightMedium];
+        label.lineBreakMode = NSLineBreakByTruncatingTail;
+        [content addSubview:label];
+        [content addSubview:[[GlimpseDragView alloc]
+                                initWithFrame:NSMakeRect(16, 16, size.width - 32, 44)
+                                    bundleURL:bundleURL
+                                         hint:guideText[0]]];
+        guidePanel.contentView = content;
+    }
 
     guideTimer = [NSTimer scheduledTimerWithTimeInterval:0.12 repeats:YES block:^(__unused NSTimer *timer) {
         checkGuide();
