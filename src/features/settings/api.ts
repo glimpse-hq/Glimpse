@@ -39,6 +39,7 @@ export type UpdateSettingsArgs = {
   llmServiceProvider: string;
   llmAuto: boolean;
   autoDictionaryEnabled: boolean;
+  forceCancelEnabled: boolean;
   mediaAction: StoredSettings["media_action"];
   autoUpdateEnabled: boolean;
   autoLaunchEnabled: boolean;
@@ -86,6 +87,7 @@ export function buildUpdateSettingsArgs(
     llmServiceProvider: settings.llm_service_provider,
     llmAuto: settings.llm_auto,
     autoDictionaryEnabled: settings.auto_dictionary_enabled,
+    forceCancelEnabled: settings.force_cancel_enabled,
     mediaAction: settings.media_action,
     autoUpdateEnabled: settings.auto_update_enabled,
     autoLaunchEnabled: settings.auto_launch_enabled,

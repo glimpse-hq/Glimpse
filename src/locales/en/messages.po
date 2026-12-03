@@ -3245,6 +3245,11 @@ msgid "transcriptions.item.copy_original_text"
 msgstr "Copy original text"
 
 #. js-lingui-explicit-id
+#: src/features/library/components/LibraryCard.tsx
+msgid "library.card.copy_path"
+msgstr "Copy Path"
+
+#. js-lingui-explicit-id
 #: src/features/transcriptions/components/TranscriptionItem.tsx
 msgid "transcriptions.item.copy_selection"
 msgstr "Copy selection"
@@ -4290,6 +4295,11 @@ msgstr "For work, billed yearly."
 #: src/features/license/components/MemberCard.tsx
 msgid "member_card.edition_blurb_personal_short"
 msgstr "For you."
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/GeneralTab.tsx
+msgid "settings.general.force_cancel"
+msgstr "Force Cancel"
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/steps/LicenseStep.tsx
@@ -6014,6 +6024,11 @@ msgid "dictionary.add_prompt"
 msgstr "Press Enter to add \"{0}\" as a new entry."
 
 #. js-lingui-explicit-id
+#: src/features/settings/components/tabs/GeneralTab.tsx
+msgid "settings.general.force_cancel.body"
+msgstr "press Escape while dictating to stop without pasting"
+
+#. js-lingui-explicit-id
 #: src/features/onboarding/FirstDictationGuide.tsx
 msgid "onboarding.first_dictation.waiting.v5"
 msgstr "Press the shortcut above, or hold the button below."
@@ -7635,6 +7650,11 @@ msgstr "Toggle Auto Dictionary"
 #: src/features/settings/components/tabs/AppTab.tsx
 msgid "settings.app.auto_update.toggle_aria"
 msgstr "Toggle auto-update"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/GeneralTab.tsx
+msgid "settings.general.force_cancel.toggle_aria"
+msgstr "Toggle Force Cancel"
 
 #. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
