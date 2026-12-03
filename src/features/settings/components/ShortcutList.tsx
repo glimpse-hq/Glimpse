@@ -465,7 +465,7 @@ const ShortcutRowMenu = ({
                 onSelect();
                 setOpen(false);
               }}
-              className={`flex w-full items-center gap-2.5 px-3 py-2 ui-text-menu-item ${destructive ? "ui-color-error" : "ui-color-primary"} hover:bg-surface-elevated focus-visible:bg-surface-elevated focus-visible:outline-none transition-colors disabled:opacity-50 disabled:pointer-events-none`}
+              className={`mx-1 flex w-[calc(100%-0.5rem)] items-center gap-2 rounded-md px-2 py-1 text-left ui-text-body-sm transition-colors hover:bg-[var(--surface-interactive)] focus-visible:bg-[var(--surface-interactive)] focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40 ${destructive ? "ui-color-error" : "ui-color-primary"}`}
             >
               {icon}
               <span>{label}</span>
