@@ -4,7 +4,9 @@ use crate::platform::macos::native_window as platform;
 #[cfg(target_os = "windows")]
 use crate::platform::windows::native_window as platform;
 use std::sync::Arc;
-use tauri::{AppHandle, PhysicalRect};
+use tauri::AppHandle;
+#[cfg(debug_assertions)]
+use tauri::PhysicalRect;
 use wgpu::rwh;
 
 pub use platform::{on_screens_changed, reduce_motion};
@@ -121,6 +123,7 @@ impl NativeWindow {
     }
 
     /// The frame in Tauri's physical coordinates, which on macOS are points times the window's scale.
+    #[cfg(debug_assertions)]
     pub fn frame_physical(&self) -> PhysicalRect<i32, u32> {
         self.inner.frame_physical()
     }

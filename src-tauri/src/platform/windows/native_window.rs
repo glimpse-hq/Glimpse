@@ -5,6 +5,7 @@ use std::ffi::c_void;
 use std::num::NonZeroIsize;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+#[cfg(debug_assertions)]
 use tauri::{PhysicalPosition, PhysicalRect, PhysicalSize};
 use wgpu::rwh;
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
@@ -243,6 +244,7 @@ impl Window {
         self.hwnd as i64
     }
 
+    #[cfg(debug_assertions)]
     pub fn frame_physical(&self) -> PhysicalRect<i32, u32> {
         let rect = window_rect(self.hwnd());
         PhysicalRect {
