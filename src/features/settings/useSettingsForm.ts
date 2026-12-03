@@ -4,10 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { invoke } from "@tauri-apps/api/core";
 import { listen, emit, type UnlistenFn } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import {
-  checkMacAccessibilityPermission,
-  checkMacInputMonitoringPermission,
-} from "../../shared/lib/macosPermissions";
+import { checkMacInputMonitoringPermission } from "../../shared/lib/macosPermissions";
 import { getPlatformCapabilities } from "../../platform/service";
 import {
   getProviderPreset,
@@ -288,6 +285,7 @@ export function useSettingsForm({
   const [llmServiceProvider, setLlmServiceProvider] = useState("");
   const [llmAuto, setLlmAuto] = useState(false);
   const [autoDictionaryEnabled, setAutoDictionaryEnabled] = useState(false);
+  const [forceCancelEnabled, setForceCancelEnabled] = useState(false);
   const [mediaAction, setMediaAction] = useState<MediaAction>("off");
   const [autoUpdateEnabled, setAutoUpdateEnabled] = useState(false);
   const [autoLaunchEnabled, setAutoLaunchEnabledState] = useState(false);
@@ -546,6 +544,7 @@ export function useSettingsForm({
       setLlmServiceProvider(s.llm_service_provider);
       setLlmAuto(s.llm_auto);
       setAutoDictionaryEnabled(s.auto_dictionary_enabled);
+      setForceCancelEnabled(s.force_cancel_enabled);
       setMediaAction(s.media_action);
       setAutoUpdateEnabled(s.auto_update_enabled);
       setAutoLaunchEnabledState(s.auto_launch_enabled);
@@ -783,6 +782,7 @@ export function useSettingsForm({
         autoDictionaryEnabled: autoDictionarySupported
           ? autoDictionaryEnabled
           : false,
+        forceCancelEnabled,
         mediaAction,
         autoUpdateEnabled,
         autoLaunchEnabled,
@@ -826,6 +826,7 @@ export function useSettingsForm({
       llmAuto,
       autoDictionarySupported,
       autoDictionaryEnabled,
+      forceCancelEnabled,
       mediaAction,
       autoUpdateEnabled,
       autoLaunchEnabled,
@@ -1058,7 +1059,7 @@ export function useSettingsForm({
         ? invoke<boolean>("check_microphone_permission")
         : Promise.resolve<boolean | null>(null),
       platformCapabilities.requiresAccessibilityPermission
-        ? checkMacAccessibilityPermission()
+        ? settingsApi.checkAccessibilityPermission()
         : Promise.resolve<boolean | null>(null),
       platformCapabilities.requiresInputMonitoringPermission
         ? checkMacInputMonitoringPermission()
@@ -1904,6 +1905,8 @@ export function useSettingsForm({
     autoDictionaryEnabled,
     autoDictionarySupported,
     setAutoDictionaryEnabled,
+    forceCancelEnabled,
+    setForceCancelEnabled,
     mediaAction,
     setMediaAction,
     autoUpdateEnabled,

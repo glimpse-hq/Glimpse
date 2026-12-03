@@ -16,6 +16,7 @@ const CHUNK_SAMPLES_16K: usize = 8960;
 
 pub struct StreamingSession {
     stop_flag: Arc<AtomicBool>,
+    discard_flag: Arc<AtomicBool>,
     handle: Option<JoinHandle<()>>,
     result: Arc<Mutex<String>>,
 }
@@ -24,6 +25,8 @@ impl StreamingSession {
     pub fn start(app: &AppHandle<AppRuntime>, ready_model: &ReadyModel) -> Self {
         let stop_flag = Arc::new(AtomicBool::new(false));
         let thread_stop_flag = Arc::clone(&stop_flag);
+        let discard_flag = Arc::new(AtomicBool::new(false));
+        let thread_discard_flag = Arc::clone(&discard_flag);
         let result = Arc::new(Mutex::new(String::new()));
         let thread_result = Arc::clone(&result);
         let app_handle = app.clone();
@@ -32,12 +35,19 @@ impl StreamingSession {
         let handle = std::thread::Builder::new()
             .name("streaming-transcription".into())
             .spawn(move || {
-                streaming_thread(app_handle, model, thread_stop_flag, thread_result);
+                streaming_thread(
+                    app_handle,
+                    model,
+                    thread_stop_flag,
+                    thread_discard_flag,
+                    thread_result,
+                );
             })
             .expect("failed to spawn streaming transcription thread");
 
         Self {
             stop_flag,
+            discard_flag,
             handle: Some(handle),
             result,
         }
@@ -54,6 +64,16 @@ impl StreamingSession {
     }
 }
 
+impl StreamingSession {
+    /// Stops showing its transcript at once and lets the worker exit on its own,
+    /// since it can be mid-decode or loading a model.
+    pub fn discard(self) {
+        self.discard_flag.store(true, Ordering::SeqCst);
+        self.stop_flag.store(true, Ordering::SeqCst);
+        std::thread::spawn(move || drop(self));
+    }
+}
+
 impl Drop for StreamingSession {
     fn drop(&mut self) {
         self.stop_flag.store(true, Ordering::SeqCst);
@@ -67,6 +87,7 @@ fn streaming_thread(
     app: AppHandle<AppRuntime>,
     model: ReadyModel,
     stop_flag: Arc<AtomicBool>,
+    discard_flag: Arc<AtomicBool>,
     result: Arc<Mutex<String>>,
 ) {
     let state = app.state::<AppState>();
@@ -101,7 +122,7 @@ fn streaming_thread(
             let chunk = &pending[processed..processed + CHUNK_SAMPLES_16K];
             match session.transcribe_chunk(&model, chunk) {
                 Ok(transcript) => {
-                    if transcript != *last_text {
+                    if transcript != *last_text && !discard_flag.load(Ordering::SeqCst) {
                         last_text.clone_from(&transcript);
                         pill::emit_pill_mode(&app, true, &transcript);
                     }
@@ -133,6 +154,10 @@ fn streaming_thread(
         buffer_offset = new_offset;
         append_samples(&new_samples, sample_rate, &mut resampler, &mut pending);
         transcribe_ready_chunks(&mut pending, &mut last_text);
+    }
+
+    if discard_flag.load(Ordering::SeqCst) {
+        return;
     }
 
     if let Some((new_samples, sample_rate, _)) = recorder.read_live_samples(buffer_offset)

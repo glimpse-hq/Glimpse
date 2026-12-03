@@ -2389,6 +2389,11 @@ msgid "library.import.add_files"
 msgstr "إضافة ملفات"
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.permission.add_app"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/settings/components/tabs/ModelsTab.tsx
 msgid "settings.models.add"
 msgstr ""
@@ -3240,6 +3245,11 @@ msgid "transcriptions.item.copy_original_text"
 msgstr "نسخ النص الأصلي"
 
 #. js-lingui-explicit-id
+#: src/features/library/components/LibraryCard.tsx
+msgid "library.card.copy_path"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/transcriptions/components/TranscriptionItem.tsx
 msgid "transcriptions.item.copy_selection"
 msgstr "نسخ التحديد"
@@ -4067,6 +4077,11 @@ msgid "trial_ended.enter_key"
 msgstr "أدخل مفتاح الترخيص"
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.permission.password"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.setup.system_mode.all"
 msgstr "النظام بأكمله"
@@ -4280,6 +4295,11 @@ msgstr "للعمل، بفوترة سنوية."
 #: src/features/license/components/MemberCard.tsx
 msgid "member_card.edition_blurb_personal_short"
 msgstr "لك أنت."
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/GeneralTab.tsx
+msgid "settings.general.force_cancel"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/steps/LicenseStep.tsx
@@ -4857,6 +4877,11 @@ msgid "library.view.layout"
 msgstr "التخطيط"
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.permission.learn_more"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AboutTab.tsx
 msgid "settings.about.data.skip_short_hint"
 msgstr "يستثني المقاطع التي تقل مدتها عن ثانية"
@@ -4880,6 +4905,11 @@ msgstr "قديم"
 #: src/features/settings/components/useSpeechModels.tsx
 msgid "settings.models.installed.legacy"
 msgstr "قديم"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.permission.guide_title"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/steps/LicenseStep.tsx
@@ -5702,6 +5732,11 @@ msgid "import.cat.auto_launch.on"
 msgstr "تشغيل"
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.permission.every_warning"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/license/components/PlanPicker.tsx
 msgid "plans.one_time"
 msgstr "دفعة واحدة"
@@ -5987,6 +6022,11 @@ msgstr "اضغط Enter في أي من الحقلين للإضافة. تتجاه�
 #: src/features/dictionary/components/DictionaryView.tsx
 msgid "dictionary.add_prompt"
 msgstr "اضغط Enter لإضافة \"{0}\" كإدخال جديد."
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/GeneralTab.tsx
+msgid "settings.general.force_cancel.body"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/FirstDictationGuide.tsx
@@ -6710,6 +6750,11 @@ msgstr "تحديد الكل"
 #: src/features/import/components/ImportStep.tsx
 msgid "import.app_picker.aria"
 msgstr "اختر التطبيق للاستيراد منه"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.permission.remove_app"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/GeneralTab.tsx
@@ -7607,6 +7652,11 @@ msgid "settings.app.auto_update.toggle_aria"
 msgstr "تبديل التحديث التلقائي"
 
 #. js-lingui-explicit-id
+#: src/features/settings/components/tabs/GeneralTab.tsx
+msgid "settings.general.force_cancel.toggle_aria"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.menu.fullscreen"
 msgstr "تبديل وضع ملء الشاشة"
@@ -8166,6 +8216,11 @@ msgstr "ترخيصك غير نشط. تبقى ميزة الإملاء مجاني�
 #: src/features/settings/components/AccountView.tsx
 msgid "settings.account.activate.checkout_return_hint_generic"
 msgstr "مفتاح الترخيص موجود في رسالة الإيصال الإلكترونية. الصقه هنا، أو الصق الرسالة بأكملها."
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.permission.warnings_note"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
