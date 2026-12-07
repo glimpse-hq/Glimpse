@@ -8,6 +8,7 @@
 ### Improvements
 
 - Adding a shortcut in Settings pulls the plus button down and opens the new row in its place.
+- If your computer's graphics are too slow for Glimpse C1 to run on its own, you can still choose it in Settings › Models.
 
 ### Fixes
 

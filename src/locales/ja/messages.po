@@ -1012,6 +1012,11 @@ msgid "settings.about.data.count_many"
 msgstr "音声とテキストのペア {pairCount}組"
 
 #. js-lingui-explicit-id
+#: src/features/settings/components/SlowModelDialog.tsx
+msgid "settings.models.slow_notice.detail"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/transcriptions/homeHeaderStats.ts
 msgid "home.today.stats.seconds_spoken"
 msgstr "今日話した時間: {seconds, plural, other {#秒}}"
@@ -1616,6 +1621,7 @@ msgstr "キャンセル"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/ProviderSheet.tsx
+#: src/features/settings/components/SlowModelDialog.tsx
 #: src/features/settings/components/tabs/AppTab.tsx
 msgid "settings.app.cancel"
 msgstr "キャンセル"
@@ -3263,6 +3269,16 @@ msgstr "このコンピュータのグラフィックスでは、Glimpse C1を�
 #: src/features/settings/components/useCleanupModels.tsx
 msgid "settings.models.language.cleanup_language_unsupported"
 msgstr "Glimpse C1はまだ{missingLanguage}に対応していません。"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/SlowModelDialog.tsx
+msgid "settings.models.slow_notice.title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.toast.cleanup_model_slow"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/steps/LicenseStep.tsx
@@ -5836,6 +5852,11 @@ msgid "native.toast.export_skipped_short"
 msgstr "短いクリップを{count}件スキップしました。"
 
 #. js-lingui-explicit-id
+#: src/features/settings/components/useCleanupModels.tsx
+msgid "settings.models.status.slow"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AppTab.tsx
 msgid "settings.app.text_size.small"
 msgstr "小"
@@ -6816,6 +6837,11 @@ msgstr "使用状況分析"
 #: src/features/personalization/components/PersonalizationView.tsx
 msgid "personalization.mode.toggle"
 msgstr "{0}を使用"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/SlowModelDialog.tsx
+msgid "settings.models.slow_notice.confirm"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AboutTab.tsx

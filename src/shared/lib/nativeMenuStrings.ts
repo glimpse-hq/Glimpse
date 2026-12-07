@@ -126,6 +126,11 @@ export const NATIVE_MENU_STRINGS = [
     message: "Glimpse C1 can't run on this computer's graphics.",
   }),
   msg({
+    id: "native.toast.cleanup_model_slow",
+    message:
+      "Glimpse C1 is slow on this computer, so it won't run automatically.",
+  }),
+  msg({
     id: "native.toast.dictionary_suggest",
     message: 'Add "{word}" to the dictionary?',
   }),

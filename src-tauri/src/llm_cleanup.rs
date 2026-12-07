@@ -259,7 +259,7 @@ pub fn active_provider(settings: &UserSettings) -> &str {
     }
     automatic_provider(
         settings,
-        crate::cleanup_model::resolve().is_some(),
+        crate::cleanup_model::resolve().is_some() && !crate::cleanup_model::slow(),
         apple_llm_ready,
     )
 }

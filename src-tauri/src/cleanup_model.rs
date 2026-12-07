@@ -27,7 +27,8 @@ const IDLE_AFTER_USE: Duration = Duration::from_secs(30);
 const IDLE_AFTER_PREWARM: Duration = Duration::from_secs(5 * 60);
 
 // The device check: one fixed cleanup after install, and again when the GPU, its driver or the
-// app changes. A GPU that gets it wrong, never ends it, or is too slow is not offered the model.
+// app changes. A GPU that gets it wrong or never ends it is not offered the model; one that is
+// too slow runs it only when chosen by hand.
 const KEY_DEVICE_CHECK: &str = "cleanup_device_check";
 const CHECK_INPUT: &str = "um so the bug happens when you uh press the shortcut twice really fast and the recording starts and then stops right away i think it's a race condition in the audio callback so we should add a debounce of like fifty milliseconds";
 const CHECK_EXPECTED: &str = "The bug happens when you press the shortcut twice really fast, and the recording starts and then stops right away. I think it's a race condition in the audio callback, so we should add a debounce of like fifty milliseconds.";
@@ -36,8 +37,12 @@ const CHECK_MIN_SIMILARITY: f32 = 0.9;
 // Iris Xe writes 18 tokens a second on mains and 11 to 13 on battery; the slowest GPUs that
 // work well in the field write 57.
 const CHECK_MIN_TOKENS_PER_SECOND: f64 = 25.0;
+// Users average 45 written and 57 new prompt tokens per cleanup (PostHog, December 2026), and an
+// Iris Xe reads prompt tokens about 3 times faster than it writes.
+const TYPICAL_CLEANUP_TOKENS: f64 = 64.0;
 const CHECK_TIME_LIMIT: Duration = Duration::from_secs(30);
 const CHECK_PASSED: &str = "ok";
+const CHECK_TOO_SLOW: &str = "too_slow";
 const CHECK_RUNNING: &str = "running";
 
 struct Runtime {
@@ -45,8 +50,10 @@ struct Runtime {
     store: Arc<SettingsStore>,
     app: Option<AppHandle<AppRuntime>>,
     installed: AtomicBool,
-    /// The device check failed on this GPU, driver and app version.
+    /// The device check failed on this GPU, driver and app version, other than for speed.
     unsupported: AtomicBool,
+    /// The device check found this GPU too slow, so Automatic skips the model.
+    slow: AtomicBool,
     /// `check_device` ran this launch.
     check_started: AtomicBool,
     /// Set by every request, so the device check gives way.
@@ -126,6 +133,7 @@ fn start(models_dir: PathBuf, store: Arc<SettingsStore>, app: Option<AppHandle<A
         app,
         installed: AtomicBool::new(false),
         unsupported: AtomicBool::new(false),
+        slow: AtomicBool::new(false),
         check_started: AtomicBool::new(false),
         check_cancel: AtomicBool::new(false),
         loaded: Mutex::new(None),
@@ -188,11 +196,10 @@ fn check_device(runtime: &'static Runtime) {
         .unwrap_or_default();
     if stored.key == key && stored.result == CHECK_RUNNING {
         // The last check ended the process.
-        finish_check(runtime, key, "no_end", 0.0, true);
+        finish_check(runtime, key, "no_end", 0.0, "");
         return;
     }
-    let failed_before = !stored.result.is_empty() && stored.result != CHECK_PASSED;
-    runtime.unsupported.store(failed_before, Ordering::SeqCst);
+    store_result(runtime, &stored.result);
     if stored.key == key {
         return;
     }
@@ -227,7 +234,7 @@ fn check_device(runtime: &'static Runtime) {
                 }
             }
         };
-        finish_check(runtime, key, result, tokens_per_second, !failed_before);
+        finish_check(runtime, key, result, tokens_per_second, &stored.result);
     });
 }
 
@@ -236,11 +243,11 @@ fn finish_check(
     key: String,
     result: &'static str,
     tokens_per_second: f64,
-    notify: bool,
+    previous: &str,
 ) {
     tracing::info!("[cleanup model] device check: {result}, {tokens_per_second:.0} tokens/s");
     let failed = result != CHECK_PASSED;
-    runtime.unsupported.store(failed, Ordering::SeqCst);
+    store_result(runtime, result);
     let check = DeviceCheck {
         key,
         result: result.to_string(),
@@ -251,18 +258,37 @@ fn finish_check(
     }
     crate::analytics::dictation::track_cleanup_device_check(result, tokens_per_second);
     if failed
-        && notify
+        && verdict(result) != verdict(previous)
         && let Some(app) = &runtime.app
     {
         crate::toast::show_with_action(
             app,
             "warning",
             None,
-            &crate::toast::native(app, "native.toast.cleanup_model_unsupported"),
+            &crate::toast::native(
+                app,
+                if result == CHECK_TOO_SLOW {
+                    "native.toast.cleanup_model_slow"
+                } else {
+                    "native.toast.cleanup_model_unsupported"
+                },
+            ),
             crate::toast::Action::OpenSettings(crate::tray::SettingsPage::Models),
             &crate::toast::native(app, "native.toast.open_settings_action"),
         );
     }
+}
+
+/// Whether a check result makes the model slow, and whether it blocks it.
+fn verdict(result: &str) -> (bool, bool) {
+    let slow = result == CHECK_TOO_SLOW;
+    (slow, !result.is_empty() && result != CHECK_PASSED && !slow)
+}
+
+fn store_result(runtime: &Runtime, result: &str) {
+    let (slow, unsupported) = verdict(result);
+    runtime.slow.store(slow, Ordering::SeqCst);
+    runtime.unsupported.store(unsupported, Ordering::SeqCst);
 }
 
 /// The check's result and decode speed, or `None` to try again later: a request interrupted
@@ -307,12 +333,22 @@ fn run_device_check(runtime: &'static Runtime) -> Option<(&'static str, f64)> {
         StopReason::Eos if similarity(&generation.text, CHECK_EXPECTED) < CHECK_MIN_SIMILARITY => {
             "wrong_output"
         }
-        StopReason::Eos if tokens_per_second < CHECK_MIN_TOKENS_PER_SECOND => "too_slow",
+        StopReason::Eos if tokens_per_second < CHECK_MIN_TOKENS_PER_SECOND => CHECK_TOO_SLOW,
         StopReason::Eos => CHECK_PASSED,
-        StopReason::Stopped => "too_slow",
+        StopReason::Stopped if partial_similarity(&generation.text) < CHECK_MIN_SIMILARITY => {
+            "wrong_output"
+        }
+        StopReason::Stopped => CHECK_TOO_SLOW,
         StopReason::MaxTokens | StopReason::ContextFull => "no_end",
     };
     Some((result, tokens_per_second))
+}
+
+/// Similarity to the start of the expected output, as long as what was written so far.
+fn partial_similarity(text: &str) -> f32 {
+    let words = text.split_whitespace().count();
+    let expected: Vec<&str> = CHECK_EXPECTED.split_whitespace().take(words).collect();
+    similarity(text, &expected.join(" "))
 }
 
 /// Twice the longest common run of words, in order, over both word counts.
@@ -414,12 +450,18 @@ pub fn install_in_background(app: &AppHandle<AppRuntime>) {
     });
 }
 
-/// The model to run, if it is installed and this GPU passed the device check. Cheap, safe per
-/// dictation.
+/// The model to run, if it is installed and this GPU passed the device check, or only failed it
+/// for speed. Cheap, safe per dictation.
 pub fn resolve() -> Option<&'static str> {
     let runtime = RUNTIME.get()?;
     (runtime.installed.load(Ordering::SeqCst) && !runtime.unsupported.load(Ordering::SeqCst))
         .then_some(CLEANUP_MODEL_MANIFEST.id)
+}
+
+pub fn slow() -> bool {
+    RUNTIME
+        .get()
+        .is_some_and(|runtime| runtime.slow.load(Ordering::SeqCst))
 }
 
 fn error(kind: BonsaiErrorKind, message: &str) -> BonsaiError {
@@ -620,6 +662,8 @@ pub struct CleanupModelStatus {
     installed: bool,
     /// The device check failed on this GPU, or speech models run on the CPU.
     gpu_unsupported: bool,
+    /// About how long a cleanup takes, when the device check found this GPU too slow.
+    slow_seconds: Option<f64>,
 }
 
 #[tauri::command]
@@ -641,6 +685,16 @@ pub async fn cleanup_model_status() -> Result<CleanupModelStatus, String> {
                 || RUNTIME
                     .get()
                     .is_some_and(|runtime| runtime.unsupported.load(Ordering::SeqCst)),
+            slow_seconds: RUNTIME
+                .get()
+                .filter(|_| !cpu_fallback && slow())
+                .map(|runtime| {
+                    let check = runtime
+                        .store
+                        .read_app_value(KEY_DEVICE_CHECK, DeviceCheck::default())
+                        .unwrap_or_default();
+                    TYPICAL_CLEANUP_TOKENS / check.tokens_per_second.max(1.0)
+                }),
         }
     })
     .await
