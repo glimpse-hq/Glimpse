@@ -67,6 +67,9 @@ export function useLanguageModelStatus({
     onComplete: () => setModelChanges((count) => count + 1),
   });
   useTauriEvent("model:deleted", () => setModelChanges((count) => count + 1));
+  useTauriEvent("cleanup-model:checked", () =>
+    setModelChanges((count) => count + 1),
+  );
 
   useEffect(() => {
     if (!isMac) return;

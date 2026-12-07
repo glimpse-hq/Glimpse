@@ -14,7 +14,7 @@ use glimpse_language::bonsai::{
 };
 use parking_lot::Mutex;
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Emitter, Manager};
 
 use crate::AppRuntime;
 use crate::settings::SettingsStore;
@@ -42,7 +42,9 @@ const CHECK_MIN_TOKENS_PER_SECOND: f64 = 25.0;
 const TYPICAL_CLEANUP_TOKENS: f64 = 64.0;
 const CHECK_TIME_LIMIT: Duration = Duration::from_secs(30);
 const CHECK_PASSED: &str = "ok";
-const CHECK_TOO_SLOW: &str = "too_slow";
+// 1.5.0 and 1.5.1 saved "too_slow" for timed-out checks without looking at the text, so that
+// result stays blocked.
+const CHECK_TOO_SLOW: &str = "slow";
 const CHECK_RUNNING: &str = "running";
 
 struct Runtime {
@@ -177,7 +179,7 @@ pub fn refresh_installed() -> bool {
 struct DeviceCheck {
     /// GPU, driver and app version it ran on.
     key: String,
-    /// "ok", "wrong_output", "no_end" or "too_slow"; "running" while it runs.
+    /// "ok", "wrong_output", "no_end" or "slow"; "running" while it runs.
     result: String,
     tokens_per_second: f64,
 }
@@ -257,6 +259,9 @@ fn finish_check(
         tracing::warn!("[cleanup model] device check not saved: {err:#}");
     }
     crate::analytics::dictation::track_cleanup_device_check(result, tokens_per_second);
+    if let Some(app) = &runtime.app {
+        let _ = app.emit("cleanup-model:checked", ());
+    }
     if failed
         && verdict(result) != verdict(previous)
         && let Some(app) = &runtime.app
