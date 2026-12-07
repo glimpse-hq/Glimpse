@@ -2149,6 +2149,11 @@ msgid "settings.about.data.count_many"
 msgstr "{pairCount} coppie audio e testo"
 
 #. js-lingui-explicit-id
+#: src/features/settings/components/SlowModelDialog.tsx
+msgid "settings.models.slow_notice.detail"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/transcriptions/homeHeaderStats.ts
 msgid "home.today.stats.seconds_spoken"
 msgstr "{seconds, plural, one {# secondo parlato oggi} other {# secondi parlati oggi}}"
@@ -2753,6 +2758,7 @@ msgstr "Annulla"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/ProviderSheet.tsx
+#: src/features/settings/components/SlowModelDialog.tsx
 #: src/features/settings/components/tabs/AppTab.tsx
 msgid "settings.app.cancel"
 msgstr "Annulla"
@@ -4400,6 +4406,16 @@ msgstr "Glimpse C1 non può essere eseguito sulla grafica di questo computer."
 #: src/features/settings/components/useCleanupModels.tsx
 msgid "settings.models.language.cleanup_language_unsupported"
 msgstr "Glimpse C1 non supporta ancora {missingLanguage}."
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/SlowModelDialog.tsx
+msgid "settings.models.slow_notice.title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.toast.cleanup_model_slow"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/steps/LicenseStep.tsx
@@ -6973,6 +6989,11 @@ msgid "native.toast.export_skipped_short"
 msgstr "Saltati {count} clip brevi."
 
 #. js-lingui-explicit-id
+#: src/features/settings/components/useCleanupModels.tsx
+msgid "settings.models.status.slow"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AppTab.tsx
 msgid "settings.app.text_size.small"
 msgstr "Piccolo"
@@ -7953,6 +7974,11 @@ msgstr "Analisi di utilizzo"
 #: src/features/personalization/components/PersonalizationView.tsx
 msgid "personalization.mode.toggle"
 msgstr "Usa {0}"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/SlowModelDialog.tsx
+msgid "settings.models.slow_notice.confirm"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AboutTab.tsx

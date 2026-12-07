@@ -16,6 +16,7 @@ type CleanupModelStatus = {
   supported: boolean;
   installed: boolean;
   gpuUnsupported: boolean;
+  slowSeconds: number | null;
 };
 
 type LanguageSetup = {
@@ -66,6 +67,9 @@ export function useLanguageModelStatus({
     onComplete: () => setModelChanges((count) => count + 1),
   });
   useTauriEvent("model:deleted", () => setModelChanges((count) => count + 1));
+  useTauriEvent("cleanup-model:checked", () =>
+    setModelChanges((count) => count + 1),
+  );
 
   useEffect(() => {
     if (!isMac) return;
@@ -95,6 +99,7 @@ export function useLanguageModelStatus({
             supported: false,
             installed: false,
             gpuUnsupported: false,
+            slowSeconds: null,
           });
       });
     return () => {
@@ -122,7 +127,7 @@ export function useLanguageModelStatus({
     ? llmProvider
     : probing
       ? null
-      : cleanupModelUsable
+      : cleanupModelUsable && cleanupModelStatus.slowSeconds === null
         ? "bonsai"
         : appleAvailability === "available"
           ? "apple"
@@ -155,6 +160,7 @@ export function useLanguageModelStatus({
     appleAvailability,
     cleanupModelInstalled,
     cleanupModelGpuUnsupported: Boolean(cleanupModelStatus?.gpuUnsupported),
+    cleanupModelSlowSeconds: cleanupModelStatus?.slowSeconds ?? null,
     showCleanupModel: Boolean(cleanupModelStatus?.supported),
     ready,
   };

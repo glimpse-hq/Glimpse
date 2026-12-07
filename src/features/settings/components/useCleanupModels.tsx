@@ -29,6 +29,7 @@ import {
   type useLanguageModelStatus,
 } from "../useLanguageModelStatus";
 import { hostOf, ModelFileButton, type ModelChoice } from "./ModelChoice";
+import SlowModelDialog from "./SlowModelDialog";
 import ProviderSheet, {
   ProviderSheetButton,
   type ProviderChoice,
@@ -70,6 +71,8 @@ const toChoice = (
   canDiscoverModels: true,
 });
 
+const SLOW_NOTICE_SEEN_KEY = "cleanup-model-slow-notice-seen";
+
 // What cleanup can run: the models, the provider, and the provider sheet.
 const useCleanupModels = ({
   llmProvider,
@@ -109,8 +112,11 @@ const useCleanupModels = ({
     appleAvailability,
     cleanupModelInstalled,
     cleanupModelGpuUnsupported,
+    cleanupModelSlowSeconds,
     showCleanupModel,
   } = status;
+  const cleanupModelSlow = cleanupModelSlowSeconds !== null;
+  const [slowNoticeOpen, setSlowNoticeOpen] = useState(false);
   // A model chosen by hand that can't run says why; Automatic skips it.
   const chosenButBlocked = (id: string) => !llmAuto && llmProvider === id;
 
@@ -212,15 +218,23 @@ const useCleanupModels = ({
                     id: "settings.models.language.cleanup_language_unsupported",
                     message: `Glimpse C1 doesn't support ${missingLanguage} yet.`,
                   })
-                : cleanupModel
+                : cleanupModelSlow
                   ? t({
-                      id: "settings.models.language_count",
-                      message: plural(cleanupModel.supported_languages.length, {
-                        one: "# language",
-                        other: "# languages",
-                      }),
+                      id: "settings.models.status.slow",
+                      message: "Slow on this computer",
                     })
-                  : ""),
+                  : cleanupModel
+                    ? t({
+                        id: "settings.models.language_count",
+                        message: plural(
+                          cleanupModel.supported_languages.length,
+                          {
+                            one: "# language",
+                            other: "# languages",
+                          },
+                        ),
+                      })
+                    : ""),
             size: downloading
               ? `${Math.round(cleanupDownload.percent)}%`
               : cleanupModel
@@ -229,11 +243,18 @@ const useCleanupModels = ({
             factsWarning:
               cleanupError !== null ||
               (chosenButBlocked("bonsai") &&
-                (cleanupModelBlocker !== null || missingLanguage !== null)),
+                (cleanupModelBlocker !== null ||
+                  missingLanguage !== null ||
+                  cleanupModelSlow)),
             dimmed: cleanupModelBlocker !== null,
             onSelect:
               licenseGateActive && cleanupModelBlocker === null
-                ? () => select("bonsai")
+                ? () =>
+                    cleanupModelSlow &&
+                    (llmAuto || llmProvider !== "bonsai") &&
+                    !localStorage.getItem(SLOW_NOTICE_SEEN_KEY)
+                      ? setSlowNoticeOpen(true)
+                      : select("bonsai")
                 : undefined,
             action: cleanupModel ? (
               <ModelFileButton
@@ -319,38 +340,50 @@ const useCleanupModels = ({
     inUse: cards.find((card) => card.id === inUseId) ?? null,
     automatic: { enabled: llmAuto, onChange: setLlmAuto },
     sheet: (
-      <AnimatePresence>
-        {sheetOpen && (
-          <ProviderSheet
-            title={t({
-              id: "settings.models.provider.language_title",
-              message: "Language provider",
-            })}
-            choices={choices}
-            initial={{
-              provider: serviceId,
-              endpoint: llmEndpoint,
-              apiKey: llmApiKey,
-              model: llmModel,
-            }}
-            automaticModel={null}
-            isValid={(draft) =>
-              draft.provider !== null &&
-              isLlmProviderReady({
-                provider: draft.provider as LlmProvider,
-                endpoint: draft.endpoint,
-                apiKey: draft.apiKey,
-                model: draft.model,
-              })
-            }
-            fetchModels={(endpoint, apiKey) =>
-              fetchLlmModels({ endpoint, apiKey })
-            }
-            onCancel={() => setSheetOpen(false)}
-            onDone={done}
-          />
-        )}
-      </AnimatePresence>
+      <>
+        <SlowModelDialog
+          open={slowNoticeOpen}
+          seconds={cleanupModelSlowSeconds ?? 0}
+          onCancel={() => setSlowNoticeOpen(false)}
+          onConfirm={() => {
+            localStorage.setItem(SLOW_NOTICE_SEEN_KEY, "1");
+            setSlowNoticeOpen(false);
+            select("bonsai");
+          }}
+        />
+        <AnimatePresence>
+          {sheetOpen && (
+            <ProviderSheet
+              title={t({
+                id: "settings.models.provider.language_title",
+                message: "Language provider",
+              })}
+              choices={choices}
+              initial={{
+                provider: serviceId,
+                endpoint: llmEndpoint,
+                apiKey: llmApiKey,
+                model: llmModel,
+              }}
+              automaticModel={null}
+              isValid={(draft) =>
+                draft.provider !== null &&
+                isLlmProviderReady({
+                  provider: draft.provider as LlmProvider,
+                  endpoint: draft.endpoint,
+                  apiKey: draft.apiKey,
+                  model: draft.model,
+                })
+              }
+              fetchModels={(endpoint, apiKey) =>
+                fetchLlmModels({ endpoint, apiKey })
+              }
+              onCancel={() => setSheetOpen(false)}
+              onDone={done}
+            />
+          )}
+        </AnimatePresence>
+      </>
     ),
   };
 };

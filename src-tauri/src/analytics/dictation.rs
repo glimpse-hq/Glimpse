@@ -364,7 +364,7 @@ pub fn track_cleanup_model_run(
 }
 
 /// Records the cleanup model's device check: "ok", "wrong_output", "no_end" or
-/// "too_slow", and its decode speed.
+/// "slow", and its decode speed.
 pub fn track_cleanup_device_check(result: &str, tokens_per_second: f64) {
     let Some(app) = app() else {
         return;
