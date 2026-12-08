@@ -45,6 +45,11 @@ msgstr "Fast multilingual transcription with streaming support."
 
 #. js-lingui-explicit-id
 #: src/shared/lib/modelDescriptionStrings.ts
+msgid "Fast multilingual transcription in 14 languages."
+msgstr "Fast multilingual transcription in 14 languages."
+
+#. js-lingui-explicit-id
+#: src/shared/lib/modelDescriptionStrings.ts
 msgid "Fast English local transcription with streaming support."
 msgstr "Fast English local transcription with streaming support."
 

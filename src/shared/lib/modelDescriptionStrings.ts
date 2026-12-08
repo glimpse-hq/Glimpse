@@ -17,6 +17,7 @@ export const MODEL_DESCRIPTION_STRINGS = [
     id: "Multilingual Qwen3-ASR with optional Neural Engine acceleration on Apple Silicon.",
   }),
   msg({ id: "Fast multilingual transcription with streaming support." }),
+  msg({ id: "Fast multilingual transcription in 14 languages." }),
   msg({ id: "Fast English local transcription with streaming support." }),
   msg({
     id: "Multilingual streaming transcription with punctuation and capitalization.",

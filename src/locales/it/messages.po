@@ -45,6 +45,11 @@ msgstr "Trascrizione multilingue veloce con Live Text."
 
 #. js-lingui-explicit-id
 #: src/shared/lib/modelDescriptionStrings.ts
+msgid "Fast multilingual transcription in 14 languages."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/shared/lib/modelDescriptionStrings.ts
 msgid "Fast English local transcription with streaming support."
 msgstr "Trascrizione locale veloce dell'inglese con Live Text."
 

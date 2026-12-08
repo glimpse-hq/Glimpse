@@ -39,6 +39,11 @@ msgstr "多言語に対応した高速な文字起こし。ライブテキスト
 
 #. js-lingui-explicit-id
 #: src/shared/lib/modelDescriptionStrings.ts
+msgid "Fast multilingual transcription in 14 languages."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/shared/lib/modelDescriptionStrings.ts
 msgid "Fast English local transcription with streaming support."
 msgstr "英語に対応した高速なローカル文字起こし。ライブテキストに対応しています。"
 

@@ -45,6 +45,11 @@ msgstr "तेज़ बहुभाषी ट्रांसक्रिप्�
 
 #. js-lingui-explicit-id
 #: src/shared/lib/modelDescriptionStrings.ts
+msgid "Fast multilingual transcription in 14 languages."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/shared/lib/modelDescriptionStrings.ts
 msgid "Fast English local transcription with streaming support."
 msgstr "अंग्रेज़ी स्पीच का तेज़ स्थानीय ट्रांसक्रिप्शन, लाइव टेक्स्ट समर्थन के साथ।"
 
