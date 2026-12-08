@@ -3906,7 +3906,7 @@ msgstr "Ausblenden"
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AboutTab.tsx
 msgid "settings.about.command_line.docs"
-msgstr ""
+msgstr "Dokumentation"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/ModelCatalog.tsx
@@ -4800,12 +4800,12 @@ msgstr "Installiert unter {cliInstallPath}"
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AboutTab.tsx
 msgid "settings.about.cli.external_subtitle"
-msgstr ""
+msgstr "Installiert unter {cliInstallPath} von einem anderen Tool"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AboutTab.tsx
 msgid "settings.about.cli.path_missing_subtitle"
-msgstr ""
+msgstr "Wird unter {cliInstallPath} installiert, der Ordner liegt aber nicht im PATH"
 
 #. js-lingui-explicit-id
 #: src/features/personalization/components/PersonalityModal.tsx

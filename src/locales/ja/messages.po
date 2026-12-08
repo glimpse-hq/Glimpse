@@ -2769,7 +2769,7 @@ msgstr "閉じる"
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AboutTab.tsx
 msgid "settings.about.command_line.docs"
-msgstr ""
+msgstr "ドキュメント"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/ModelCatalog.tsx
@@ -3663,12 +3663,12 @@ msgstr "インストール先: {cliInstallPath}"
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AboutTab.tsx
 msgid "settings.about.cli.external_subtitle"
-msgstr ""
+msgstr "他のツールによって{cliInstallPath}にインストール済み"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AboutTab.tsx
 msgid "settings.about.cli.path_missing_subtitle"
-msgstr ""
+msgstr "インストール先の{cliInstallPath}はPATHに含まれていません"
 
 #. js-lingui-explicit-id
 #: src/features/personalization/components/PersonalityModal.tsx

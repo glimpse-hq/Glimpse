@@ -2769,7 +2769,7 @@ msgstr "Dispensar"
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AboutTab.tsx
 msgid "settings.about.command_line.docs"
-msgstr ""
+msgstr "Documentação"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/ModelCatalog.tsx
@@ -3663,12 +3663,12 @@ msgstr "Instalado em {cliInstallPath}"
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AboutTab.tsx
 msgid "settings.about.cli.external_subtitle"
-msgstr ""
+msgstr "Instalado em {cliInstallPath} por outra ferramenta"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AboutTab.tsx
 msgid "settings.about.cli.path_missing_subtitle"
-msgstr ""
+msgstr "Instala em {cliInstallPath}, que não está no PATH"
 
 #. js-lingui-explicit-id
 #: src/features/personalization/components/PersonalityModal.tsx

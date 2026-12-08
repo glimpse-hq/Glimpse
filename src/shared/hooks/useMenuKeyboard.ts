@@ -66,6 +66,11 @@ export function useMenuKeyboard<T extends HTMLElement>(
       if (!root || event.defaultPrevented || !layer.isTop()) return;
       const inside = root.contains(event.target as Node);
       const items = Array.from(root.querySelectorAll<HTMLElement>(ITEMS));
+      // A click-opened menu keeps focus outside, so Tab moves on and closes it.
+      if (event.key === "Tab" && !inside && items.length > 0) {
+        closeRef.current();
+        return;
+      }
       const tabOut = event.key === "Tab" && inside && items.length > 0;
       if (event.key === "Escape" || tabOut) {
         event.preventDefault();

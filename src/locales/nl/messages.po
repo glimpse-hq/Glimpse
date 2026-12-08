@@ -3906,7 +3906,7 @@ msgstr "Sluiten"
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AboutTab.tsx
 msgid "settings.about.command_line.docs"
-msgstr ""
+msgstr "Documentatie"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/ModelCatalog.tsx
@@ -4800,12 +4800,12 @@ msgstr "Geïnstalleerd in {cliInstallPath}"
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AboutTab.tsx
 msgid "settings.about.cli.external_subtitle"
-msgstr ""
+msgstr "Geïnstalleerd in {cliInstallPath} door een andere tool"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AboutTab.tsx
 msgid "settings.about.cli.path_missing_subtitle"
-msgstr ""
+msgstr "Wordt geïnstalleerd in {cliInstallPath}, dat niet in je PATH staat"
 
 #. js-lingui-explicit-id
 #: src/features/personalization/components/PersonalityModal.tsx

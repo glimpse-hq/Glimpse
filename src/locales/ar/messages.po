@@ -3906,7 +3906,7 @@ msgstr "إخفاء"
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AboutTab.tsx
 msgid "settings.about.command_line.docs"
-msgstr ""
+msgstr "الوثائق"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/ModelCatalog.tsx
@@ -4800,12 +4800,12 @@ msgstr "مثبَّت في {cliInstallPath}"
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AboutTab.tsx
 msgid "settings.about.cli.external_subtitle"
-msgstr ""
+msgstr "مثبَّت في {cliInstallPath} بواسطة أداة أخرى"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AboutTab.tsx
 msgid "settings.about.cli.path_missing_subtitle"
-msgstr ""
+msgstr "سيُثبَّت في {cliInstallPath}، وهذا المجلد ليس في PATH"
 
 #. js-lingui-explicit-id
 #: src/features/personalization/components/PersonalityModal.tsx
