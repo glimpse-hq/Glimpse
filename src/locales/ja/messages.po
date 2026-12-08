@@ -778,6 +778,43 @@ msgstr "ローカルのWhisperモデル。多言語と辞書に対応してい�
 #~ msgid "native.toast.update_available"
 #~ msgstr "アップデートがあります。"
 
+#. placeholder {0}: cliInstallStatus.command
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/AboutTab.tsx
+#~ msgid "settings.about.cli.path_missing_info"
+#~ msgstr "{0}を{cliInstallPath}にインストールします。このフォルダーは現在シェルのPATHにないため、フルパスで呼び出すか、シェルの設定ファイルを更新する必要があります。"
+
+#. placeholder {0}: cliInstallStatus?.command ?? "glimpse"
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/AboutTab.tsx
+#~ msgid "settings.about.cli.default_info"
+#~ msgstr "ターミナル、スクリプト、自動化ツール用に{0}コマンドをインストールします。アプリの画面を開かずにGlimpseをプログラムから呼び出すときに使います。"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/AboutTab.tsx
+#~ msgid "settings.about.command_line.info_aria"
+#~ msgstr "コマンドラインツールの詳細"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/AboutTab.tsx
+#~ msgid "settings.about.command_line.open_wiki_aria"
+#~ msgstr "コマンドラインのドキュメントを開く"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/AboutTab.tsx
+#~ msgid "settings.about.cli.externally_managed_info"
+#~ msgstr "glimpseコマンドは{cliInstallPath}にインストールされ、Glimpseの外部で管理されています。更新または削除には、そのパッケージマネージャーを使ってください。"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/AboutTab.tsx
+#~ msgid "settings.about.cli.installed_info"
+#~ msgstr "glimpseコマンドは{cliInstallPath}にインストールされています。ターミナル、スクリプト、自動化ツールから、アプリの画面を開かずにGlimpseを呼び出せます。"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/AboutTab.tsx
+#~ msgid "settings.about.cli.unavailable_info"
+#~ msgstr "このビルドにはコマンドラインヘルパーが含まれていません。"
+
 #. js-lingui-explicit-id
 #: src/features/onboarding/FirstDictationGuide.tsx
 msgid "onboarding.first_dictation.prompt"
@@ -2730,6 +2767,11 @@ msgid "record.warning.dismiss"
 msgstr "閉じる"
 
 #. js-lingui-explicit-id
+#: src/features/settings/components/tabs/AboutTab.tsx
+msgid "settings.about.command_line.docs"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/settings/components/ModelCatalog.tsx
 #: src/features/settings/components/useSpeechModels.tsx
 msgid "model_picker.language_unsupported"
@@ -3619,16 +3661,14 @@ msgid "settings.about.cli.installed_subtitle"
 msgstr "インストール先: {cliInstallPath}"
 
 #. js-lingui-explicit-id
-#. placeholder {0}: cliInstallStatus.command
 #: src/features/settings/components/tabs/AboutTab.tsx
-msgid "settings.about.cli.path_missing_info"
-msgstr "{0}を{cliInstallPath}にインストールします。このフォルダーは現在シェルのPATHにないため、フルパスで呼び出すか、シェルの設定ファイルを更新する必要があります。"
+msgid "settings.about.cli.external_subtitle"
+msgstr ""
 
 #. js-lingui-explicit-id
-#. placeholder {0}: cliInstallStatus?.command ?? "glimpse"
 #: src/features/settings/components/tabs/AboutTab.tsx
-msgid "settings.about.cli.default_info"
-msgstr "ターミナル、スクリプト、自動化ツール用に{0}コマンドをインストールします。アプリの画面を開かずにGlimpseをプログラムから呼び出すときに使います。"
+msgid "settings.about.cli.path_missing_subtitle"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/personalization/components/PersonalityModal.tsx
@@ -4165,11 +4205,6 @@ msgid "settings.app.analytics.more_info"
 msgstr "詳細"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/tabs/AboutTab.tsx
-msgid "settings.about.command_line.info_aria"
-msgstr "コマンドラインツールの詳細"
-
-#. js-lingui-explicit-id
 #: src/features/settings/components/tabs/GeneralTab.tsx
 msgid "settings.general.language_info_aria"
 msgstr "文字起こしで対応する言語の詳細"
@@ -4704,11 +4739,6 @@ msgstr "システム設定を開く"
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.setup.apps.empty"
 msgstr "取り込みたいアプリを開くと、ここに表示されます。"
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/tabs/AboutTab.tsx
-msgid "settings.about.command_line.open_wiki_aria"
-msgstr "コマンドラインのドキュメントを開く"
 
 #. js-lingui-explicit-id
 #: src/features/recording/components/LiveView.tsx
@@ -6331,16 +6361,6 @@ msgid "native.provider.cleanup_language_unsupported"
 msgstr "AI整形モデルはまだこの言語に対応していません。"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/tabs/AboutTab.tsx
-msgid "settings.about.cli.externally_managed_info"
-msgstr "glimpseコマンドは{cliInstallPath}にインストールされ、Glimpseの外部で管理されています。更新または削除には、そのパッケージマネージャーを使ってください。"
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/tabs/AboutTab.tsx
-msgid "settings.about.cli.installed_info"
-msgstr "glimpseコマンドは{cliInstallPath}にインストールされています。ターミナル、スクリプト、自動化ツールから、アプリの画面を開かずにGlimpseを呼び出せます。"
-
-#. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.toast.recording_mic_lost"
 msgstr "マイクが応答せず、ほかのマイクも見つかりませんでした。接続されたら自動的に切り替えます。"
@@ -6399,11 +6419,6 @@ msgstr "テーマ"
 #: src/features/license/components/TrialEndedScreen.tsx
 msgid "trial_ended.free_confirm.removed"
 msgstr "次のモデルが削除されます:"
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/tabs/AboutTab.tsx
-msgid "settings.about.cli.unavailable_info"
-msgstr "このビルドにはコマンドラインヘルパーが含まれていません。"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AppTab.tsx

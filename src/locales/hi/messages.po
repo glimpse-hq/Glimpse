@@ -1915,6 +1915,43 @@ msgstr "स्थानीय Whisper मॉडल, बहुभाषी और
 #~ msgid "native.toast.update_available"
 #~ msgstr "अपडेट उपलब्ध है।"
 
+#. placeholder {0}: cliInstallStatus.command
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/AboutTab.tsx
+#~ msgid "settings.about.cli.path_missing_info"
+#~ msgstr "{0} को {cliInstallPath} पर इंस्टॉल करता है। वह फ़ोल्डर अभी आपके शेल PATH में नहीं है, इसलिए हो सकता है कि आपको कमांड को पूरे पाथ के साथ चलाना पड़े या अपना शेल प्रोफ़ाइल अपडेट करना पड़े।"
+
+#. placeholder {0}: cliInstallStatus?.command ?? "glimpse"
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/AboutTab.tsx
+#~ msgid "settings.about.cli.default_info"
+#~ msgstr "Terminal, स्क्रिप्ट और ऑटोमेशन टूल्स के लिए {0} कमांड इंस्टॉल करता है। जब आप ऐप UI खोले बिना प्रोग्राम के ज़रिये Glimpse चलाना चाहें, तो इसका उपयोग करें।"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/AboutTab.tsx
+#~ msgid "settings.about.command_line.info_aria"
+#~ msgstr "कमांड लाइन टूल्स के बारे में अधिक जानकारी"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/AboutTab.tsx
+#~ msgid "settings.about.command_line.open_wiki_aria"
+#~ msgstr "कमांड लाइन दस्तावेज़ खोलें"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/AboutTab.tsx
+#~ msgid "settings.about.cli.externally_managed_info"
+#~ msgstr "glimpse कमांड {cliInstallPath} पर इंस्टॉल है और Glimpse के बाहर प्रबंधित होता है। इसे अपडेट या हटाने के लिए इसके पैकेज प्रबंधक का उपयोग करें।"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/AboutTab.tsx
+#~ msgid "settings.about.cli.installed_info"
+#~ msgstr "glimpse कमांड {cliInstallPath} पर इंस्टॉल है। Glimpse का ऐप UI खोले बिना इसे कॉल करने के लिए इसे टर्मिनल, स्क्रिप्ट या स्वचालन टूल से उपयोग करें।"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/AboutTab.tsx
+#~ msgid "settings.about.cli.unavailable_info"
+#~ msgstr "इस बिल्ड में कमांड लाइन सहायक शामिल नहीं है।"
+
 #. js-lingui-explicit-id
 #: src/features/onboarding/FirstDictationGuide.tsx
 msgid "onboarding.first_dictation.prompt"
@@ -3867,6 +3904,11 @@ msgid "record.warning.dismiss"
 msgstr "ख़ारिज करें"
 
 #. js-lingui-explicit-id
+#: src/features/settings/components/tabs/AboutTab.tsx
+msgid "settings.about.command_line.docs"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/settings/components/ModelCatalog.tsx
 #: src/features/settings/components/useSpeechModels.tsx
 msgid "model_picker.language_unsupported"
@@ -4756,16 +4798,14 @@ msgid "settings.about.cli.installed_subtitle"
 msgstr "{cliInstallPath} पर इंस्टॉल किया गया"
 
 #. js-lingui-explicit-id
-#. placeholder {0}: cliInstallStatus.command
 #: src/features/settings/components/tabs/AboutTab.tsx
-msgid "settings.about.cli.path_missing_info"
-msgstr "{0} को {cliInstallPath} पर इंस्टॉल करता है। वह फ़ोल्डर अभी आपके शेल PATH में नहीं है, इसलिए हो सकता है कि आपको कमांड को पूरे पाथ के साथ चलाना पड़े या अपना शेल प्रोफ़ाइल अपडेट करना पड़े।"
+msgid "settings.about.cli.external_subtitle"
+msgstr ""
 
 #. js-lingui-explicit-id
-#. placeholder {0}: cliInstallStatus?.command ?? "glimpse"
 #: src/features/settings/components/tabs/AboutTab.tsx
-msgid "settings.about.cli.default_info"
-msgstr "Terminal, स्क्रिप्ट और ऑटोमेशन टूल्स के लिए {0} कमांड इंस्टॉल करता है। जब आप ऐप UI खोले बिना प्रोग्राम के ज़रिये Glimpse चलाना चाहें, तो इसका उपयोग करें।"
+msgid "settings.about.cli.path_missing_subtitle"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/personalization/components/PersonalityModal.tsx
@@ -5302,11 +5342,6 @@ msgid "settings.app.analytics.more_info"
 msgstr "अधिक जानकारी"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/tabs/AboutTab.tsx
-msgid "settings.about.command_line.info_aria"
-msgstr "कमांड लाइन टूल्स के बारे में अधिक जानकारी"
-
-#. js-lingui-explicit-id
 #: src/features/settings/components/tabs/GeneralTab.tsx
 msgid "settings.general.language_info_aria"
 msgstr "ट्रांसक्रिप्शन भाषा सहायता बैज के बारे में अधिक जानकारी"
@@ -5841,11 +5876,6 @@ msgstr "सिस्टम सेटिंग्स खोलें"
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.setup.apps.empty"
 msgstr "जिस ऐप को आप कैप्चर करना चाहते हैं, उसे खोलें और वह यहाँ दिखाई देगा।"
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/tabs/AboutTab.tsx
-msgid "settings.about.command_line.open_wiki_aria"
-msgstr "कमांड लाइन दस्तावेज़ खोलें"
 
 #. js-lingui-explicit-id
 #: src/features/recording/components/LiveView.tsx
@@ -7468,16 +7498,6 @@ msgid "native.provider.cleanup_language_unsupported"
 msgstr "क्लीनअप मॉडल अभी इस भाषा को सपोर्ट नहीं करता।"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/tabs/AboutTab.tsx
-msgid "settings.about.cli.externally_managed_info"
-msgstr "glimpse कमांड {cliInstallPath} पर इंस्टॉल है और Glimpse के बाहर प्रबंधित होता है। इसे अपडेट या हटाने के लिए इसके पैकेज प्रबंधक का उपयोग करें।"
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/tabs/AboutTab.tsx
-msgid "settings.about.cli.installed_info"
-msgstr "glimpse कमांड {cliInstallPath} पर इंस्टॉल है। Glimpse का ऐप UI खोले बिना इसे कॉल करने के लिए इसे टर्मिनल, स्क्रिप्ट या स्वचालन टूल से उपयोग करें।"
-
-#. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.toast.recording_mic_lost"
 msgstr "माइक्रोफ़ोन ने प्रतिसाद देना बंद कर दिया और कोई अन्य माइक्रोफ़ोन नहीं मिला। कनेक्ट होते ही Glimpse उस पर स्विच कर देगा।"
@@ -7536,11 +7556,6 @@ msgstr "थीम"
 #: src/features/license/components/TrialEndedScreen.tsx
 msgid "trial_ended.free_confirm.removed"
 msgstr "ये मॉडल हटाए जाएँगे:"
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/tabs/AboutTab.tsx
-msgid "settings.about.cli.unavailable_info"
-msgstr "इस बिल्ड में कमांड लाइन सहायक शामिल नहीं है।"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AppTab.tsx

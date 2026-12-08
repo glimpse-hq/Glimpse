@@ -1915,6 +1915,43 @@ msgstr "Modello Whisper locale, multilingue e con supporto dizionario."
 #~ msgid "native.toast.update_available"
 #~ msgstr "Aggiornamento disponibile."
 
+#. placeholder {0}: cliInstallStatus.command
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/AboutTab.tsx
+#~ msgid "settings.about.cli.path_missing_info"
+#~ msgstr "Installa {0} in {cliInstallPath}. Quella cartella non è attualmente nel PATH della shell, quindi potrebbe essere necessario richiamarla tramite il percorso completo o aggiornare il profilo della shell."
+
+#. placeholder {0}: cliInstallStatus?.command ?? "glimpse"
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/AboutTab.tsx
+#~ msgid "settings.about.cli.default_info"
+#~ msgstr "Installa il comando {0} per Terminale, script e strumenti di automazione. Usalo quando vuoi richiamare Glimpse in modo programmatico senza aprire l'interfaccia dell'app."
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/AboutTab.tsx
+#~ msgid "settings.about.command_line.info_aria"
+#~ msgstr "Ulteriori informazioni sugli strumenti da riga di comando"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/AboutTab.tsx
+#~ msgid "settings.about.command_line.open_wiki_aria"
+#~ msgstr "Apri la documentazione della riga di comando"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/AboutTab.tsx
+#~ msgid "settings.about.cli.externally_managed_info"
+#~ msgstr "Il comando glimpse è installato in {cliInstallPath} e gestito esternamente a Glimpse. Usa il suo gestore di pacchetti per aggiornarlo o rimuoverlo."
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/AboutTab.tsx
+#~ msgid "settings.about.cli.installed_info"
+#~ msgstr "Il comando glimpse è installato in {cliInstallPath}. Usalo da Terminale, script o strumenti di automazione per richiamare Glimpse senza aprire l'interfaccia dell'app."
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/AboutTab.tsx
+#~ msgid "settings.about.cli.unavailable_info"
+#~ msgstr "Questa versione non include l'helper a riga di comando."
+
 #. js-lingui-explicit-id
 #: src/features/onboarding/FirstDictationGuide.tsx
 msgid "onboarding.first_dictation.prompt"
@@ -3867,6 +3904,11 @@ msgid "record.warning.dismiss"
 msgstr "Chiudi"
 
 #. js-lingui-explicit-id
+#: src/features/settings/components/tabs/AboutTab.tsx
+msgid "settings.about.command_line.docs"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/settings/components/ModelCatalog.tsx
 #: src/features/settings/components/useSpeechModels.tsx
 msgid "model_picker.language_unsupported"
@@ -4756,16 +4798,14 @@ msgid "settings.about.cli.installed_subtitle"
 msgstr "Installato in {cliInstallPath}"
 
 #. js-lingui-explicit-id
-#. placeholder {0}: cliInstallStatus.command
 #: src/features/settings/components/tabs/AboutTab.tsx
-msgid "settings.about.cli.path_missing_info"
-msgstr "Installa {0} in {cliInstallPath}. Quella cartella non è attualmente nel PATH della shell, quindi potrebbe essere necessario richiamarla tramite il percorso completo o aggiornare il profilo della shell."
+msgid "settings.about.cli.external_subtitle"
+msgstr ""
 
 #. js-lingui-explicit-id
-#. placeholder {0}: cliInstallStatus?.command ?? "glimpse"
 #: src/features/settings/components/tabs/AboutTab.tsx
-msgid "settings.about.cli.default_info"
-msgstr "Installa il comando {0} per Terminale, script e strumenti di automazione. Usalo quando vuoi richiamare Glimpse in modo programmatico senza aprire l'interfaccia dell'app."
+msgid "settings.about.cli.path_missing_subtitle"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/personalization/components/PersonalityModal.tsx
@@ -5302,11 +5342,6 @@ msgid "settings.app.analytics.more_info"
 msgstr "Ulteriori informazioni"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/tabs/AboutTab.tsx
-msgid "settings.about.command_line.info_aria"
-msgstr "Ulteriori informazioni sugli strumenti da riga di comando"
-
-#. js-lingui-explicit-id
 #: src/features/settings/components/tabs/GeneralTab.tsx
 msgid "settings.general.language_info_aria"
 msgstr "Ulteriori informazioni sui badge di supporto della lingua di trascrizione"
@@ -5841,11 +5876,6 @@ msgstr "Apri Impostazioni di Sistema"
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.setup.apps.empty"
 msgstr "Apri l'app che vuoi acquisire e apparirà qui."
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/tabs/AboutTab.tsx
-msgid "settings.about.command_line.open_wiki_aria"
-msgstr "Apri la documentazione della riga di comando"
 
 #. js-lingui-explicit-id
 #: src/features/recording/components/LiveView.tsx
@@ -7468,16 +7498,6 @@ msgid "native.provider.cleanup_language_unsupported"
 msgstr "Il modello di Pulizia AI non supporta ancora questa lingua."
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/tabs/AboutTab.tsx
-msgid "settings.about.cli.externally_managed_info"
-msgstr "Il comando glimpse è installato in {cliInstallPath} e gestito esternamente a Glimpse. Usa il suo gestore di pacchetti per aggiornarlo o rimuoverlo."
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/tabs/AboutTab.tsx
-msgid "settings.about.cli.installed_info"
-msgstr "Il comando glimpse è installato in {cliInstallPath}. Usalo da Terminale, script o strumenti di automazione per richiamare Glimpse senza aprire l'interfaccia dell'app."
-
-#. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.toast.recording_mic_lost"
 msgstr "Il microfono ha smesso di rispondere e non è stato trovato nessun altro microfono. Glimpse passerà a un altro non appena verrà collegato."
@@ -7536,11 +7556,6 @@ msgstr "Tema"
 #: src/features/license/components/TrialEndedScreen.tsx
 msgid "trial_ended.free_confirm.removed"
 msgstr "Questi modelli verranno rimossi:"
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/tabs/AboutTab.tsx
-msgid "settings.about.cli.unavailable_info"
-msgstr "Questa versione non include l'helper a riga di comando."
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AppTab.tsx
