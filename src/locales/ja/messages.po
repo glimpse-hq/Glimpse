@@ -9,6 +9,11 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/shared/lib/modelDescriptionStrings.ts
+msgid "Fast multilingual transcription in 14 languages."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/shared/lib/modelDescriptionStrings.ts
 msgid "Multilingual Parakeet TDT V3 on CPU or GPU, with optional Neural Engine acceleration on Apple Silicon."
 msgstr "多言語対応のParakeet TDT V3。CPUまたはGPUで動作し、Apple SiliconではNeural Engineによる高速化も選べます。"
 

@@ -4,8 +4,9 @@ use tauri::AppHandle;
 
 use crate::AppRuntime;
 use crate::model_language_table::{
-    SupportedLanguageInfo, english_supported_languages, nemotron_35_supported_languages,
-    parakeet_v3_supported_languages, qwen3_asr_supported_languages, whisper_supported_languages,
+    SupportedLanguageInfo, cohere_transcribe_supported_languages, english_supported_languages,
+    nemotron_35_supported_languages, parakeet_v3_supported_languages,
+    qwen3_asr_supported_languages, whisper_supported_languages,
 };
 use crate::settings::UserSettings;
 use crate::speech::{install, remote};
@@ -104,6 +105,7 @@ pub enum Languages {
     Nemotron35,
     Qwen3,
     Whisper,
+    Cohere,
     /// Only the macOS Apple Speech model uses this.
     #[cfg_attr(
         not(all(target_os = "macos", target_arch = "aarch64")),
@@ -187,6 +189,20 @@ const QWEN3_ASR_0_6B_DECODER_FILE: CatalogFile = CatalogFile {
     path: "Qwen3-ASR-0.6B-Q8_0-decoder.gguf",
     size_bytes: Some(639_554_336),
     sha256: Some("8a1bf11a571607b88ae53ae44c0e38b616c441fd64c53bce37fea9d403a9c489"),
+};
+
+const COHERE_NANO_GGUF_FILES: &[CatalogFile] = &[CatalogFile {
+    url: "https://huggingface.co/Glimpse-Dictation/Cohere-Transcribe-2.0-Nano-coreml/resolve/main/cohere-transcribe-2.0-nano-Q8_0.gguf",
+    path: "cohere-transcribe-2.0-nano-Q8_0.gguf",
+    size_bytes: Some(527_797_280),
+    sha256: Some("2afb16bce03e75f2c25aefc3dbc0eaba8734a98a6ddb3bba50147d6b6fcbcd89"),
+}];
+
+const COHERE_NANO_DECODER_FILE: CatalogFile = CatalogFile {
+    url: "https://huggingface.co/Glimpse-Dictation/Cohere-Transcribe-2.0-Nano-coreml/resolve/main/cohere-transcribe-2.0-nano-Q8_0-decoder.gguf",
+    path: "cohere-transcribe-2.0-nano-Q8_0-decoder.gguf",
+    size_bytes: Some(145_152_160),
+    sha256: Some("2b1d7de903b7651e1f35addb83fecd6564c756d54d96aa2f4b623de532fa94d7"),
 };
 
 // Pinned to a commit, so files pushed to the repo later never break a released
@@ -330,6 +346,27 @@ const TRANSCRIBE_ANE_ENCODERS: &[TranscribeAneEncoder] = &[
         size_bytes: ANE_QWEN3_ASR_0_6B_ZIP_BYTES,
         sha256: ANE_QWEN3_ASR_0_6B_ZIP_SHA256,
         unpacked_bytes: None,
+    },
+    // int8; the macOS 15 build adds 15.04 s and 10.24 s functions for short audio.
+    TranscribeAneEncoder {
+        model: "cohere_transcribe_2_nano",
+        replacement_files: Some(&[COHERE_NANO_DECODER_FILE]),
+        min_macos: 15,
+        dir_name: "cohere-transcribe-2.0-nano-Q8_0-encoder.mlmodelc",
+        url: "https://huggingface.co/Glimpse-Dictation/Cohere-Transcribe-2.0-Nano-coreml/resolve/main/cohere-transcribe-2.0-nano-Q8_0-encoder-mf3.mlmodelc.zip",
+        size_bytes: 327_691_420,
+        sha256: "369f26b3fd41b1e53ff7cec4192d21c26304a6355d319f3f0b52ca51a2ea3e95",
+        unpacked_bytes: Some(361_974_166),
+    },
+    TranscribeAneEncoder {
+        model: "cohere_transcribe_2_nano",
+        replacement_files: Some(&[COHERE_NANO_DECODER_FILE]),
+        min_macos: 14,
+        dir_name: "cohere-transcribe-2.0-nano-Q8_0-encoder.mlmodelc",
+        url: "https://huggingface.co/Glimpse-Dictation/Cohere-Transcribe-2.0-Nano-coreml/resolve/main/cohere-transcribe-2.0-nano-Q8_0-encoder-macos14.mlmodelc.zip",
+        size_bytes: 327_529_044,
+        sha256: "fd459b2ee967a8d14060ed45ca416b430c03d517ca03742a174b1f31360e905f",
+        unpacked_bytes: Some(360_216_286),
     },
     // Unified models keep the full GGUF: live streaming still runs its ggml encoder.
     TranscribeAneEncoder {
@@ -776,6 +813,19 @@ const MODEL_MANIFESTS: &[LocalModelManifest] = &[
         languages: Languages::ParakeetV3,
         variant: "Q8_0",
         files: PARAKEET_ULTRA_GGUF_FILES,
+        capabilities: &[MODEL_CAPABILITY_DICTIONARY, MODEL_CAPABILITY_TIMESTAMPS],
+    },
+    LocalModelManifest {
+        id: "cohere_transcribe_2_nano",
+        family: "cohere-transcribe-2.0-nano",
+        label: "Cohere Transcribe 2 Nano",
+        description: "Fast multilingual transcription in 14 languages.",
+        tags: &["Multilingual", "Fast"],
+        category: "experimental",
+        engine: LocalModelEngine::Transcribe,
+        languages: Languages::Cohere,
+        variant: "Q8_0",
+        files: COHERE_NANO_GGUF_FILES,
         capabilities: &[MODEL_CAPABILITY_DICTIONARY, MODEL_CAPABILITY_TIMESTAMPS],
     },
     #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
@@ -1518,6 +1568,7 @@ fn supported_languages(manifest: &LocalModelManifest) -> Vec<SupportedLanguageIn
         Languages::Nemotron35 => nemotron_35_supported_languages(),
         Languages::Qwen3 => qwen3_asr_supported_languages(),
         Languages::Whisper => whisper_supported_languages(),
+        Languages::Cohere => cohere_transcribe_supported_languages(),
         Languages::Apple => apple_supported_languages(),
     }
 }
