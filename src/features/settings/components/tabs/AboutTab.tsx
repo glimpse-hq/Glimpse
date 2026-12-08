@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCopyToClipboard } from "../../../../shared/hooks/useCopyToClipboard";
 import { invoke } from "@tauri-apps/api/core";
 import { open, save } from "@tauri-apps/plugin-dialog";
@@ -13,7 +13,6 @@ import {
   FileText,
   GithubLogo,
   Question as HelpCircle,
-  Info,
   CircleNotch as Loader2,
 } from "@phosphor-icons/react";
 import {
@@ -35,9 +34,9 @@ const SUPPORT_ACTION_ICON_CLASS =
 const SUPPORT_ACTION_LABEL_CLASS =
   "flex items-center gap-0.5 ui-text-micro leading-none text-[var(--color-text-secondary)] transition-colors duration-150 group-hover:text-[var(--color-text-primary)]";
 const INLINE_HOLD_CLASS =
-  "-ms-2 inline-flex h-7 shrink-0 items-center justify-center rounded-md px-2 ui-text-button-sm outline-none transition-colors hover:bg-surface-elevated/60 focus-visible:ring-2 focus-visible:ring-border-hover disabled:pointer-events-none disabled:opacity-60";
+  "-me-2 inline-flex h-7 shrink-0 items-center justify-center rounded-md px-2 ui-text-button-sm outline-none transition-colors hover:bg-surface-elevated/60 focus-visible:ring-2 focus-visible:ring-border-hover disabled:pointer-events-none disabled:opacity-60";
 const MANAGEMENT_ACTION_CLASS =
-  "relative -ms-2 inline-flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-md px-2 ui-text-button-sm ui-color-secondary outline-none transition-colors hover:bg-surface-elevated/60 hover:text-content-primary focus-visible:ring-2 focus-visible:ring-border-hover disabled:pointer-events-none disabled:opacity-60";
+  "relative -me-2 inline-flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-md px-2 ui-text-button-sm ui-color-secondary outline-none transition-colors hover:bg-surface-elevated/60 hover:text-content-primary focus-visible:ring-2 focus-visible:ring-border-hover disabled:pointer-events-none disabled:opacity-60";
 import ToggleSwitch from "../../../../shared/ui/ToggleSwitch";
 import SectionLabel from "../../../../shared/ui/SectionLabel";
 import SettingCard from "../../../../shared/ui/SettingCard";
@@ -83,7 +82,6 @@ const AboutTab = ({
     setWhatsNewOpen(false);
   }, [active]);
 
-  const cliInfoId = useId();
   const { copied: supportEmailCopied, copy } = useCopyToClipboard(2000);
 
   const [exportMenu, setExportMenu] = useState<
@@ -219,30 +217,6 @@ const AboutTab = ({
   const cliInstallLocked = !licenseGateActive && !cliInstalled;
   const cliInstallPath =
     cliInstallStatus?.installPath ?? "~/.local/bin/glimpse";
-  const cliInfo = cliUnavailable
-    ? t({
-        id: "settings.about.cli.unavailable_info",
-        message: "This build does not include the command line helper.",
-      })
-    : cliInstalled && !cliManagedByApp
-      ? t({
-          id: "settings.about.cli.externally_managed_info",
-          message: `The glimpse command is installed at ${cliInstallPath} and managed outside Glimpse. Use its package manager to update or remove it.`,
-        })
-      : cliInstalled
-        ? t({
-            id: "settings.about.cli.installed_info",
-            message: `The glimpse command is installed at ${cliInstallPath}. Use it from Terminal, scripts, or automation tools to call Glimpse without opening the app UI.`,
-          })
-        : cliInstallStatus && !cliInstallStatus.pathInShell
-          ? t({
-              id: "settings.about.cli.path_missing_info",
-              message: `Installs ${cliInstallStatus.command} to ${cliInstallPath}. That folder is not currently on your shell PATH, so you may need to call it by full path or update your shell profile.`,
-            })
-          : t({
-              id: "settings.about.cli.default_info",
-              message: `Installs the ${cliInstallStatus?.command ?? "glimpse"} command for Terminal, scripts, and automation tools. Use it when you want to call Glimpse programmatically without opening the app UI.`,
-            });
   const cliSubtitle = cliUnavailable
     ? t({
         id: "settings.about.cli.unavailable_subtitle",
@@ -253,15 +227,25 @@ const AboutTab = ({
           id: "settings.about.cli.locked_subtitle.v4",
           message: "Needs a purchased Glimpse license",
         })
-      : cliInstalled
+      : cliInstalled && !cliManagedByApp
         ? t({
-            id: "settings.about.cli.installed_subtitle",
-            message: `Installed at ${cliInstallPath}`,
+            id: "settings.about.cli.external_subtitle",
+            message: `Installed at ${cliInstallPath} by another tool`,
           })
-        : t({
-            id: "settings.about.cli.default_subtitle",
-            message: "Use Glimpse from Terminal or scripts",
-          });
+        : cliInstalled
+          ? t({
+              id: "settings.about.cli.installed_subtitle",
+              message: `Installed at ${cliInstallPath}`,
+            })
+          : cliInstallStatus && !cliInstallStatus.pathInShell
+            ? t({
+                id: "settings.about.cli.path_missing_subtitle",
+                message: `Installs to ${cliInstallPath}, which isn't on your PATH`,
+              })
+            : t({
+                id: "settings.about.cli.default_subtitle",
+                message: "Use Glimpse from Terminal or scripts",
+              });
   const storageBreakdown = [
     {
       label: t({
@@ -507,408 +491,364 @@ const AboutTab = ({
         </div>
       </section>
 
-      <section className="grid grid-cols-2 items-stretch gap-4">
-        <div className="flex flex-col space-y-2">
-          <SectionLabel className="shrink-0">
-            {t({
-              id: "settings.about.data",
-              message: "Data",
+      <section className="grid grid-cols-2 gap-x-4 gap-y-2">
+        <SectionLabel>
+          {t({
+            id: "settings.about.data",
+            message: "Data",
+          })}
+        </SectionLabel>
+        <SectionLabel>
+          {t({
+            id: "settings.about.setup",
+            message: "Setup",
+          })}
+        </SectionLabel>
+
+        <SettingCard>
+          <SettingRow
+            title={t({
+              id: "settings.about.data.export_transcripts",
+              message: "Export transcripts",
             })}
-          </SectionLabel>
-
-          <SettingCard flush className="flex flex-1 flex-col">
-            <SettingRow
-              className="min-h-[88px] flex-1 px-3.5 py-2.5"
-              title={t({
-                id: "settings.about.data.export_transcripts",
-                message: "Export transcripts",
-              })}
-              description={t({
-                id: "settings.about.data.export_transcripts_description",
-                message: "Your dictations and Library, as one file",
-              })}
-              footer={
-                <div className="relative" ref={exportConfigRef}>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setExportMenu((menu) =>
-                        menu === "closed" ? "formats" : "closed",
-                      )
-                    }
-                    disabled={exportBusy}
-                    className={MANAGEMENT_ACTION_CLASS}
-                  >
-                    {exportBusy && (
-                      <Loader2 size={10} className="animate-spin" />
-                    )}
-                    <span>
-                      {t({
-                        id: "settings.about.data.export_action",
-                        message: "Export",
-                      })}
-                    </span>
-                  </button>
-
-                  <AnimatePresence>
-                    {exportMenu === "formats" && (
-                      <motion.div
-                        key="formats"
-                        initial={{ opacity: 0, x: -4 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: -4 }}
-                        transition={{ duration: 0.15 }}
-                        className="ui-surface-menu absolute start-full top-0 z-20 ms-2 w-56 py-1"
-                      >
-                        {(
-                          [
-                            [
-                              "txt",
-                              t({
-                                id: "settings.about.data.format_txt",
-                                message: "Text",
-                              }),
-                            ],
-                            [
-                              "csv",
-                              t({
-                                id: "settings.about.data.format_csv",
-                                message: "Spreadsheet (CSV)",
-                              }),
-                            ],
-                            [
-                              "json",
-                              t({
-                                id: "settings.about.data.format_json",
-                                message: "JSON",
-                              }),
-                            ],
-                          ] as const
-                        ).map(([format, label]) => (
-                          <button
-                            key={format}
-                            type="button"
-                            onClick={() => {
-                              void handleExportTranscripts(format);
-                            }}
-                            className="flex h-8 w-full items-center px-3 text-start ui-text-meta ui-color-primary transition-colors hover:bg-[var(--surface-interactive)]"
-                          >
-                            {label}
-                          </button>
-                        ))}
-                        <div className="my-1 border-t border-border-primary/60" />
-                        <button
-                          type="button"
-                          onClick={() => setExportMenu("dataset")}
-                          disabled={!pairCount}
-                          className="flex w-full flex-col items-start px-3 py-1.5 text-start transition-colors hover:bg-[var(--surface-interactive)] disabled:opacity-50"
-                        >
-                          <span className="ui-text-meta ui-color-primary">
-                            {t({
-                              id: "settings.about.data.format_dataset",
-                              message: "Training dataset…",
-                            })}
-                          </span>
-                          <span className="ui-text-micro ui-color-muted">
-                            {datasetSubtitle}
-                          </span>
-                        </button>
-                      </motion.div>
-                    )}
-                    {exportMenu === "dataset" && (
-                      <motion.div
-                        key="dataset"
-                        initial={{ opacity: 0, x: -4 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: -4 }}
-                        transition={{ duration: 0.15 }}
-                        className="ui-surface-menu absolute start-full top-0 z-20 ms-2 w-52"
-                      >
-                        <div className="space-y-3 p-3">
-                          <div className="flex items-start justify-between gap-3">
-                            <span className="min-w-0">
-                              <span className="block ui-text-meta ui-color-primary">
-                                {t({
-                                  id: "settings.about.data.include_timestamps",
-                                  message: "Timestamps",
-                                })}
-                              </span>
-                              <span className="block ui-text-micro ui-color-muted">
-                                {t({
-                                  id: "settings.about.data.include_timestamps_hint",
-                                  message: "Segment start and end times",
-                                })}
-                              </span>
-                            </span>
-                            <ToggleSwitch
-                              enabled={exportOptions.includeTimestamps}
-                              onToggle={() =>
-                                toggleExportOption("includeTimestamps")
-                              }
-                              size="xs"
-                              ariaLabel={t({
-                                id: "settings.about.data.include_timestamps_aria",
-                                message: "Include timestamps in the export",
-                              })}
-                            />
-                          </div>
-
-                          <div className="flex items-start justify-between gap-3">
-                            <span className="min-w-0">
-                              <span className="block ui-text-meta ui-color-primary">
-                                {t({
-                                  id: "settings.about.data.verbatim_text",
-                                  message: "Original text",
-                                })}
-                              </span>
-                              <span className="block ui-text-micro ui-color-muted">
-                                {t({
-                                  id: "settings.about.data.verbatim_text_hint",
-                                  message: "Transcripts before cleanup",
-                                })}
-                              </span>
-                            </span>
-                            <ToggleSwitch
-                              enabled={exportOptions.verbatimText}
-                              onToggle={() =>
-                                toggleExportOption("verbatimText")
-                              }
-                              size="xs"
-                              ariaLabel={t({
-                                id: "settings.about.data.verbatim_text_aria",
-                                message:
-                                  "Use the original transcripts before cleanup",
-                              })}
-                            />
-                          </div>
-
-                          <div className="flex items-start justify-between gap-3">
-                            <span className="min-w-0">
-                              <span className="block ui-text-meta ui-color-primary">
-                                {t({
-                                  id: "settings.about.data.skip_short",
-                                  message: "Skip short clips",
-                                })}
-                              </span>
-                              <span className="block ui-text-micro ui-color-muted">
-                                {t({
-                                  id: "settings.about.data.skip_short_hint",
-                                  message: "Leaves out clips under a second",
-                                })}
-                              </span>
-                            </span>
-                            <ToggleSwitch
-                              enabled={exportOptions.skipShortClips}
-                              onToggle={() =>
-                                toggleExportOption("skipShortClips")
-                              }
-                              size="xs"
-                              ariaLabel={t({
-                                id: "settings.about.data.skip_short_aria",
-                                message: "Skip clips shorter than one second",
-                              })}
-                            />
-                          </div>
-                        </div>
-
-                        <div className="border-t border-border-primary/60" />
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            void handleExportDataset();
-                          }}
-                          className="flex h-8 w-full items-center justify-center ui-text-button-sm ui-color-secondary transition-colors hover:bg-[var(--surface-interactive)] hover:text-content-primary"
-                        >
-                          {t({
-                            id: "settings.about.data.export_confirm",
-                            message: "Export…",
-                          })}
-                        </button>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              }
-            />
-
-            <div className="ms-[44px] shrink-0 border-t border-border-primary/60" />
-
-            <SettingRow
-              className="min-h-[88px] flex-1 px-3.5 py-2.5"
-              title={t({
-                id: "settings.about.data.delete_all",
-                message: "Delete all data",
-              })}
-              description={t({
-                id: "settings.about.data.delete_all_description",
-                message:
-                  "Removes recordings, transcripts, models, and settings, then quits",
-              })}
-              footer={
-                <HoldButton
-                  onConfirm={() => {
-                    void handleDeleteAllData();
-                  }}
-                  disabled={deletingData}
-                  busy={deletingData}
-                  label={t({
-                    id: "settings.about.data.hold_to_delete",
-                    message: "Hold to delete",
-                  })}
-                  busyLabel={t({
-                    id: "settings.about.data.deleting",
-                    message: "Deleting…",
-                  })}
-                  ariaLabel={t({
-                    id: "settings.about.data.delete_all_aria",
-                    message:
-                      "Delete all data. Hold for ten seconds to confirm.",
-                  })}
-                  holdMs={10000}
-                  className={`${INLINE_HOLD_CLASS} ui-color-error`}
-                  fillClassName="bg-red-500/20"
-                />
-              }
-            />
-          </SettingCard>
-
-          {dataError ? (
-            <p className="break-words [overflow-wrap:anywhere] px-1 ui-text-micro ui-color-error">
-              {dataError}
-            </p>
-          ) : null}
-        </div>
-
-        <div className="flex flex-col space-y-2">
-          <SectionLabel className="shrink-0">
-            {t({
-              id: "settings.about.setup",
-              message: "Setup",
+            description={t({
+              id: "settings.about.data.export_transcripts_description",
+              message: "Your dictations and Library, as one file",
             })}
-          </SectionLabel>
-
-          <SettingCard flush className="flex flex-1 flex-col">
-            <SettingRow
-              className="min-h-[88px] flex-1 px-3.5 py-2.5"
-              title={
-                <div className="flex min-w-0 items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      void openUrl(CLI_WIKI_URL);
-                    }}
-                    aria-label={t({
-                      id: "settings.about.command_line.open_wiki_aria",
-                      message: "Open the command line documentation",
-                    })}
-                    className="inline-flex min-w-0 items-center gap-1 ui-text-label-strong ui-color-primary transition-colors hover:text-content-secondary outline-none focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-border-hover"
-                  >
-                    <span className="min-w-0 break-words">
-                      {t({
-                        id: "settings.about.command_line",
-                        message: "Command line",
-                      })}
-                    </span>
-                    <ArrowUpRight
-                      size={12}
-                      strokeWidth={2}
-                      aria-hidden="true"
-                      className="shrink-0 ui-color-muted"
-                    />
-                  </button>
-                  <div className="relative group shrink-0">
-                    <button
-                      type="button"
-                      className="flex size-4 items-center justify-center rounded-sm ui-color-muted transition-colors hover:ui-color-secondary focus-visible:ui-color-secondary"
-                      aria-describedby={cliInfoId}
-                      aria-label={t({
-                        id: "settings.about.command_line.info_aria",
-                        message: "More information about command line tools",
-                      })}
-                    >
-                      <Info size={10} aria-hidden="true" />
-                    </button>
-                    <div className="absolute left-1/2 bottom-full z-20 mb-1 hidden -translate-x-1/2 group-hover:block group-focus-within:block">
-                      <div
-                        id={cliInfoId}
-                        role="tooltip"
-                        className="w-56 rounded-lg border border-border-secondary bg-surface-overlay px-2.5 py-1.5 ui-text-micro ui-color-secondary shadow-lg leading-tight"
-                      >
-                        {cliInfo}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              }
-              description={cliSubtitle}
-              footer={
+            control={
+              <div className="relative" ref={exportConfigRef}>
                 <button
                   type="button"
-                  onClick={() => void handleCliAction()}
-                  disabled={
-                    cliInstallBusy ||
-                    (cliInstalled && !cliManagedByApp) ||
-                    (!cliInstalled && (cliUnavailable || !licenseGateActive))
+                  onClick={() =>
+                    setExportMenu((menu) =>
+                      menu === "closed" ? "formats" : "closed",
+                    )
                   }
+                  disabled={exportBusy}
                   className={MANAGEMENT_ACTION_CLASS}
                 >
-                  {cliInstallBusy && (
-                    <Loader2 size={10} className="animate-spin" />
-                  )}
+                  {exportBusy && <Loader2 size={10} className="animate-spin" />}
                   <span>
-                    {cliInstalled && cliManagedByApp
-                      ? t({
-                          id: "settings.about.uninstall_cli",
-                          message: "Uninstall",
-                        })
-                      : cliInstalled
-                        ? t({
-                            id: "settings.about.cli.installed_action",
-                            message: "Installed",
-                          })
-                        : t({
-                            id: "settings.about.install_cli",
-                            message: "Install CLI",
-                          })}
+                    {t({
+                      id: "settings.about.data.export_action",
+                      message: "Export",
+                    })}
                   </span>
                 </button>
-              }
-            />
 
-            <div className="ms-[44px] shrink-0 border-t border-border-primary/60" />
+                <AnimatePresence>
+                  {exportMenu === "formats" && (
+                    <motion.div
+                      key="formats"
+                      initial={{ opacity: 0, x: -4 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -4 }}
+                      transition={{ duration: 0.15 }}
+                      className="ui-surface-menu absolute start-full top-0 z-20 ms-4 w-56 py-1"
+                    >
+                      {(
+                        [
+                          [
+                            "txt",
+                            t({
+                              id: "settings.about.data.format_txt",
+                              message: "Text",
+                            }),
+                          ],
+                          [
+                            "csv",
+                            t({
+                              id: "settings.about.data.format_csv",
+                              message: "Spreadsheet (CSV)",
+                            }),
+                          ],
+                          [
+                            "json",
+                            t({
+                              id: "settings.about.data.format_json",
+                              message: "JSON",
+                            }),
+                          ],
+                        ] as const
+                      ).map(([format, label]) => (
+                        <button
+                          key={format}
+                          type="button"
+                          onClick={() => {
+                            void handleExportTranscripts(format);
+                          }}
+                          className="flex h-8 w-full items-center px-3 text-start ui-text-meta ui-color-primary transition-colors hover:bg-[var(--surface-interactive)]"
+                        >
+                          {label}
+                        </button>
+                      ))}
+                      <div className="my-1 border-t border-border-primary/60" />
+                      <button
+                        type="button"
+                        onClick={() => setExportMenu("dataset")}
+                        disabled={!pairCount}
+                        className="flex w-full flex-col items-start px-3 py-1.5 text-start transition-colors hover:bg-[var(--surface-interactive)] disabled:opacity-50"
+                      >
+                        <span className="ui-text-meta ui-color-primary">
+                          {t({
+                            id: "settings.about.data.format_dataset",
+                            message: "Training dataset…",
+                          })}
+                        </span>
+                        <span className="ui-text-micro ui-color-muted">
+                          {datasetSubtitle}
+                        </span>
+                      </button>
+                    </motion.div>
+                  )}
+                  {exportMenu === "dataset" && (
+                    <motion.div
+                      key="dataset"
+                      initial={{ opacity: 0, x: -4 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -4 }}
+                      transition={{ duration: 0.15 }}
+                      className="ui-surface-menu absolute start-full top-0 z-20 ms-4 w-52"
+                    >
+                      <div className="space-y-3 p-3">
+                        <div className="flex items-start justify-between gap-3">
+                          <span className="min-w-0">
+                            <span className="block ui-text-meta ui-color-primary">
+                              {t({
+                                id: "settings.about.data.include_timestamps",
+                                message: "Timestamps",
+                              })}
+                            </span>
+                            <span className="block ui-text-micro ui-color-muted">
+                              {t({
+                                id: "settings.about.data.include_timestamps_hint",
+                                message: "Segment start and end times",
+                              })}
+                            </span>
+                          </span>
+                          <ToggleSwitch
+                            enabled={exportOptions.includeTimestamps}
+                            onToggle={() =>
+                              toggleExportOption("includeTimestamps")
+                            }
+                            size="xs"
+                            ariaLabel={t({
+                              id: "settings.about.data.include_timestamps_aria",
+                              message: "Include timestamps in the export",
+                            })}
+                          />
+                        </div>
 
-            <SettingRow
-              className="min-h-[88px] flex-1 px-3.5 py-2.5"
-              title={t({
-                id: "settings.about.restart_onboarding",
-                message: "Restart onboarding",
-              })}
-              description={t({
-                id: "settings.about.restart_onboarding_description",
-                message: "Runs setup again",
-              })}
-              footer={
-                <HoldButton
-                  onConfirm={() => {
-                    void handleResetOnboarding();
+                        <div className="flex items-start justify-between gap-3">
+                          <span className="min-w-0">
+                            <span className="block ui-text-meta ui-color-primary">
+                              {t({
+                                id: "settings.about.data.verbatim_text",
+                                message: "Original text",
+                              })}
+                            </span>
+                            <span className="block ui-text-micro ui-color-muted">
+                              {t({
+                                id: "settings.about.data.verbatim_text_hint",
+                                message: "Transcripts before cleanup",
+                              })}
+                            </span>
+                          </span>
+                          <ToggleSwitch
+                            enabled={exportOptions.verbatimText}
+                            onToggle={() => toggleExportOption("verbatimText")}
+                            size="xs"
+                            ariaLabel={t({
+                              id: "settings.about.data.verbatim_text_aria",
+                              message:
+                                "Use the original transcripts before cleanup",
+                            })}
+                          />
+                        </div>
+
+                        <div className="flex items-start justify-between gap-3">
+                          <span className="min-w-0">
+                            <span className="block ui-text-meta ui-color-primary">
+                              {t({
+                                id: "settings.about.data.skip_short",
+                                message: "Skip short clips",
+                              })}
+                            </span>
+                            <span className="block ui-text-micro ui-color-muted">
+                              {t({
+                                id: "settings.about.data.skip_short_hint",
+                                message: "Leaves out clips under a second",
+                              })}
+                            </span>
+                          </span>
+                          <ToggleSwitch
+                            enabled={exportOptions.skipShortClips}
+                            onToggle={() =>
+                              toggleExportOption("skipShortClips")
+                            }
+                            size="xs"
+                            ariaLabel={t({
+                              id: "settings.about.data.skip_short_aria",
+                              message: "Skip clips shorter than one second",
+                            })}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="border-t border-border-primary/60" />
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void handleExportDataset();
+                        }}
+                        className="flex h-8 w-full items-center justify-center ui-text-button-sm ui-color-secondary transition-colors hover:bg-[var(--surface-interactive)] hover:text-content-primary"
+                      >
+                        {t({
+                          id: "settings.about.data.export_confirm",
+                          message: "Export…",
+                        })}
+                      </button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            }
+          />
+        </SettingCard>
+
+        <SettingCard>
+          <SettingRow
+            title={t({
+              id: "settings.about.command_line",
+              message: "Command line",
+            })}
+            description={
+              <span className="[overflow-wrap:anywhere]">
+                {cliSubtitle}{" "}
+                <button
+                  type="button"
+                  onClick={() => {
+                    void openUrl(CLI_WIKI_URL);
                   }}
-                  label={t({
-                    id: "settings.about.data.hold_to_restart",
-                    message: "Hold to restart",
+                  className="ui-color-muted underline transition-colors hover:text-content-secondary"
+                >
+                  {t({
+                    id: "settings.about.command_line.docs",
+                    message: "Docs",
                   })}
-                  ariaLabel={t({
-                    id: "settings.about.restart_onboarding_hold_aria",
-                    message: "Restart Onboarding. Hold to confirm.",
-                  })}
-                  holdMs={2000}
-                  className={`${INLINE_HOLD_CLASS} ui-color-secondary`}
-                  fillClassName="bg-[var(--color-accent-20)]"
-                />
-              }
-            />
-          </SettingCard>
-        </div>
+                </button>
+              </span>
+            }
+            control={
+              <button
+                type="button"
+                onClick={() => void handleCliAction()}
+                disabled={
+                  cliInstallBusy ||
+                  (cliInstalled && !cliManagedByApp) ||
+                  (!cliInstalled && (cliUnavailable || !licenseGateActive))
+                }
+                className={MANAGEMENT_ACTION_CLASS}
+              >
+                {cliInstallBusy && (
+                  <Loader2 size={10} className="animate-spin" />
+                )}
+                <span>
+                  {cliInstalled && cliManagedByApp
+                    ? t({
+                        id: "settings.about.uninstall_cli",
+                        message: "Uninstall",
+                      })
+                    : cliInstalled
+                      ? t({
+                          id: "settings.about.cli.installed_action",
+                          message: "Installed",
+                        })
+                      : t({
+                          id: "settings.about.install_cli",
+                          message: "Install CLI",
+                        })}
+                </span>
+              </button>
+            }
+          />
+        </SettingCard>
+
+        <SettingCard>
+          <SettingRow
+            title={t({
+              id: "settings.about.data.delete_all",
+              message: "Delete all data",
+            })}
+            description={t({
+              id: "settings.about.data.delete_all_description",
+              message:
+                "Removes recordings, transcripts, models, and settings, then quits",
+            })}
+            control={
+              <HoldButton
+                onConfirm={() => {
+                  void handleDeleteAllData();
+                }}
+                disabled={deletingData}
+                busy={deletingData}
+                label={t({
+                  id: "settings.about.data.hold_to_delete",
+                  message: "Hold to delete",
+                })}
+                busyLabel={t({
+                  id: "settings.about.data.deleting",
+                  message: "Deleting…",
+                })}
+                ariaLabel={t({
+                  id: "settings.about.data.delete_all_aria",
+                  message: "Delete all data. Hold for ten seconds to confirm.",
+                })}
+                holdMs={10000}
+                className={`${INLINE_HOLD_CLASS} ui-color-error`}
+                fillClassName="bg-red-500/20"
+              />
+            }
+          />
+        </SettingCard>
+
+        <SettingCard>
+          <SettingRow
+            title={t({
+              id: "settings.about.restart_onboarding",
+              message: "Restart onboarding",
+            })}
+            description={t({
+              id: "settings.about.restart_onboarding_description",
+              message: "Runs setup again",
+            })}
+            control={
+              <HoldButton
+                onConfirm={() => {
+                  void handleResetOnboarding();
+                }}
+                label={t({
+                  id: "settings.about.data.hold_to_restart",
+                  message: "Hold to restart",
+                })}
+                ariaLabel={t({
+                  id: "settings.about.restart_onboarding_hold_aria",
+                  message: "Restart Onboarding. Hold to confirm.",
+                })}
+                holdMs={2000}
+                className={`${INLINE_HOLD_CLASS} ui-color-secondary`}
+                fillClassName="bg-[var(--color-accent-20)]"
+              />
+            }
+          />
+        </SettingCard>
+
+        {dataError ? (
+          <p className="col-start-1 break-words [overflow-wrap:anywhere] px-1 ui-text-micro ui-color-error">
+            {dataError}
+          </p>
+        ) : null}
       </section>
 
       {active && (

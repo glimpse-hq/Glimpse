@@ -5,6 +5,22 @@ const ITEMS = ["menuitem", "menuitemcheckbox", "menuitemradio", "option"]
   .map((role) => `[role="${role}"]:not([disabled])`)
   .join(", ");
 
+// WebKit shows focus moved by script as keyboard focus, which would paint the
+// first item as if hovered after a click, so a click only focuses text fields.
+let lastInputWasPointer = false;
+if (typeof document !== "undefined") {
+  document.addEventListener(
+    "pointerdown",
+    () => (lastInputWasPointer = true),
+    true,
+  );
+  document.addEventListener(
+    "keydown",
+    () => (lastInputWasPointer = false),
+    true,
+  );
+}
+
 const isEditable = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   target.closest("input, textarea, [contenteditable='true']") !== null;
@@ -41,6 +57,7 @@ export function useMenuKeyboard<T extends HTMLElement>(
         root.querySelector<HTMLElement>('[aria-selected="true"]') ??
         root.querySelector<HTMLElement>(ITEMS) ??
         focusableIn(root)[0];
+      if (lastInputWasPointer && !isEditable(first ?? null)) return;
       first?.focus({ preventScroll: true });
     });
 
@@ -49,6 +66,11 @@ export function useMenuKeyboard<T extends HTMLElement>(
       if (!root || event.defaultPrevented || !layer.isTop()) return;
       const inside = root.contains(event.target as Node);
       const items = Array.from(root.querySelectorAll<HTMLElement>(ITEMS));
+      // A click-opened menu keeps focus outside, so Tab moves on and closes it.
+      if (event.key === "Tab" && !inside && items.length > 0) {
+        closeRef.current();
+        return;
+      }
       const tabOut = event.key === "Tab" && inside && items.length > 0;
       if (event.key === "Escape" || tabOut) {
         event.preventDefault();
@@ -57,8 +79,9 @@ export function useMenuKeyboard<T extends HTMLElement>(
         if (opener?.isConnected) opener.focus({ preventScroll: true });
         return;
       }
-      if (!inside || items.length === 0) return;
+      if (items.length === 0) return;
       const arrow = event.key === "ArrowDown" || event.key === "ArrowUp";
+      if (!inside && !arrow) return;
       if (isEditable(event.target) && !arrow) return;
       if (event.target instanceof HTMLTextAreaElement) return;
       const index = items.indexOf(document.activeElement as HTMLElement);
