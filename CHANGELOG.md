@@ -1,3 +1,10 @@
+1.5.2
+
+### Improvements
+
+- Glimpse C1 cleans up your dictation 2.5 to 3.5 times faster on Intel Iris Xe graphics.
+- If your computer's graphics are too slow for Glimpse C1 to run on its own, you can still choose it in Settings › Models.
+
 1.5.1
 
 ### New Features
@@ -8,7 +15,6 @@
 ### Improvements
 
 - Adding a shortcut in Settings pulls the plus button down and opens the new row in its place.
-- If your computer's graphics are too slow for Glimpse C1 to run on its own, you can still choose it in Settings › Models.
 
 ### Fixes
 
