@@ -15,11 +15,6 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/shared/lib/modelDescriptionStrings.ts
-msgid "Fast multilingual transcription in 14 languages."
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/shared/lib/modelDescriptionStrings.ts
 msgid "Multilingual Parakeet TDT V3 on CPU or GPU, with optional Neural Engine acceleration on Apple Silicon."
 msgstr "Parakeet TDT V3 multilingue sur CPU ou GPU, avec accélération facultative par le Neural Engine sur Apple Silicon."
 
@@ -47,6 +42,11 @@ msgstr "Qwen3-ASR multilingue, avec accélération facultative par le Neural Eng
 #: src/shared/lib/modelDescriptionStrings.ts
 msgid "Fast multilingual transcription with streaming support."
 msgstr "Transcription multilingue rapide avec texte en direct."
+
+#. js-lingui-explicit-id
+#: src/shared/lib/modelDescriptionStrings.ts
+msgid "Fast multilingual transcription in 14 languages."
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/shared/lib/modelDescriptionStrings.ts
@@ -1919,6 +1919,43 @@ msgstr "Modèle Whisper local, multilingue, avec prise en charge du dictionnaire
 #: src/shared/lib/nativeMenuStrings.ts
 #~ msgid "native.toast.update_available"
 #~ msgstr "Mise à jour disponible."
+
+#. placeholder {0}: cliInstallStatus.command
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/AboutTab.tsx
+#~ msgid "settings.about.cli.path_missing_info"
+#~ msgstr "Installe {0} dans {cliInstallPath}. Ce dossier ne figure pas actuellement dans votre PATH shell ; vous devrez peut-être l'appeler par son chemin complet ou mettre à jour votre profil shell."
+
+#. placeholder {0}: cliInstallStatus?.command ?? "glimpse"
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/AboutTab.tsx
+#~ msgid "settings.about.cli.default_info"
+#~ msgstr "Installe la commande {0} pour le Terminal, les scripts et les outils d'automatisation. Utilisez-la pour appeler Glimpse par programmation sans ouvrir l'interface de l'app."
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/AboutTab.tsx
+#~ msgid "settings.about.command_line.info_aria"
+#~ msgstr "Plus d'informations sur les outils en ligne de commande"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/AboutTab.tsx
+#~ msgid "settings.about.command_line.open_wiki_aria"
+#~ msgstr "Ouvrir la documentation de ligne de commande"
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/AboutTab.tsx
+#~ msgid "settings.about.cli.externally_managed_info"
+#~ msgstr "La commande glimpse est installée à l'emplacement {cliInstallPath} et gérée en dehors de Glimpse. Utilisez son gestionnaire de paquets pour la mettre à jour ou la supprimer."
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/AboutTab.tsx
+#~ msgid "settings.about.cli.installed_info"
+#~ msgstr "La commande glimpse est installée à l'emplacement {cliInstallPath}. Utilisez-la depuis Terminal, des scripts ou des outils d'automatisation pour appeler Glimpse sans ouvrir l'interface de l'app."
+
+#. js-lingui-explicit-id
+#: src/features/settings/components/tabs/AboutTab.tsx
+#~ msgid "settings.about.cli.unavailable_info"
+#~ msgstr "Cette version ne comprend pas l'assistant en ligne de commande."
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/FirstDictationGuide.tsx
@@ -3872,6 +3909,11 @@ msgid "record.warning.dismiss"
 msgstr "Ignorer"
 
 #. js-lingui-explicit-id
+#: src/features/settings/components/tabs/AboutTab.tsx
+msgid "settings.about.command_line.docs"
+msgstr "Documentation"
+
+#. js-lingui-explicit-id
 #: src/features/settings/components/ModelCatalog.tsx
 #: src/features/settings/components/useSpeechModels.tsx
 msgid "model_picker.language_unsupported"
@@ -4761,16 +4803,14 @@ msgid "settings.about.cli.installed_subtitle"
 msgstr "Installé dans {cliInstallPath}"
 
 #. js-lingui-explicit-id
-#. placeholder {0}: cliInstallStatus.command
 #: src/features/settings/components/tabs/AboutTab.tsx
-msgid "settings.about.cli.path_missing_info"
-msgstr "Installe {0} dans {cliInstallPath}. Ce dossier ne figure pas actuellement dans votre PATH shell ; vous devrez peut-être l'appeler par son chemin complet ou mettre à jour votre profil shell."
+msgid "settings.about.cli.external_subtitle"
+msgstr "Installé dans {cliInstallPath} par un autre outil"
 
 #. js-lingui-explicit-id
-#. placeholder {0}: cliInstallStatus?.command ?? "glimpse"
 #: src/features/settings/components/tabs/AboutTab.tsx
-msgid "settings.about.cli.default_info"
-msgstr "Installe la commande {0} pour le Terminal, les scripts et les outils d'automatisation. Utilisez-la pour appeler Glimpse par programmation sans ouvrir l'interface de l'app."
+msgid "settings.about.cli.path_missing_subtitle"
+msgstr "S’installe dans {cliInstallPath}, qui ne figure pas dans le PATH"
 
 #. js-lingui-explicit-id
 #: src/features/personalization/components/PersonalityModal.tsx
@@ -5307,11 +5347,6 @@ msgid "settings.app.analytics.more_info"
 msgstr "Plus d'infos"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/tabs/AboutTab.tsx
-msgid "settings.about.command_line.info_aria"
-msgstr "Plus d'informations sur les outils en ligne de commande"
-
-#. js-lingui-explicit-id
 #: src/features/settings/components/tabs/GeneralTab.tsx
 msgid "settings.general.language_info_aria"
 msgstr "Plus d'informations sur les badges de prise en charge des langues de transcription"
@@ -5846,11 +5881,6 @@ msgstr "Ouvrir les Réglages Système"
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.setup.apps.empty"
 msgstr "Ouvrez l'app que vous souhaitez capturer et elle apparaîtra ici."
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/tabs/AboutTab.tsx
-msgid "settings.about.command_line.open_wiki_aria"
-msgstr "Ouvrir la documentation de ligne de commande"
 
 #. js-lingui-explicit-id
 #: src/features/recording/components/LiveView.tsx
@@ -7473,16 +7503,6 @@ msgid "native.provider.cleanup_language_unsupported"
 msgstr "Le modèle de Nettoyage IA ne prend pas encore en charge cette langue."
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/tabs/AboutTab.tsx
-msgid "settings.about.cli.externally_managed_info"
-msgstr "La commande glimpse est installée à l'emplacement {cliInstallPath} et gérée en dehors de Glimpse. Utilisez son gestionnaire de paquets pour la mettre à jour ou la supprimer."
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/tabs/AboutTab.tsx
-msgid "settings.about.cli.installed_info"
-msgstr "La commande glimpse est installée à l'emplacement {cliInstallPath}. Utilisez-la depuis Terminal, des scripts ou des outils d'automatisation pour appeler Glimpse sans ouvrir l'interface de l'app."
-
-#. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.toast.recording_mic_lost"
 msgstr "Le microphone a cessé de répondre et aucun autre microphone n'a été détecté. Glimpse basculera vers un autre dès qu'il sera connecté."
@@ -7541,11 +7561,6 @@ msgstr "Thème"
 #: src/features/license/components/TrialEndedScreen.tsx
 msgid "trial_ended.free_confirm.removed"
 msgstr "Ces modèles seront supprimés :"
-
-#. js-lingui-explicit-id
-#: src/features/settings/components/tabs/AboutTab.tsx
-msgid "settings.about.cli.unavailable_info"
-msgstr "Cette version ne comprend pas l'assistant en ligne de commande."
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AppTab.tsx
