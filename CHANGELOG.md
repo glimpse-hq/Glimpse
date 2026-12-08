@@ -1,5 +1,9 @@
 1.5.2
 
+### New Features
+
+- Cohere Transcribe 2 Nano, a new experimental model, is more accurate than Parakeet Ultra in German, Greek, Spanish and Dutch, removes filler words as it transcribes and spells your dictionary words.
+
 ### Improvements
 
 - Glimpse C1 cleans up your dictation 2.5 to 3.5 times faster on Intel Iris Xe graphics.

@@ -116,6 +116,10 @@ const QWEN3_ASR_LANGUAGE_CODES: &[&str] = &[
     "tr", "hi", "ms", "nl", "sv", "da", "fi", "pl", "cs", "fil", "fa", "el", "ro", "hu", "mk",
 ];
 
+const COHERE_TRANSCRIBE_LANGUAGE_CODES: &[&str] = &[
+    "ar", "de", "el", "en", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt", "vi", "zh",
+];
+
 const NVIDIA_PARAKEET_V3_LANGUAGE_CODES: &[&str] = &[
     "bg", "hr", "cs", "da", "nl", "en", "et", "fi", "fr", "de", "el", "hu", "it", "lv", "lt", "mt",
     "pl", "pt", "ro", "sk", "sl", "es", "sv", "ru", "uk",
@@ -172,6 +176,10 @@ pub fn whisper_supported_languages() -> Vec<SupportedLanguageInfo> {
 
 pub fn qwen3_asr_supported_languages() -> Vec<SupportedLanguageInfo> {
     supported_languages_for_codes(QWEN3_ASR_LANGUAGE_CODES)
+}
+
+pub fn cohere_transcribe_supported_languages() -> Vec<SupportedLanguageInfo> {
+    supported_languages_for_codes(COHERE_TRANSCRIBE_LANGUAGE_CODES)
 }
 
 pub fn english_supported_languages() -> Vec<SupportedLanguageInfo> {
