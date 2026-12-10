@@ -211,7 +211,7 @@ macro_rules! c1_file {
     ($file:literal, $path:expr, $size_bytes:literal, $sha256:literal) => {
         CatalogFile {
             url: concat!(
-                "https://huggingface.co/Glimpse-Dictation/Glimpse-C1-2B/resolve/5d79ce62394e9ba1b2c0dbe77dd20bd3551daa7a/",
+                "https://huggingface.co/Glimpse-Dictation/Glimpse-C1-2B/resolve/bb3f94ff422d6755c6ec30b20af16763a24956bf/",
                 $file
             ),
             path: $path,
@@ -223,7 +223,7 @@ macro_rules! c1_file {
 
 /// Named after its sha256, so a new adapter is a missing file, which installs
 /// that have the base model fetch at launch (`cleanup_model::update_in_background`).
-pub const CLEANUP_MODEL_ADAPTER: &str = "adapter-51f27691.safetensors";
+pub const CLEANUP_MODEL_ADAPTER: &str = "adapter-267a03ac.safetensors";
 
 const CLEANUP_MODEL_FILES: &[CatalogFile] = &[
     c1_file!(
@@ -248,7 +248,7 @@ const CLEANUP_MODEL_FILES: &[CatalogFile] = &[
         "adapter.safetensors",
         CLEANUP_MODEL_ADAPTER,
         31_293_680,
-        "51f276911c1e318c285d63eb0b90747805a0f2b4b3f7101281543f211b1df154"
+        "267a03aca62a9a17e5b513b5fe7c6f1f5c18f17a33bed8de5bbdee2e8cbb6e08"
     ),
     c1_file!(
         "LICENSE",

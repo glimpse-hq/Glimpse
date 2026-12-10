@@ -1395,18 +1395,18 @@ fn cleanup_result_looks_safe(
     // Model-added transport markup is not dictation, even on short inputs.
     if (candidate.contains("<transcript>") && !source.contains("<transcript>"))
         || (candidate.contains("</transcript>") && !source.contains("</transcript>"))
-        || list_item_count(candidate) < list_item_count(source)
-        || !preserves_writing_systems(source, candidate)
+        || (starts_with_result_label(candidate) && !starts_with_result_label(source))
     {
         return false;
     }
-
-    if starts_with_result_label(candidate) && !starts_with_result_label(source) {
-        return false;
-    }
-    // Edited rules may change wording on purpose, so skip the word-overlap check.
+    // Edited rules may translate, reformat or reword on purpose, so the checks below don't apply.
     if custom_rules {
         return true;
+    }
+    if list_item_count(candidate) < list_item_count(source)
+        || !preserves_writing_systems(source, candidate)
+    {
+        return false;
     }
 
     let Some(max_words) = cleanup_word_limit(source) else {
@@ -1798,6 +1798,8 @@ mod tests {
         ] {
             assert!(!cleanup_result_looks_safe(source, translated, false, false));
             assert!(cleanup_result_looks_safe(source, translated, true, false));
+            // An edited Global rule can ask for a translation.
+            assert!(cleanup_result_looks_safe(source, translated, false, true));
         }
         assert!(preserves_writing_systems(
             "このAPIを確認",
