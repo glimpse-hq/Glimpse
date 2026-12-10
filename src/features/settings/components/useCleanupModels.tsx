@@ -209,7 +209,7 @@ const useCleanupModels = ({
       ? [
           {
             id: "bonsai",
-            name: "Glimpse C1.2 2B",
+            name: "Glimpse C1.3 2B",
             facts:
               cleanupError ??
               cleanupModelBlocker ??

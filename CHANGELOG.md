@@ -6,9 +6,14 @@
 
 ### Improvements
 
+- Glimpse C1.3, a new version of the cleanup model, follows the cleanup rules you write, follows Writing Modes more closely and removes more filler.
 - Glimpse C1 cleans up your dictation 2.5 to 3.5 times faster on Intel Iris Xe graphics.
 - If your computer's graphics are too slow for Glimpse C1 to run on its own, you can still choose it in Settings › Models.
 - Data and Setup in About are separate cards, with each action next to its name. Opening a menu with a click no longer highlights its first item.
+
+### Fixes
+
+- A cleanup rule that translates your dictation into another alphabet, like Russian or Japanese, no longer leaves it uncleaned.
 
 1.5.1
 
