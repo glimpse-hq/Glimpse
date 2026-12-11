@@ -115,10 +115,10 @@ fn shipped_locales(manifest: &std::path::Path) -> Vec<String> {
 /// Compiles the `native.*` messages of every shipped catalog into a Rust table,
 /// so the tray and macOS menu read the same PO files the frontend does.
 fn generate_native_menu_catalog() {
-    let manifest = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let manifest = std::path::PathBuf::from(std::env::var_os("CARGO_MANIFEST_DIR").unwrap());
     let locales_dir = manifest.join("../src/locales");
     println!("cargo:rerun-if-changed=../src/locales");
-    let shipped = shipped_locales(manifest);
+    let shipped = shipped_locales(&manifest);
 
     let mut locales: Vec<(String, Vec<(String, String)>)> = Vec::new();
     if let Ok(dir) = std::fs::read_dir(&locales_dir) {
@@ -205,7 +205,8 @@ fn main() {
         "GLIMPSE_GRANT_PUBLIC_KEY",
     ];
     let mut forwarded = std::collections::HashSet::new();
-    let workspace_env = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../.env");
+    let workspace_env =
+        std::path::PathBuf::from(std::env::var_os("CARGO_MANIFEST_DIR").unwrap()).join("../.env");
     if let Ok(contents) = std::fs::read_to_string(&workspace_env) {
         for line in contents.lines() {
             let line = line.trim();
