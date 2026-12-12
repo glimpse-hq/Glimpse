@@ -51,6 +51,8 @@ export const transcriptionKeys = {
   lists: () => [...transcriptionKeys.all, "list"] as const,
   page: (filter: TranscriptionFilter, page: number) =>
     [...transcriptionKeys.lists(), filter, page] as const,
+  activity: (startMs: number) =>
+    [...transcriptionKeys.all, "activity", startMs] as const,
   today: (dayKey: string) =>
     [...transcriptionKeys.all, "today", dayKey] as const,
 };

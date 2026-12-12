@@ -13,10 +13,16 @@ export type ActivityMode = "daily" | "weekly" | "cumulative";
 
 const ASSUMED_TYPING_WPM = 40;
 
+type DictationActivity = {
+  days: DictationDay[];
+  currentStreak: number;
+  bestStreak: number;
+};
+
 export async function getDictationActivity(
   startMs: number,
-): Promise<DictationDay[]> {
-  return invoke<DictationDay[]>("get_dictation_activity", { startMs });
+): Promise<DictationActivity> {
+  return invoke<DictationActivity>("get_dictation_activity", { startMs });
 }
 
 export function localDayKey(date: Date): string {
@@ -113,23 +119,6 @@ export function activityLevel(words: number, busiest: number): number {
   return 1;
 }
 
-export function currentStreak(days: DictationDay[], today: Date): number {
-  const dictated = new Set(days.filter((d) => d.count > 0).map((d) => d.day));
-  const cursor = new Date(today);
-  cursor.setHours(0, 0, 0, 0);
-
-  if (!dictated.has(localDayKey(cursor))) {
-    cursor.setDate(cursor.getDate() - 1);
-  }
-
-  let streak = 0;
-  while (dictated.has(localDayKey(cursor))) {
-    streak += 1;
-    cursor.setDate(cursor.getDate() - 1);
-  }
-  return streak;
-}
-
 export function speakingWpm(totalWords: number, totalDurationMs: number) {
   const minutes = totalDurationMs / 60000;
   if (minutes <= 0) return 0;
@@ -157,26 +146,4 @@ export function monthLabels(grid: ActivityCell[][]) {
       ? labels.length === 1 || labels[1].column > 1
       : label.column > 0,
   );
-}
-
-export function longestStreak(days: DictationDay[]): number {
-  const dictated = days
-    .filter((day) => day.count > 0)
-    .map((day) => day.day)
-    .sort();
-  let best = 0;
-  let run = 0;
-  let previous: string | null = null;
-  for (const day of dictated) {
-    if (previous) {
-      const cursor = new Date(`${previous}T00:00:00`);
-      cursor.setDate(cursor.getDate() + 1);
-      run = localDayKey(cursor) === day ? run + 1 : 1;
-    } else {
-      run = 1;
-    }
-    best = Math.max(best, run);
-    previous = day;
-  }
-  return best;
 }

@@ -7,14 +7,13 @@ import { ShareNetwork } from "@phosphor-icons/react";
 import SectionLabel from "../../../shared/ui/SectionLabel";
 import ActivityGrid, { type ActivityTarget } from "./ActivityGrid";
 import ShareCardModal from "./ShareCardModal";
+import { transcriptionKeys } from "../../transcriptions/queries";
 import { useDictationStats } from "../queries";
 import {
   activityStart,
   buildActivityGrid,
   buildActivityWeeks,
-  currentStreak,
   getDictationActivity,
-  longestStreak,
   minutesSaved,
   speakingWpm,
   type ActivityMode,
@@ -64,12 +63,12 @@ const DictationStatsPanel = () => {
 
   const { data: totals } = useDictationStats();
   const { data: activity } = useQuery({
-    queryKey: ["dictation-activity", startMs],
+    queryKey: transcriptionKeys.activity(startMs),
     queryFn: () => getDictationActivity(startMs),
     staleTime: 5 * 60 * 1000,
   });
 
-  const days: DictationDay[] = useMemo(() => activity ?? [], [activity]);
+  const days: DictationDay[] = useMemo(() => activity?.days ?? [], [activity]);
   const grid = useMemo(() => buildActivityGrid(days, today), [days, today]);
   const weeks = useMemo(() => buildActivityWeeks(grid), [grid]);
   const busiest = useMemo(
@@ -112,12 +111,12 @@ const DictationStatsPanel = () => {
     },
     {
       key: "streak",
-      value: `${currentStreak(days, today)}`,
+      value: `${activity?.currentStreak ?? 0}`,
       label: t({ id: "settings.stats.streak", message: "Day streak" }),
     },
     {
       key: "best_streak",
-      value: `${longestStreak(days)}`,
+      value: `${activity?.bestStreak ?? 0}`,
       label: t({ id: "settings.stats.best_streak", message: "Best streak" }),
     },
   ];
