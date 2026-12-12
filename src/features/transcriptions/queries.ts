@@ -9,13 +9,9 @@ import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { useLingui } from "@lingui/react/macro";
 import * as transcriptionsApi from "./api";
 import { showErrorToast } from "../../shared/lib/errorToast";
-import type {
-  TranscriptionFilter,
-  TranscriptionPage,
-  TranscriptionRecord,
-} from "../../types";
+import type { TranscriptionFilter, TranscriptionPage } from "../../types";
 
-type CompletePayload = { record?: TranscriptionRecord | null };
+type CompletePayload = { record?: { id: string } | null };
 type ErrorPayload = { stage: string; id?: string };
 
 const PAGE_SIZE = 50;

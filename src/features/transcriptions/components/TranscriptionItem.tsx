@@ -848,7 +848,7 @@ const TranscriptionItem: React.FC<TranscriptionItemProps> = ({
                   {!isEdit &&
                     !isError &&
                     record.llm_cleaned &&
-                    record.raw_text &&
+                    record.has_raw_text &&
                     onUndoLlm &&
                     showLlmButtons &&
                     !isCloudModel && (
@@ -878,7 +878,7 @@ const TranscriptionItem: React.FC<TranscriptionItemProps> = ({
                     (!isEdit &&
                       !isError &&
                       record.llm_cleaned &&
-                      record.raw_text &&
+                      record.has_raw_text &&
                       onUndoLlm &&
                       showLlmButtons &&
                       !isCloudModel)) && (
