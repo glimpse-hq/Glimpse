@@ -203,6 +203,14 @@ pub struct RecorderManager {
     shared: CoreShared,
 }
 
+/// A microphone a recording opened or tried to open, and the format it asked for.
+/// `config` is `None` when the device reported no input format.
+#[derive(Clone)]
+pub struct LastInput {
+    pub device: cpal::Device,
+    pub config: Option<cpal::SupportedStreamConfig>,
+}
+
 /// State the recorder thread shares with the manager. A rebuilt thread reuses it.
 #[derive(Clone)]
 struct CoreShared {
@@ -211,7 +219,7 @@ struct CoreShared {
     armed: Arc<AtomicBool>,
     #[cfg(target_os = "macos")]
     active_device: Arc<Mutex<Option<cpal::DeviceId>>>,
-    last_device: Arc<Mutex<Option<cpal::Device>>>,
+    last_input: Arc<Mutex<Option<LastInput>>>,
     // Dictation starts that failed in a row.
     #[cfg(windows)]
     start_failures: Arc<std::sync::atomic::AtomicU32>,
@@ -431,7 +439,7 @@ impl Default for RecorderManager {
             armed: Arc::new(AtomicBool::new(false)),
             #[cfg(target_os = "macos")]
             active_device: Arc::new(Mutex::new(None)),
-            last_device: Arc::new(Mutex::new(None)),
+            last_input: Arc::new(Mutex::new(None)),
             #[cfg(windows)]
             start_failures: Arc::new(std::sync::atomic::AtomicU32::new(0)),
         };
@@ -548,8 +556,8 @@ impl RecorderManager {
     }
 
     /// The microphone the latest recording opened or tried to open.
-    pub fn last_device(&self) -> Option<cpal::Device> {
-        self.shared.last_device.lock().clone()
+    pub fn last_input(&self) -> Option<LastInput> {
+        self.shared.last_input.lock().clone()
     }
 
     pub fn spectrum_snapshot(&self) -> Option<Vec<f32>> {
@@ -691,7 +699,7 @@ struct RecorderCore {
     monitor_only: Arc<AtomicBool>,
     #[cfg(target_os = "macos")]
     active_device: Arc<Mutex<Option<cpal::DeviceId>>>,
-    last_device: Arc<Mutex<Option<cpal::Device>>>,
+    last_input: Arc<Mutex<Option<LastInput>>>,
 }
 
 impl RecorderCore {
@@ -704,7 +712,7 @@ impl RecorderCore {
             monitor_only: Arc::new(AtomicBool::new(false)),
             #[cfg(target_os = "macos")]
             active_device: shared.active_device,
-            last_device: shared.last_device,
+            last_input: shared.last_input,
         }
     }
 
@@ -780,13 +788,19 @@ impl RecorderCore {
         monitor_only: bool,
     ) -> Result<(DateTime<Local>, String)> {
         let opened = Instant::now();
-        *self.last_device.lock() = Some(device.clone());
+        *self.last_input.lock() = Some(LastInput {
+            device: device.clone(),
+            config: None,
+        });
         let device_name = device
             .description()
             .map_or_default(|desc| desc.name().to_string());
         let config = device
             .default_input_config()
             .map_err(|err| cpal_error("No supported input configuration found", &err))?;
+        if let Some(last) = self.last_input.lock().as_mut() {
+            last.config = Some(config);
+        }
         let format = config.sample_format();
         let stream_config: cpal::StreamConfig = config.into();
         let sample_rate = stream_config.sample_rate;
