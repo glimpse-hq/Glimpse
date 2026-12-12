@@ -310,6 +310,7 @@ mod macos_ax {
 #[cfg(target_os = "windows")]
 mod windows_uia {
     use super::{FocusedTextSnapshot, MAX_FOCUSED_TEXT_SNAPSHOT_LEN, SelectionProbe};
+    use std::sync::atomic::{AtomicBool, Ordering};
     use windows::Win32::{
         Foundation::RPC_E_CHANGED_MODE,
         System::Com::{
@@ -370,11 +371,19 @@ mod windows_uia {
         }
     }
 
+    // One read at a time, so an app whose UI Automation calls never return holds at most one thread.
+    static READ_IN_FLIGHT: AtomicBool = AtomicBool::new(false);
+
     pub(super) fn probe_selection() -> SelectionProbe {
+        if READ_IN_FLIGHT.swap(true, Ordering::AcqRel) {
+            return SelectionProbe::Unknown;
+        }
         let (tx, rx) = std::sync::mpsc::channel();
         // Abandoned on timeout; a slow app can't block the caller.
         std::thread::spawn(move || {
-            let _ = tx.send(unsafe { read_selection() });
+            let probe = unsafe { read_selection() };
+            READ_IN_FLIGHT.store(false, Ordering::Release);
+            let _ = tx.send(probe);
         });
         rx.recv_timeout(SELECTION_DEADLINE)
             .ok()
