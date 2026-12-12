@@ -710,12 +710,9 @@ impl StorageManager {
     fn prune_before(&self, cutoff_millis: i64) -> Result<(u32, Vec<String>)> {
         let conn = self.connection.lock();
         let mut stmt = conn.prepare(
-            "SELECT DISTINCT audio_path FROM transcriptions AS pruned
-             WHERE timestamp <= ?1
-               AND NOT EXISTS (
-                   SELECT 1 FROM transcriptions AS kept
-                   WHERE kept.audio_path = pruned.audio_path AND kept.timestamp > ?1
-               )",
+            "SELECT audio_path FROM transcriptions WHERE timestamp <= ?1
+             EXCEPT
+             SELECT audio_path FROM transcriptions WHERE timestamp > ?1",
         )?;
         let audio_paths: Vec<String> = stmt
             .query_map(params![cutoff_millis], |row| row.get::<_, String>(0))?
@@ -974,7 +971,8 @@ impl StorageManager {
                 mode_name TEXT NULL
             );
             CREATE INDEX IF NOT EXISTS idx_transcriptions_timestamp ON transcriptions(timestamp);
-            CREATE INDEX IF NOT EXISTS idx_transcriptions_status ON transcriptions(status);
+            CREATE INDEX IF NOT EXISTS idx_transcriptions_status_timestamp ON transcriptions(status, timestamp DESC);
+            DROP INDEX IF EXISTS idx_transcriptions_status;
             CREATE INDEX IF NOT EXISTS idx_transcriptions_speech_model ON transcriptions(speech_model);
 
             CREATE TABLE IF NOT EXISTS library_items (
