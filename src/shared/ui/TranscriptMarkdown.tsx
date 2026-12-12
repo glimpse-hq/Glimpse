@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import ReactMarkdown, { type Components, type Options } from "react-markdown";
 import remarkBreaks from "remark-breaks";
 
@@ -14,8 +15,14 @@ const allowedElements = [
   "ul",
 ] as const;
 
+const plainSentence = /^\p{L}[\p{L}\p{M}\p{N} .,!?;:'"()’“”、。！？-]*$/u;
+
+function Paragraph({ children }: { children?: ReactNode }) {
+  return <p className="mb-2 last:mb-0">{children}</p>;
+}
+
 const components: Components = {
-  p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
+  p: Paragraph,
   strong: ({ children }) => (
     <strong className="font-semibold text-content-primary">{children}</strong>
   ),
@@ -59,6 +66,10 @@ export default function TranscriptMarkdown({
   rehypePlugins,
   skipHtml,
 }: TranscriptMarkdownProps) {
+  if (plainSentence.test(text) && !text.endsWith(" ")) {
+    return <Paragraph>{text}</Paragraph>;
+  }
+
   return (
     <ReactMarkdown
       allowedElements={allowedElements}
