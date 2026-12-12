@@ -548,10 +548,11 @@ pub fn get_library_tags(state: tauri::State<'_, AppState>) -> Result<Vec<String>
 }
 
 #[tauri::command]
-pub fn get_library_folders(state: tauri::State<'_, AppState>) -> Result<Vec<String>, String> {
-    state
-        .storage()
-        .get_library_folders()
+pub async fn get_library_folders(state: tauri::State<'_, AppState>) -> Result<Vec<String>, String> {
+    let storage = state.storage();
+    tauri::async_runtime::spawn_blocking(move || storage.get_library_folders())
+        .await
+        .map_err(|err| err.to_string())?
         .map_err(|err| err.to_string())
 }
 

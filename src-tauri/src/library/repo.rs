@@ -134,21 +134,28 @@ fn get_library_snippets(
     if items.is_empty() {
         return Ok(Default::default());
     }
-    // An empty term matches at the start of every transcript.
     let term = extract_search_terms(search.trim())
         .0
         .into_iter()
         .next()
         .unwrap_or_default();
     let ids = vec!["?"; items.len()].join(", ");
-    let sql = format!(
-        "SELECT id, max(instr(lower(transcript), lower(?1)) - 60, 1) AS start,
-                substr(transcript, max(instr(lower(transcript), lower(?1)) - 60, 1), {SPAN}),
-                length(transcript)
-         FROM library_items
-         WHERE transcript <> '' AND instr(lower(transcript), lower(?1)) > 0 AND id IN ({ids})"
-    );
-    let mut params: Vec<&dyn ToSql> = vec![&term];
+    let mut params: Vec<&dyn ToSql> = Vec::new();
+    let sql = if term.is_empty() {
+        format!(
+            "SELECT id, 1, substr(transcript, 1, {SPAN}), length(substr(transcript, 1, {SPAN} + 1))
+             FROM library_items WHERE transcript <> '' AND id IN ({ids})"
+        )
+    } else {
+        params.push(&term);
+        format!(
+            "SELECT id, max(instr(lower(transcript), lower(?1)) - 60, 1) AS start,
+                    substr(transcript, max(instr(lower(transcript), lower(?1)) - 60, 1), {SPAN}),
+                    length(transcript)
+             FROM library_items
+             WHERE transcript <> '' AND instr(lower(transcript), lower(?1)) > 0 AND id IN ({ids})"
+        )
+    };
     params.extend(items.iter().map(|item| &item.id as &dyn ToSql));
     let mut stmt = conn.prepare(&sql)?;
     let snippets = stmt
