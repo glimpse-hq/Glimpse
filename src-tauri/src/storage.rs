@@ -100,9 +100,57 @@ pub enum TranscriptionSort {
 }
 
 #[derive(Debug, Clone, Serialize)]
+pub struct TranscriptionListItem {
+    id: String,
+    timestamp: DateTime<Local>,
+    text: String,
+    has_raw_text: bool,
+    audio_available: bool,
+    status: TranscriptionStatus,
+    llm_cleaned: bool,
+    speech_model: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    selected_text: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    edit_instruction: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    question: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    question_client: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    error_message: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    llm_model: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    mode_name: Option<String>,
+}
+
+impl From<TranscriptionRecord> for TranscriptionListItem {
+    fn from(record: TranscriptionRecord) -> Self {
+        Self {
+            id: record.id,
+            timestamp: record.timestamp,
+            text: record.text,
+            has_raw_text: record.raw_text.is_some_and(|text| !text.is_empty()),
+            audio_available: record.audio_available,
+            status: record.status,
+            llm_cleaned: record.llm_cleaned,
+            speech_model: record.speech_model,
+            selected_text: record.selected_text,
+            edit_instruction: record.edit_instruction,
+            question: record.question,
+            question_client: record.question_client,
+            error_message: record.error_message,
+            llm_model: record.llm_model,
+            mode_name: record.mode_name,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TranscriptionPage {
-    pub items: Vec<TranscriptionRecord>,
+    pub items: Vec<TranscriptionListItem>,
     pub total_count: Option<usize>,
     pub previous_timestamp: Option<DateTime<Local>>,
 }
@@ -510,7 +558,10 @@ impl StorageManager {
         Self::resolve_audio_availability(&mut records);
 
         Ok(TranscriptionPage {
-            items: records,
+            items: records
+                .into_iter()
+                .map(TranscriptionListItem::from)
+                .collect(),
             total_count,
             previous_timestamp,
         })
