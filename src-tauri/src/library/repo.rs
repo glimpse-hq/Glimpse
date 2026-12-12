@@ -15,12 +15,11 @@ const LIBRARY_COLUMNS: &str = "id, name, audio_path, source_path, store_original
     created_at, transcribed_at, tags, llm_cleanup_enabled, speech_model, show_timestamps, \
     detect_speakers, kind, speakers, secondary_audio_path, sources, bookmarks, transcript_edited";
 
-/// LIBRARY_COLUMNS without the transcript, segments and word timings, which
-/// the app's list never shows and which run to megabytes for long recordings.
-const LIBRARY_LIST_COLUMNS: &str = "id, name, audio_path, source_path, store_original, status, progress, \
-    error_message, NULL AS transcript, NULL AS segments, NULL AS words, duration_seconds, file_size_bytes, \
-    original_format, created_at, transcribed_at, tags, llm_cleanup_enabled, speech_model, show_timestamps, \
-    detect_speakers, kind, speakers, secondary_audio_path, sources, bookmarks, transcript_edited";
+pub(crate) enum PageContent {
+    Full,
+    List,
+    Export { include_segments: bool },
+}
 
 pub(crate) fn insert_library_item(conn: &Connection, item: LibraryItem) -> Result<LibraryItem> {
     let (status, progress, error_message) = item.status.as_fields();
@@ -95,16 +94,6 @@ pub(crate) fn insert_library_item(conn: &Connection, item: LibraryItem) -> Resul
     Ok(item)
 }
 
-pub(crate) fn get_library_items_page(
-    conn: &Connection,
-    root: &Path,
-    filter: LibraryFilter,
-    limit: usize,
-    offset: usize,
-) -> Result<(Vec<LibraryItem>, bool)> {
-    query_library_page(conn, root, LIBRARY_COLUMNS, filter, limit, offset)
-}
-
 pub(crate) fn get_library_list_page(
     conn: &Connection,
     root: &Path,
@@ -114,7 +103,7 @@ pub(crate) fn get_library_list_page(
 ) -> Result<LibraryItemsPage> {
     let search = filter.search.clone().unwrap_or_default();
     let (items, has_more) =
-        query_library_page(conn, root, LIBRARY_LIST_COLUMNS, filter, limit, offset)?;
+        query_library_page(conn, root, PageContent::List, filter, limit, offset)?;
     let snippets = get_library_snippets(conn, &items, &search)?;
     Ok(LibraryItemsPage {
         items,
@@ -190,17 +179,30 @@ fn trim_snippet(text: &str, cut_start: bool, cut_end: bool) -> String {
     )
 }
 
-fn query_library_page(
+pub(crate) fn query_library_page(
     conn: &Connection,
     root: &Path,
-    columns: &str,
+    content: PageContent,
     filter: LibraryFilter,
     limit: usize,
     offset: usize,
 ) -> Result<(Vec<LibraryItem>, bool)> {
     let (where_clause, mut params) = build_library_filter(&filter, root);
+    let transcript = match content {
+        PageContent::Full => "transcript, segments, words",
+        PageContent::List => "NULL AS transcript, NULL AS segments, NULL AS words",
+        PageContent::Export {
+            include_segments: true,
+        } => "transcript, segments, NULL AS words",
+        PageContent::Export {
+            include_segments: false,
+        } => "transcript, NULL AS segments, NULL AS words",
+    };
     let sql = format!(
-        "SELECT {columns}
+        "SELECT id, name, audio_path, source_path, store_original, status, progress,
+                error_message, {transcript}, duration_seconds, file_size_bytes, original_format,
+                created_at, transcribed_at, tags, llm_cleanup_enabled, speech_model, show_timestamps,
+                detect_speakers, kind, speakers, secondary_audio_path, sources, bookmarks, transcript_edited
          FROM library_items
          {}
          ORDER BY created_at DESC
