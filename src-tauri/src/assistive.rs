@@ -13,8 +13,8 @@ use std::{thread, time::Duration};
 #[cfg(target_os = "windows")]
 use windows::Win32::UI::Input::KeyboardAndMouse::{
     GetAsyncKeyState, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBD_EVENT_FLAGS, KEYBDINPUT,
-    KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, SendInput, VIRTUAL_KEY, VK_C, VK_CONTROL, VK_LMENU,
-    VK_LSHIFT, VK_LWIN, VK_RMENU, VK_RSHIFT, VK_RWIN, VK_V,
+    KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, SendInput, VIRTUAL_KEY, VK_CONTROL, VK_INSERT,
+    VK_LMENU, VK_LSHIFT, VK_LWIN, VK_RMENU, VK_RSHIFT, VK_RWIN, VK_V,
 };
 
 const MAX_FOCUSED_TEXT_SNAPSHOT_LEN: usize = 20_000;
@@ -497,15 +497,16 @@ fn send_shortcut_keystroke(key: CGKeyCode) -> Result<()> {
 }
 
 #[cfg(target_os = "windows")]
-const COPY_KEY: VIRTUAL_KEY = VK_C;
+// Ctrl+C interrupts console programs when there is no selection.
+const COPY_KEY: VIRTUAL_KEY = VK_INSERT;
 #[cfg(target_os = "windows")]
 const PASTE_KEY: VIRTUAL_KEY = VK_V;
 
 #[cfg(target_os = "windows")]
 fn send_shortcut_keystroke(key: VIRTUAL_KEY) -> Result<()> {
     // SendInput adds to the keys the user is still holding, unlike a CGEvent
-    // whose flags replace them. A held shortcut modifier would turn Ctrl+C into
-    // Ctrl+Shift+C (DevTools in browsers) or Ctrl+Alt+C, so release them first.
+    // whose flags replace them. A held shortcut modifier would change the
+    // copy or paste shortcut, so release it first.
     let held: Vec<(VIRTUAL_KEY, KEYBD_EVENT_FLAGS)> = [
         (VK_LSHIFT, KEYBD_EVENT_FLAGS(0)),
         (VK_RSHIFT, KEYBD_EVENT_FLAGS(0)),
@@ -529,10 +530,15 @@ fn send_shortcut_keystroke(key: VIRTUAL_KEY) -> Result<()> {
     for &(vk, flags) in &held {
         inputs.push(keyboard_input(vk, flags | KEYEVENTF_KEYUP));
     }
+    let flags = if key == VK_INSERT {
+        KEYEVENTF_EXTENDEDKEY
+    } else {
+        KEYBD_EVENT_FLAGS(0)
+    };
     inputs.extend([
         keyboard_input(VK_CONTROL, KEYBD_EVENT_FLAGS(0)),
-        keyboard_input(key, KEYBD_EVENT_FLAGS(0)),
-        keyboard_input(key, KEYEVENTF_KEYUP),
+        keyboard_input(key, flags),
+        keyboard_input(key, flags | KEYEVENTF_KEYUP),
         keyboard_input(VK_CONTROL, KEYEVENTF_KEYUP),
     ]);
     // Press the held keys again so they still read as held (a released Shift
