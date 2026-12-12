@@ -192,7 +192,7 @@ const QWEN3_ASR_0_6B_DECODER_FILE: CatalogFile = CatalogFile {
 };
 
 const COHERE_NANO_GGUF_FILES: &[CatalogFile] = &[CatalogFile {
-    url: "https://huggingface.co/handy-computer/cohere-transcribe-2.0-nano-gguf/resolve/e964315c3683c5c767418452ccce0819f455ac11/cohere-transcribe-2.0-nano-Q4_K_M.gguf",
+    url: "https://huggingface.co/Glimpse-Dictation/Cohere-Transcribe-2.0-Nano-coreml/resolve/main/cohere-transcribe-2.0-nano-Q4_K_M.gguf",
     path: "cohere-transcribe-2.0-nano-Q4_K_M.gguf",
     size_bytes: Some(334_728_224),
     sha256: Some("96685bb54510d43e6cd7c729d02931a232466721cc4de3cec5d5d4f3438bcf81"),
