@@ -36,6 +36,8 @@ import { areSameDay, formatDayLabel } from "../../../shared/lib/dayLabel";
 import { isFindShortcut } from "../../../shared/lib/shortcuts";
 
 interface TranscriptionListProps {
+  renderHeader: (showingEmptyPanel: boolean) => React.ReactNode;
+  emptyState?: React.ReactNode;
   showLlmButtons?: boolean;
   isActive?: boolean;
 }
@@ -48,6 +50,8 @@ const virtuosoComponents = {
 };
 
 const TranscriptionList: React.FC<TranscriptionListProps> = ({
+  renderHeader,
+  emptyState,
   showLlmButtons = false,
   isActive = true,
 }) => {
@@ -309,6 +313,7 @@ const TranscriptionList: React.FC<TranscriptionListProps> = ({
 
   return (
     <div className="w-full flex-1 min-h-0 h-0 flex flex-col">
+      {renderHeader(showEmptyState && !!emptyState)}
       <div className="mb-2 h-8 shrink-0 flex justify-end" ref={searchRef}>
         <AnimatePresence initial={false} mode="wait">
           {searchOpen ? (
@@ -432,6 +437,7 @@ const TranscriptionList: React.FC<TranscriptionListProps> = ({
         </AnimatePresence>
       </div>
 
+      {showEmptyState && emptyState}
       <div className="relative -mx-3 flex-1 min-h-0">
         <div
           className="pointer-events-none absolute inset-x-0 top-0 h-6 z-10"
@@ -450,24 +456,26 @@ const TranscriptionList: React.FC<TranscriptionListProps> = ({
           aria-hidden="true"
         />
         {showEmptyState ? (
-          <div className="h-full flex flex-col items-center justify-center text-center">
-            <DotMatrix
-              rows={4}
-              cols={4}
-              activeDots={[0, 3, 5, 6, 9, 10, 12, 15]}
-              dotSize={4}
-              gap={4}
-              color="var(--color-text-disabled)"
-              className="opacity-40 mb-4"
-              aria-hidden="true"
-            />
-            <p className="ui-text-body ui-color-muted max-w-xs">
-              {t({
-                id: "transcriptions.list.empty",
-                message: "Your recent transcriptions will appear here",
-              })}
-            </p>
-          </div>
+          !emptyState && (
+            <div className="h-full flex flex-col items-center justify-center text-center">
+              <DotMatrix
+                rows={4}
+                cols={4}
+                activeDots={[0, 3, 5, 6, 9, 10, 12, 15]}
+                dotSize={4}
+                gap={4}
+                color="var(--color-text-disabled)"
+                className="opacity-40 mb-4"
+                aria-hidden="true"
+              />
+              <p className="ui-text-body ui-color-muted max-w-xs">
+                {t({
+                  id: "transcriptions.list.empty",
+                  message: "Your recent transcriptions will appear here",
+                })}
+              </p>
+            </div>
+          )
         ) : showNoResults ? (
           <div
             role="status"

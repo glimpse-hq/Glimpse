@@ -1959,13 +1959,28 @@ msgstr "स्थानीय Whisper मॉडल, बहुभाषी और
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/FirstDictationGuide.tsx
-msgid "onboarding.first_dictation.prompt"
-msgstr "\"Glimpse मेरी आवाज़ को टेक्स्ट में बदल देता है।\""
+#~ msgid "onboarding.first_dictation.next.library"
+#~ msgstr "हर डिक्टेशन आपकी लाइब्रेरी में सहेजा जाता है।"
+
+#. js-lingui-explicit-id
+#: src/features/onboarding/FirstDictationGuide.tsx
+#~ msgid "onboarding.first_dictation.subtitle.v5"
+#~ msgstr "यह शॉर्टकट दबाएँ और नीचे दी गई पंक्ति पढ़ें।"
+
+#. js-lingui-explicit-id
+#: src/features/onboarding/Practice.tsx
+#~ msgid "onboarding.first_dictation.transcribing"
+#~ msgstr "ट्रांसक्राइब कर रहा है..."
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/steps/LicenseStep.tsx
 msgid "onboarding.license_step.tile_edit_command"
 msgstr "“इसे अधिक औपचारिक बनाएँ”"
+
+#. js-lingui-explicit-id
+#: src/features/onboarding/Practice.tsx
+msgid "onboarding.first_dictation.prompt"
+msgstr "“यह मेरा पहला डिक्टेशन है।”"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: state.bookmarks.length
@@ -2357,6 +2372,7 @@ msgstr "क्रियाएँ"
 
 #. js-lingui-explicit-id
 #: src/features/actions/components/ActionsView.tsx
+#: src/features/onboarding/steps/LicenseStep.tsx
 msgid "actions.title"
 msgstr "क्रियाएँ"
 
@@ -3138,6 +3154,11 @@ msgstr "कमांड लाइन"
 #: src/Home.tsx
 msgid "home.support.faq.subtitle"
 msgstr "सामान्य प्रश्न"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.toast.speech_compiling"
+msgstr "स्पीच मॉडल कंपाइल हो रहा है"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/LocalApiTab.tsx
@@ -4145,11 +4166,6 @@ msgid "native.pill.error"
 msgstr "त्रुटि हुई"
 
 #. js-lingui-explicit-id
-#: src/features/onboarding/FirstDictationGuide.tsx
-msgid "onboarding.first_dictation.next.library"
-msgstr "हर डिक्टेशन आपकी लाइब्रेरी में सहेजा जाता है।"
-
-#. js-lingui-explicit-id
 #: src/features/onboarding/steps/LicenseStep.tsx
 msgid "onboarding.license_step.title_active"
 msgstr "सब कुछ अनलॉक है।"
@@ -4646,6 +4662,11 @@ msgid "onboarding.first_dictation.failed_empty_body"
 msgstr "थोड़ा और देर तक दबाए रखें, फिर दोबारा कोशिश करें।"
 
 #. js-lingui-explicit-id
+#: src/features/onboarding/FirstDictationGuide.tsx
+msgid "onboarding.first_dictation.waiting.v5"
+msgstr "शॉर्टकट या बटन को दबाकर रखें और वाक्य ज़ोर से पढ़ें।"
+
+#. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AboutTab.tsx
 #: src/features/settings/components/tabs/AppTab.tsx
 msgid "settings.about.data.hold_to_delete"
@@ -4657,7 +4678,7 @@ msgid "record.name.delete"
 msgstr "हटाने के लिए दबाकर रखें"
 
 #. js-lingui-explicit-id
-#: src/features/onboarding/FirstDictationGuide.tsx
+#: src/features/onboarding/Practice.tsx
 msgid "onboarding.first_dictation.hold"
 msgstr "डिक्टेट करने के लिए दबाकर रखें"
 
@@ -5059,7 +5080,7 @@ msgid "live.empty.listening"
 msgstr "सुन रहा है..."
 
 #. js-lingui-explicit-id
-#: src/features/onboarding/FirstDictationGuide.tsx
+#: src/features/onboarding/Practice.tsx
 msgid "onboarding.first_dictation.listening"
 msgstr "सुन रहा है…"
 
@@ -5312,6 +5333,7 @@ msgid "native.menu.models"
 msgstr "मॉडल"
 
 #. js-lingui-explicit-id
+#: src/features/onboarding/HomePractice.tsx
 #: src/features/settings/settingsPanes.ts
 msgid "settings.modal.tab.models"
 msgstr "मॉडल्स"
@@ -5469,6 +5491,11 @@ msgstr "Glimpse से समाचार"
 #: src/features/settings/components/tabs/AppTab.tsx
 msgid "settings.app.auto_pause_media.raise"
 msgstr "अगला मीडिया एक्शन"
+
+#. js-lingui-explicit-id
+#: src/features/onboarding/FirstDictationGuide.tsx
+msgid "onboarding.first_dictation.next.anywhere"
+msgstr "इसके बाद, किसी संदेश या नोट में क्लिक करें और वहाँ बोलकर लिखने के लिए वही शॉर्टकट इस्तेमाल करें।"
 
 #. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
@@ -5638,6 +5665,7 @@ msgstr "कोई वेबसाइट नहीं जोड़ी गई"
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/FirstDictationGuide.tsx
+#: src/features/onboarding/HomePractice.tsx
 msgid "onboarding.first_dictation.failed_empty"
 msgstr "कोई शब्द कैप्चर नहीं हुआ।"
 
@@ -6081,18 +6109,8 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/FirstDictationGuide.tsx
-msgid "onboarding.first_dictation.waiting.v5"
-msgstr "ऊपर दिए गए शॉर्टकट को दबाएँ, या नीचे दिए गए बटन को दबाकर रखें।"
-
-#. js-lingui-explicit-id
-#: src/features/onboarding/FirstDictationGuide.tsx
 msgid "onboarding.first_dictation.waiting.capture"
 msgstr "जो शॉर्टकट आप चाहते हैं, उसे दबाएँ।"
-
-#. js-lingui-explicit-id
-#: src/features/onboarding/FirstDictationGuide.tsx
-msgid "onboarding.first_dictation.subtitle.v5"
-msgstr "यह शॉर्टकट दबाएँ और नीचे दी गई पंक्ति पढ़ें।"
 
 #. js-lingui-explicit-id
 #: src/shared/ui/FAQModal.tsx
@@ -6120,6 +6138,7 @@ msgid "faq.privacy.link"
 msgstr "गोपनीयता नीति"
 
 #. js-lingui-explicit-id
+#: src/features/onboarding/Practice.tsx
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.pill.processing"
 msgstr "प्रोसेस हो रहा है..."
@@ -6603,6 +6622,7 @@ msgstr "क्लीनअप चलाएँ"
 
 #. js-lingui-explicit-id
 #: src/features/license/components/LockedFeature.tsx
+#: src/features/onboarding/steps/LicenseStep.tsx
 msgid "locked.actions.line"
 msgstr "शॉर्टकट, बोले गए वाक्यांश या किसी इवेंट से Glimpse में अपनी स्क्रिप्ट चलाएँ।"
 
@@ -6847,6 +6867,11 @@ msgstr "सेवाएँ"
 #: src/features/settings/components/ProviderSheet.tsx
 msgid "settings.models.provider.set_up.v2"
 msgstr "सेट अप करें…"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.toast.speech_setup_title"
+msgstr "वाक् पहचान सेट अप हो रही है"
 
 #. js-lingui-explicit-id
 #: src/Home.tsx
@@ -7116,8 +7141,14 @@ msgstr "स्पीच"
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/OnboardingScreen.tsx
+#: src/features/onboarding/Practice.tsx
 msgid "onboarding.downloads.speech"
 msgstr "स्पीच मॉडल"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.toast.speech_ready"
+msgstr "स्पीच मॉडल तैयार"
 
 #. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
@@ -7483,11 +7514,6 @@ msgid "onboarding.license_step.title_dictated"
 msgstr "श्रुतलेखन हमेशा निःशुल्क रहेगा।"
 
 #. js-lingui-explicit-id
-#: src/features/onboarding/FirstDictationGuide.tsx
-msgid "onboarding.first_dictation.complete.v2"
-msgstr "बस इतना ही, यही पूरी प्रक्रिया है।"
-
-#. js-lingui-explicit-id
 #: src/features/license/components/LockedFeature.tsx
 msgid "locked.api.title.v4"
 msgstr "API सर्वर Glimpse लाइसेंस के साथ मिलता है"
@@ -7523,11 +7549,6 @@ msgid "native.quit_recording.message"
 msgstr "रिकॉर्डिंग आपकी लाइब्रेरी में सेव होगी और अगली बार Glimpse खोलने पर उसका ट्रांसक्रिप्शन होगा।"
 
 #. js-lingui-explicit-id
-#: src/features/onboarding/FirstDictationGuide.tsx
-msgid "onboarding.first_dictation.next.anywhere"
-msgstr "जहाँ भी आप टाइप कर सकते हैं, किसी भी ऐप में यही शॉर्टकट काम करता है।"
-
-#. js-lingui-explicit-id
 #: src/features/library/components/library-utils.ts
 msgid "library.import_error.model_missing"
 msgstr "चयनित मॉडल इंस्टॉल नहीं है। Settings > Models में एक डाउनलोड करें।"
@@ -7538,6 +7559,7 @@ msgid "settings.account.license.revoked.solo_refunded"
 msgstr "इस अपग्रेड के लिए इस्तेमाल किए गए Solo का भुगतान वापस कर दिया गया। रिफ़ंड के लिए सहायता टीम से संपर्क करें।"
 
 #. js-lingui-explicit-id
+#: src/features/onboarding/HomePractice.tsx
 #: src/features/onboarding/OnboardingScreen.tsx
 msgid "onboarding.speech_model_failed"
 msgstr "स्पीच मॉडल डाउनलोड नहीं हुआ।"
@@ -7755,11 +7777,6 @@ msgid "library.modal.transcribing_progress"
 msgstr "ट्रांसक्राइब किया जा रहा है {0}%"
 
 #. js-lingui-explicit-id
-#: src/features/onboarding/FirstDictationGuide.tsx
-msgid "onboarding.first_dictation.transcribing"
-msgstr "ट्रांसक्राइब कर रहा है..."
-
-#. js-lingui-explicit-id
 #: src/features/import/components/ImportStep.tsx
 msgid "import.cat.history"
 msgstr "लिप्यंतरण इतिहास"
@@ -7830,6 +7847,7 @@ msgstr "परीक्षण · 1 दिन शेष"
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/FirstDictationGuide.tsx
+#: src/features/onboarding/HomePractice.tsx
 msgid "onboarding.first_dictation.title.v2"
 msgstr "अपना पहला डिक्टेशन आज़माएँ"
 
@@ -8197,6 +8215,11 @@ msgstr "कल"
 #: src/features/onboarding/steps/LicenseStep.tsx
 msgid "onboarding.license_step.tile_recording_you"
 msgstr "आप"
+
+#. js-lingui-explicit-id
+#: src/features/onboarding/FirstDictationGuide.tsx
+msgid "onboarding.first_dictation.complete.v2"
+msgstr "आपने कर दिखाया!"
 
 #. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts

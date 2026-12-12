@@ -21,12 +21,17 @@ const IDLE_TIMEOUT: Duration = Duration::from_secs(5 * 60);
 
 type LoadingListener = Box<dyn Fn(Option<&str>) + Send + Sync>;
 
+pub(super) enum Warmup {
+    Load,
+    CompileEncoder,
+}
+
 pub struct LocalTranscriber {
     on_loading: LoadingListener,
     service: SpeechService,
     last_used: Mutex<Option<Instant>>,
     idle_wait: Condvar,
-    warm_in_flight: Mutex<Option<String>>,
+    warm_in_flight: Mutex<Option<(String, Warmup)>>,
     // Held for the duration of a live dictation session so batch transcriptions
     // (library, non-streaming dictation) can't interleave on the shared model
     // runtime and clobber the streaming transcript buffer.
@@ -127,7 +132,7 @@ impl LocalTranscriber {
             self.set_loading(Some(&model.key));
         }
         let result = self.service.preload_and_warm(&model.key);
-        self.end_load(was_loaded, started);
+        self.end_load(was_loaded, started, result.is_ok());
         // A dictation step that started meanwhile keeps its own activity.
         if analytics::activity() == Activity::ModelLoading {
             analytics::set_activity(previous_activity);
@@ -143,7 +148,11 @@ impl LocalTranscriber {
         Ok(())
     }
 
-    pub fn preload_and_warm_if_needed(&self, model: &ReadyModel) -> Result<()> {
+    pub(super) fn preload_and_warm_if_needed(
+        &self,
+        model: &ReadyModel,
+        warmup: Warmup,
+    ) -> Result<()> {
         if self.loaded_model_id().as_deref() == Some(model.key.as_str()) {
             self.touch();
             return Ok(());
@@ -154,22 +163,27 @@ impl LocalTranscriber {
             if warm_in_flight.is_some() {
                 return Ok(());
             }
-            *warm_in_flight = Some(model.key.clone());
+            *warm_in_flight = Some((model.key.clone(), warmup));
         }
 
         let result = self.preload_and_warm(model);
-        let mut warm_in_flight = self.warm_in_flight.lock();
-        if warm_in_flight.as_deref() == Some(model.key.as_str()) {
-            *warm_in_flight = None;
-        }
+        *self.warm_in_flight.lock() = None;
         result
     }
 
-    fn end_load(&self, was_loaded: bool, started: Instant) {
+    pub fn is_compiling_encoder(&self) -> bool {
+        let Some(model) = self.loading_model() else {
+            return false;
+        };
+        matches!(&*self.warm_in_flight.lock(), Some((key, Warmup::CompileEncoder)) if *key == model)
+    }
+
+    fn end_load(&self, was_loaded: bool, started: Instant, succeeded: bool) {
         if !was_loaded {
             *self.last_load.lock() = Some((started, Instant::now()));
+            self.set_loading(None);
+            crate::native_ui::toast::finish_speech_setup(succeeded);
         }
-        self.set_loading(None);
     }
 
     fn set_loading(&self, model: Option<&str>) {
@@ -351,7 +365,7 @@ impl LocalTranscriber {
         if !was_loaded {
             self.set_loading(Some(&model.key));
             let loaded = self.service.preload(&model.key);
-            self.end_load(false, started);
+            self.end_load(false, started, loaded.is_ok());
             loaded?;
         }
         let request = TranscribeRequest {

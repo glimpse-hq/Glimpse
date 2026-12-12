@@ -1959,13 +1959,28 @@ msgstr "Lokales Whisper-Modell, mehrsprachig und mit Wörterbuchunterstützung."
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/FirstDictationGuide.tsx
-msgid "onboarding.first_dictation.prompt"
-msgstr "„Glimpse wandelt meine Stimme in Text um.“"
+#~ msgid "onboarding.first_dictation.next.library"
+#~ msgstr "Jede Diktataufnahme wird in deiner Mediathek gespeichert."
+
+#. js-lingui-explicit-id
+#: src/features/onboarding/FirstDictationGuide.tsx
+#~ msgid "onboarding.first_dictation.subtitle.v5"
+#~ msgstr "Drücke dieses Tastenkürzel und lies die Zeile unten vor."
+
+#. js-lingui-explicit-id
+#: src/features/onboarding/Practice.tsx
+#~ msgid "onboarding.first_dictation.transcribing"
+#~ msgstr "Transkribiere …"
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/steps/LicenseStep.tsx
 msgid "onboarding.license_step.tile_edit_command"
 msgstr "„Formeller formulieren“"
+
+#. js-lingui-explicit-id
+#: src/features/onboarding/Practice.tsx
+msgid "onboarding.first_dictation.prompt"
+msgstr "„Das ist mein erstes Diktat.“"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: state.bookmarks.length
@@ -2357,6 +2372,7 @@ msgstr "Aktionen"
 
 #. js-lingui-explicit-id
 #: src/features/actions/components/ActionsView.tsx
+#: src/features/onboarding/steps/LicenseStep.tsx
 msgid "actions.title"
 msgstr "Aktionen"
 
@@ -3138,6 +3154,11 @@ msgstr "Befehlszeile"
 #: src/Home.tsx
 msgid "home.support.faq.subtitle"
 msgstr "Häufige Fragen"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.toast.speech_compiling"
+msgstr "Sprachmodell wird kompiliert"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/LocalApiTab.tsx
@@ -4145,11 +4166,6 @@ msgid "native.pill.error"
 msgstr "Fehler aufgetreten"
 
 #. js-lingui-explicit-id
-#: src/features/onboarding/FirstDictationGuide.tsx
-msgid "onboarding.first_dictation.next.library"
-msgstr "Jede Diktataufnahme wird in deiner Mediathek gespeichert."
-
-#. js-lingui-explicit-id
 #: src/features/onboarding/steps/LicenseStep.tsx
 msgid "onboarding.license_step.title_active"
 msgstr "Alles ist freigeschaltet."
@@ -4646,6 +4662,11 @@ msgid "onboarding.first_dictation.failed_empty_body"
 msgstr "Etwas länger halten und dann erneut versuchen."
 
 #. js-lingui-explicit-id
+#: src/features/onboarding/FirstDictationGuide.tsx
+msgid "onboarding.first_dictation.waiting.v5"
+msgstr "Halte die Tastenkombination oder die Schaltfläche gedrückt und lies den Satz laut vor."
+
+#. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AboutTab.tsx
 #: src/features/settings/components/tabs/AppTab.tsx
 msgid "settings.about.data.hold_to_delete"
@@ -4657,7 +4678,7 @@ msgid "record.name.delete"
 msgstr "Zum Löschen gedrückt halten"
 
 #. js-lingui-explicit-id
-#: src/features/onboarding/FirstDictationGuide.tsx
+#: src/features/onboarding/Practice.tsx
 msgid "onboarding.first_dictation.hold"
 msgstr "Zum Diktieren halten"
 
@@ -5059,7 +5080,7 @@ msgid "live.empty.listening"
 msgstr "Wird zugehört …"
 
 #. js-lingui-explicit-id
-#: src/features/onboarding/FirstDictationGuide.tsx
+#: src/features/onboarding/Practice.tsx
 msgid "onboarding.first_dictation.listening"
 msgstr "Wir hören zu …"
 
@@ -5312,6 +5333,7 @@ msgid "native.menu.models"
 msgstr "Modelle"
 
 #. js-lingui-explicit-id
+#: src/features/onboarding/HomePractice.tsx
 #: src/features/settings/settingsPanes.ts
 msgid "settings.modal.tab.models"
 msgstr "Modelle"
@@ -5469,6 +5491,11 @@ msgstr "Neuigkeiten von Glimpse"
 #: src/features/settings/components/tabs/AppTab.tsx
 msgid "settings.app.auto_pause_media.raise"
 msgstr "Nächste Medienaktion"
+
+#. js-lingui-explicit-id
+#: src/features/onboarding/FirstDictationGuide.tsx
+msgid "onboarding.first_dictation.next.anywhere"
+msgstr "Klicke als Nächstes in eine Nachricht oder Notiz und diktiere dort mit derselben Tastenkombination."
 
 #. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
@@ -5638,6 +5665,7 @@ msgstr "Keine Websites hinzugefügt"
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/FirstDictationGuide.tsx
+#: src/features/onboarding/HomePractice.tsx
 msgid "onboarding.first_dictation.failed_empty"
 msgstr "Es wurden keine Worte erkannt."
 
@@ -6081,18 +6109,8 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/FirstDictationGuide.tsx
-msgid "onboarding.first_dictation.waiting.v5"
-msgstr "Drücke das obige Tastenkürzel oder halte die Schaltfläche unten gedrückt."
-
-#. js-lingui-explicit-id
-#: src/features/onboarding/FirstDictationGuide.tsx
 msgid "onboarding.first_dictation.waiting.capture"
 msgstr "Drücke das gewünschte Tastenkürzel."
-
-#. js-lingui-explicit-id
-#: src/features/onboarding/FirstDictationGuide.tsx
-msgid "onboarding.first_dictation.subtitle.v5"
-msgstr "Drücke dieses Tastenkürzel und lies die Zeile unten vor."
 
 #. js-lingui-explicit-id
 #: src/shared/ui/FAQModal.tsx
@@ -6120,6 +6138,7 @@ msgid "faq.privacy.link"
 msgstr "Datenschutzerklärung"
 
 #. js-lingui-explicit-id
+#: src/features/onboarding/Practice.tsx
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.pill.processing"
 msgstr "Verarbeitung …"
@@ -6603,6 +6622,7 @@ msgstr "Bereinigung ausführen"
 
 #. js-lingui-explicit-id
 #: src/features/license/components/LockedFeature.tsx
+#: src/features/onboarding/steps/LicenseStep.tsx
 msgid "locked.actions.line"
 msgstr "Führe eigene Skripte mit einem Kurzbefehl, einem gesprochenen Satz oder einem Ereignis in Glimpse aus."
 
@@ -6847,6 +6867,11 @@ msgstr "Dienste"
 #: src/features/settings/components/ProviderSheet.tsx
 msgid "settings.models.provider.set_up.v2"
 msgstr "Einrichten…"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.toast.speech_setup_title"
+msgstr "Spracherkennung wird eingerichtet"
 
 #. js-lingui-explicit-id
 #: src/Home.tsx
@@ -7116,8 +7141,14 @@ msgstr "Spracherkennung"
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/OnboardingScreen.tsx
+#: src/features/onboarding/Practice.tsx
 msgid "onboarding.downloads.speech"
 msgstr "Spracherkennungsmodell"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.toast.speech_ready"
+msgstr "Sprachmodell bereit"
 
 #. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
@@ -7483,11 +7514,6 @@ msgid "onboarding.license_step.title_dictated"
 msgstr "Das ist kostenlos. Für immer."
 
 #. js-lingui-explicit-id
-#: src/features/onboarding/FirstDictationGuide.tsx
-msgid "onboarding.first_dictation.complete.v2"
-msgstr "Das war’s, das ist schon alles."
-
-#. js-lingui-explicit-id
 #: src/features/license/components/LockedFeature.tsx
 msgid "locked.api.title.v4"
 msgstr "Den API-Server gibt es mit einer Glimpse-Lizenz"
@@ -7523,11 +7549,6 @@ msgid "native.quit_recording.message"
 msgstr "Die Aufnahme wird in deiner Mediathek gespeichert und transkribiert, wenn du Glimpse das nächste Mal öffnest."
 
 #. js-lingui-explicit-id
-#: src/features/onboarding/FirstDictationGuide.tsx
-msgid "onboarding.first_dictation.next.anywhere"
-msgstr "Dieselbe Tastenkombination funktioniert in jeder App, in der du tippen kannst."
-
-#. js-lingui-explicit-id
 #: src/features/library/components/library-utils.ts
 msgid "library.import_error.model_missing"
 msgstr "Das ausgewählte Modell ist nicht installiert. Laden Sie eines unter „Einstellungen > Modelle“ herunter."
@@ -7538,6 +7559,7 @@ msgid "settings.account.license.revoked.solo_refunded"
 msgstr "Der Solo-Kauf, auf dem dieses Upgrade basiert, wurde erstattet. Wende dich wegen einer Rückerstattung an den Support."
 
 #. js-lingui-explicit-id
+#: src/features/onboarding/HomePractice.tsx
 #: src/features/onboarding/OnboardingScreen.tsx
 msgid "onboarding.speech_model_failed"
 msgstr "Das Sprachmodell konnte nicht heruntergeladen werden."
@@ -7755,11 +7777,6 @@ msgid "library.modal.transcribing_progress"
 msgstr "Transkription von {0}%"
 
 #. js-lingui-explicit-id
-#: src/features/onboarding/FirstDictationGuide.tsx
-msgid "onboarding.first_dictation.transcribing"
-msgstr "Transkribiere …"
-
-#. js-lingui-explicit-id
 #: src/features/import/components/ImportStep.tsx
 msgid "import.cat.history"
 msgstr "Transkriptverlauf"
@@ -7830,6 +7847,7 @@ msgstr "Testversion · 1 Tag verbleibend"
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/FirstDictationGuide.tsx
+#: src/features/onboarding/HomePractice.tsx
 msgid "onboarding.first_dictation.title.v2"
 msgstr "Probiere deine erste Diktataufnahme aus"
 
@@ -8197,6 +8215,11 @@ msgstr "Gestern"
 #: src/features/onboarding/steps/LicenseStep.tsx
 msgid "onboarding.license_step.tile_recording_you"
 msgstr "Du"
+
+#. js-lingui-explicit-id
+#: src/features/onboarding/FirstDictationGuide.tsx
+msgid "onboarding.first_dictation.complete.v2"
+msgstr "Geschafft!"
 
 #. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts

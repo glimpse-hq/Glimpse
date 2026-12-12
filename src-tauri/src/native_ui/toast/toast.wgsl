@@ -9,7 +9,7 @@ struct U {
   fx: vec4f,         // blur pt, seconds since shown, twinkle strength (0 none), marker opacity
   border: vec4f,     // rgb, alpha
   marker: vec4f,     // x, y, width, height pt
-  marker_color: vec4f, // rgb, kind (0 dot, 1 2x2 dot matrix)
+  marker_color: vec4f, // rgb, kind (0 dot, 1 matrix, 2 speech setup, 3 ready)
   ring: vec4f,       // ask dot ring spread pt, ring alpha, scrollbar thumb y, thumb height (0 none)
   reveal: vec4f,     // opacity and y offset of the early reveal, then of the late reveal
   misc: vec4f,       // reveal split y pt, scrollbar x pt, text texture width px, height px
@@ -188,7 +188,9 @@ fn fs(@builtin(position) frag: vec4f) -> @location(0) vec4f {
 
   let m = u.marker;
   let mc = u.marker_color.rgb;
-  if (u.marker_color.w < 0.5) {
+  if (u.marker_color.w > 2.5) {
+    col = over(col, mc, cover(sd_check(c, m.xy - vec2f(2.0)), px));
+  } else if (u.marker_color.w < 0.5) {
     let mcenter = m.xy + m.zw * 0.5;
     let md = length(c - mcenter) - m.z * 0.5;
     if (u.ring.y > 0.0) {
@@ -198,7 +200,11 @@ fn fs(@builtin(position) frag: vec4f) -> @location(0) vec4f {
   } else {
     let cell = clamp(floor((c - m.xy) / 6.0), vec2f(0.0), vec2f(1.0));
     let dd = length(c - (m.xy + cell * 6.0 + vec2f(2.0))) - 2.0;
-    col = over(col, mc, cover(dd, px));
+    var alpha = 1.0;
+    if (u.marker_color.w > 1.5) {
+      alpha = 0.65 + 0.35 * cos(u.fx.y * 5.0 - (cell.x + cell.y) * 1.8);
+    }
+    col = over(col, mc, alpha * cover(dd, px));
   }
 
   let t = revealed_text(c, blur);

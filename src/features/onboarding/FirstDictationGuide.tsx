@@ -1,26 +1,20 @@
 import { useLingui } from "@lingui/react/macro";
 import { invoke } from "@tauri-apps/api/core";
-import { listen } from "@tauri-apps/api/event";
 import {
   Check,
   PencilSimple,
   SpinnerGap as Loader2,
 } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useState } from "react";
+import { useTauriEvent } from "../../shared/hooks/useTauriEvent";
 import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type PointerEvent as ReactPointerEvent,
-} from "react";
+  PracticePrompt,
+  DownloadProgress,
+  usePracticeRecording,
+} from "./Practice";
 import { shortcutDisplayParts } from "../../shared/lib/shortcuts";
-import type {
-  DiscardNotice,
-  PillStatePayload,
-  PillStatus,
-  TranscriptionCompletePayload,
-} from "../../types";
+import type { DiscardNotice, TranscriptionCompletePayload } from "../../types";
 import {
   OnboardingHeader,
   OnboardingStep,
@@ -45,6 +39,7 @@ interface FirstDictationGuideProps {
   onSetShortcut: (shortcut: string) => void | Promise<void>;
   modelState: "ready" | "downloading" | "failed";
   modelSecondsLeft: number | null;
+  modelPercent: number;
   speechModelError: string | null;
   onRetrySpeechModel: () => void;
   practiceText: string;
@@ -59,6 +54,7 @@ export default function FirstDictationGuide({
   onSetShortcut,
   modelState,
   modelSecondsLeft,
+  modelPercent,
   speechModelError,
   onRetrySpeechModel,
   practiceText: initialText,
@@ -67,17 +63,9 @@ export default function FirstDictationGuide({
   completionError,
 }: FirstDictationGuideProps) {
   const { t, i18n } = useLingui();
-  const holdingRef = useRef(false);
-  const [completedDictation, setCompletedDictation] = useState(
-    initialText !== "",
-  );
   const [failure, setFailure] = useState<Failure | null>(null);
   const [practiceText, setPracticeText] = useState(initialText);
-  const [holding, setHolding] = useState(false);
-  const [pillStatus, setPillStatus] = useState<PillStatus>("idle");
-  const isListening = holding || pillStatus === "listening";
-  const isProcessing = pillStatus === "processing";
-  const showSuccess = completedDictation && hasSpokenWords(practiceText);
+  const showSuccess = hasSpokenWords(practiceText);
   const modelPending = modelState !== "ready";
 
   // A shortcut pressed mid-download fails; don't carry that into the ready state.
@@ -85,111 +73,26 @@ export default function FirstDictationGuide({
     if (!modelPending) setFailure(null);
   }, [modelPending]);
 
-  const stopHold = useCallback(() => {
-    if (!holdingRef.current) return;
-    holdingRef.current = false;
-    setHolding(false);
-    void invoke("stop_hold_recording").catch(() => {});
-  }, []);
-
-  const handleShortcutCaptured = useCallback(
-    (shortcut: string) => {
-      void onSetShortcut(shortcut);
-    },
-    [onSetShortcut],
+  const { capturing, preview, startCapture, stopCapture } =
+    useSetupShortcutCapture(onSetShortcut);
+  const { holding, isListening, isProcessing, button } = usePracticeRecording(
+    capturing || modelPending || showSuccess,
+    (failed) => setFailure((current) => (failed ? (current ?? "empty") : null)),
   );
 
-  const { capturing, preview, startCapture, stopCapture } =
-    useSetupShortcutCapture(handleShortcutCaptured);
-
-  useEffect(() => {
-    const unlistenPromises = [
-      listen<TranscriptionCompletePayload>(
-        "transcription:complete",
-        (event) => {
-          const transcript = event.payload.transcript.trim();
-          if (!hasSpokenWords(transcript)) {
-            setPracticeText("");
-            setCompletedDictation(false);
-            setFailure((current) => current ?? "empty");
-            return;
-          }
-          setPracticeText(transcript);
-          setFailure(null);
-          setCompletedDictation(true);
-        },
-      ),
-      listen<DiscardNotice>("dictation:discarded", (event) => {
-        setFailure(event.payload);
-      }),
-      listen("transcription:error", () => {
-        setFailure((current) => current ?? "empty");
-      }),
-      listen<PillStatePayload>("pill:state", (event) => {
-        setPillStatus(event.payload.status);
-        if (event.payload.status === "listening") {
-          setFailure(null);
-        }
-        if (event.payload.status === "error") {
-          setFailure((current) => current ?? "empty");
-        }
-      }),
-    ];
-
-    return () => {
-      if (holdingRef.current) {
-        holdingRef.current = false;
-        void invoke("stop_hold_recording").catch(() => {});
-      }
-      unlistenPromises.forEach((promise) => {
-        promise.then((unlisten) => unlisten()).catch(() => {});
-      });
-    };
-  }, []);
-
-  const startHold = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    if (
-      modelPending ||
-      capturing ||
-      showSuccess ||
-      isProcessing ||
-      (isListening && !holding)
-    ) {
-      return;
-    }
-    event.preventDefault();
-    event.currentTarget.setPointerCapture(event.pointerId);
-    holdingRef.current = true;
-    setHolding(true);
-    setFailure(null);
-    void invoke("start_hold_recording")
-      .then(() => {
-        if (!holdingRef.current) {
-          void invoke("stop_hold_recording").catch(() => {});
-        }
-      })
-      .catch(() => {
-        if (!holdingRef.current) return;
-        holdingRef.current = false;
-        setHolding(false);
-        setFailure((current) => current ?? "empty");
-      });
-  };
-
-  const holdLabel = isProcessing
-    ? t({
-        id: "onboarding.first_dictation.transcribing",
-        message: "Transcribing...",
-      })
-    : isListening
-      ? t({
-          id: "onboarding.first_dictation.listening",
-          message: "Listening…",
-        })
-      : t({
-          id: "onboarding.first_dictation.hold",
-          message: "Hold to dictate",
-        });
+  useTauriEvent<TranscriptionCompletePayload>(
+    "transcription:complete",
+    ({ transcript }) => {
+      const text = transcript.trim();
+      const spoken = hasSpokenWords(text);
+      setPracticeText(spoken ? text : "");
+      setFailure((current) => (spoken ? null : (current ?? "empty")));
+    },
+  );
+  useTauriEvent<DiscardNotice>("dictation:discarded", setFailure);
+  useTauriEvent("transcription:error", () =>
+    setFailure((current) => current ?? "empty"),
+  );
 
   let failureBody = t({
     id: "onboarding.first_dictation.failed_empty_body",
@@ -229,7 +132,7 @@ export default function FirstDictationGuide({
 
   let waitingMessage = t({
     id: "onboarding.first_dictation.waiting.v5",
-    message: "Press the shortcut above, or hold the button below.",
+    message: "Hold the shortcut or button and read the sentence aloud.",
   });
   if (modelState === "downloading" && modelSecondsLeft !== null) {
     const timeFormat = new Intl.RelativeTimeFormat(i18n.locale);
@@ -256,6 +159,8 @@ export default function FirstDictationGuide({
       id: "onboarding.first_dictation.waiting.capture",
       message: "Press the shortcut you want.",
     });
+  } else if (isProcessing) {
+    waitingMessage = "";
   } else if (holding) {
     waitingMessage = t({
       id: "onboarding.first_dictation.waiting.hold",
@@ -310,40 +215,25 @@ export default function FirstDictationGuide({
                 message: "Retry download",
               })}
             </button>
+          ) : modelPending ? (
+            <DownloadProgress percent={modelPercent} />
           ) : (
-            <button
-              type="button"
-              onPointerDown={startHold}
-              onPointerUp={stopHold}
-              onPointerCancel={stopHold}
-              onLostPointerCapture={stopHold}
-              disabled={
-                modelPending ||
-                capturing ||
-                isProcessing ||
-                (isListening && !holding)
-              }
-              aria-pressed={isListening}
-              className={`${PRIMARY_BUTTON_CLASS} select-none touch-none`}
-            >
-              {isProcessing ? (
-                <>
-                  <Loader2 size={14} className="animate-spin" />
-                  {holdLabel}
-                </>
-              ) : (
-                holdLabel
-              )}
-            </button>
+            button
           )}
           <div className="flex h-5 items-center justify-center">
             <motion.button
               type="button"
               onClick={() => onFinish("")}
-              disabled={isFinishing || showSuccess}
+              disabled={
+                isFinishing ||
+                showSuccess ||
+                isListening ||
+                isProcessing ||
+                capturing
+              }
               aria-hidden={showSuccess}
               tabIndex={showSuccess ? -1 : 0}
-              className="ui-text-body-sm text-content-muted transition-colors hover:text-content-primary disabled:pointer-events-none"
+              className="ui-text-meta text-content-muted transition-colors hover:text-content-primary disabled:pointer-events-none"
               animate={{
                 opacity: showSuccess ? 0 : 1,
                 y: showSuccess ? 3 : 0,
@@ -363,10 +253,6 @@ export default function FirstDictationGuide({
         title={t({
           id: "onboarding.first_dictation.title.v2",
           message: "Try your first dictation",
-        })}
-        subtitle={t({
-          id: "onboarding.first_dictation.subtitle.v5",
-          message: "Press this shortcut and read the line below.",
         })}
       />
 
@@ -392,7 +278,7 @@ export default function FirstDictationGuide({
                 message: "Change shortcut",
               })
         }
-        className="group -mt-2 mb-8 inline-flex items-center justify-center gap-2 rounded-lg px-1.5 py-1 transition-colors hover:bg-surface-elevated disabled:pointer-events-none"
+        className="group relative -mt-2 mb-8 inline-flex items-center justify-center rounded-lg px-1.5 py-1 transition-colors hover:bg-surface-elevated disabled:pointer-events-none"
       >
         <ShortcutKeys
           parts={shortcutDisplayParts(preview || smartShortcut)}
@@ -401,7 +287,7 @@ export default function FirstDictationGuide({
         />
         <PencilSimple
           size={14}
-          className={`transition-colors ${
+          className={`absolute left-full ml-1 transition-colors ${
             capturing
               ? "text-local"
               : "text-content-disabled group-hover:text-content-secondary"
@@ -410,11 +296,8 @@ export default function FirstDictationGuide({
       </button>
 
       <div className="w-full">
-        <p className="ui-text-body-lg font-medium text-content-secondary">
-          {t({
-            id: "onboarding.first_dictation.prompt",
-            message: "“Glimpse turns my voice into text.”",
-          })}
+        <p className="ui-text-title-lg font-medium text-content-primary text-balance">
+          <PracticePrompt />
         </p>
 
         <div
@@ -452,7 +335,7 @@ export default function FirstDictationGuide({
 
         <div
           aria-live="polite"
-          className="mt-5 flex min-h-[76px] items-start justify-center"
+          className="mt-5 flex min-h-[60px] items-start justify-center"
         >
           <AnimatePresence initial={false} mode="wait">
             {showSuccess ? (
@@ -484,24 +367,19 @@ export default function FirstDictationGuide({
                   </motion.span>
                   {t({
                     id: "onboarding.first_dictation.complete.v2",
-                    message: "That's it, that's the whole thing.",
+                    message: "You did it!",
                   })}
                 </motion.p>
-                <ul className="mx-auto mt-2.5 flex max-w-sm flex-col gap-1 text-balance ui-text-meta text-content-muted">
-                  <motion.li variants={REVEAL_VARIANTS}>
-                    {t({
-                      id: "onboarding.first_dictation.next.anywhere",
-                      message:
-                        "The same shortcut works in any app where you can type.",
-                    })}
-                  </motion.li>
-                  <motion.li variants={REVEAL_VARIANTS}>
-                    {t({
-                      id: "onboarding.first_dictation.next.library",
-                      message: "Every dictation is saved in your Library.",
-                    })}
-                  </motion.li>
-                </ul>
+                <motion.p
+                  variants={REVEAL_VARIANTS}
+                  className="mt-2 max-w-sm text-balance ui-text-body-sm text-content-muted"
+                >
+                  {t({
+                    id: "onboarding.first_dictation.next.anywhere",
+                    message:
+                      "Next, click in a message or note and use the same shortcut to dictate there.",
+                  })}
+                </motion.p>
               </motion.div>
             ) : failure && !modelPending ? (
               <motion.div
