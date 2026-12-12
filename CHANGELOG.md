@@ -5,6 +5,8 @@
 - Improved scrolling in dictation history and made it faster to reopen and search the Library.
 - Recent dictations load faster, and automatic cleanup takes less time in large histories.
 - Improved the speed of the training dataset preview in About.
+- Improved cleanup speed with Glimpse C1.3 2B. In our tests, the first cleanup took 26% less time on Windows and 9% less on macOS.
+- Improved transcription speed on Windows when using Cohere Transcribe 2 Nano with dictionary terms.
 - The full Cohere Transcribe 2 Nano download is 193 MB smaller, down from 528 MB to 335 MB.
 - Glimpse C1.3, a new version of the cleanup model, follows the cleanup rules you write, follows Writing Modes more closely and removes more filler.
 - On Windows, Glimpse starts transcribing sooner when you finish a dictation with cleanup on.
