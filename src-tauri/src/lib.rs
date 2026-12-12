@@ -705,6 +705,7 @@ pub fn run() {
             complete_onboarding,
             model_recommendation,
             speech::set_local_model_auto,
+            pill::get_pill_status,
             start_hold_recording,
             pill::stop_hold_recording,
             start_microphone_test,

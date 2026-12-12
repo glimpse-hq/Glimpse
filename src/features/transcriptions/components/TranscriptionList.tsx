@@ -36,6 +36,7 @@ import { areSameDay, formatDayLabel } from "../../../shared/lib/dayLabel";
 import { isFindShortcut } from "../../../shared/lib/shortcuts";
 
 interface TranscriptionListProps {
+  renderHeader: (showingEmptyPanel: boolean) => React.ReactNode;
   emptyState?: React.ReactNode;
   showLlmButtons?: boolean;
   isActive?: boolean;
@@ -49,6 +50,7 @@ const virtuosoComponents = {
 };
 
 const TranscriptionList: React.FC<TranscriptionListProps> = ({
+  renderHeader,
   emptyState,
   showLlmButtons = false,
   isActive = true,
@@ -311,6 +313,7 @@ const TranscriptionList: React.FC<TranscriptionListProps> = ({
 
   return (
     <div className="w-full flex-1 min-h-0 h-0 flex flex-col">
+      {renderHeader(showEmptyState && !!emptyState)}
       <div className="mb-2 h-8 shrink-0 flex justify-end" ref={searchRef}>
         <AnimatePresence initial={false} mode="wait">
           {searchOpen ? (

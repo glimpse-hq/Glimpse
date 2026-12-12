@@ -1120,13 +1120,14 @@ const Home = ({ onReady }: HomeProps) => {
           <div
             className={`w-full max-w-column mx-auto flex-1 flex flex-col min-h-0 ${activeView === "home" ? "" : "hidden"}`}
           >
-            <HomeTodayHeader
-              transcriptionsFetched={todayStatsFetched && !needsPractice}
-              stats={todayStats}
-              active={homeViewActive}
-            />
-
             <TranscriptionList
+              renderHeader={(showingPractice) => (
+                <HomeTodayHeader
+                  transcriptionsFetched={todayStatsFetched && !showingPractice}
+                  stats={todayStats}
+                  active={homeViewActive}
+                />
+              )}
               emptyState={
                 needsPractice && homeViewActive ? (
                   <HomePractice

@@ -1714,8 +1714,21 @@ pub fn register_shortcuts(app: &AppHandle<AppRuntime>) -> anyhow::Result<()> {
     state.hotkeys.replace_registrations(app, bindings, cancel)
 }
 
+#[tauri::command]
+pub fn get_pill_status(state: tauri::State<AppState>) -> PillStatus {
+    state.pill().status()
+}
+
 pub fn start_hold_recording(app: &AppHandle<AppRuntime>) -> bool {
-    app.state::<AppState>().pill().handle_hold_press(
+    let state = app.state::<AppState>();
+    let pill = state.pill();
+    if matches!(
+        pill.status(),
+        PillStatus::Listening | PillStatus::Processing
+    ) {
+        return false;
+    }
+    pill.handle_hold_press(
         app,
         hotkeys::ShortcutAction::Hold,
         hotkeys::ShortcutOptions::default(),

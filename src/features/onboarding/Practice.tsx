@@ -53,14 +53,29 @@ export function usePracticeRecording(
   const { t } = useLingui();
   const holdingRef = useRef(false);
   const [holding, setHolding] = useState(false);
-  const [pillStatus, setPillStatus] = useState<PillStatus>("idle");
+  const [pillStatus, setPillStatus] = useState<PillStatus | null>(null);
   const isListening = holding || pillStatus === "listening";
   const isProcessing = pillStatus === "processing";
-  useTauriEvent<PillStatePayload>("pill:state", ({ status }) => {
-    setPillStatus(status);
-    if (status === "listening" || status === "error")
-      onFailure(status === "error");
-  });
+  useTauriEvent<PillStatePayload>(
+    "pill:state",
+    ({ status }) => {
+      setPillStatus(status);
+      if (status === "listening" || status === "error")
+        onFailure(status === "error");
+    },
+    {
+      onListening: () => {
+        void invoke<PillStatus>("get_pill_status")
+          .then((status) => setPillStatus((current) => current ?? status))
+          .catch(() => setPillStatus((current) => current ?? "idle"));
+      },
+    },
+  );
+  const cannotStart =
+    disabled ||
+    pillStatus === null ||
+    isProcessing ||
+    (isListening && !holding);
   const stopHold = useCallback(() => {
     if (!holdingRef.current) return;
     holdingRef.current = false;
@@ -71,7 +86,7 @@ export function usePracticeRecording(
   useEffect(() => stopHold, [stopHold]);
 
   const startHold = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    if (disabled || isProcessing || (isListening && !holding)) {
+    if (cannotStart) {
       return;
     }
     event.preventDefault();
@@ -115,7 +130,7 @@ export function usePracticeRecording(
       onPointerUp={stopHold}
       onPointerCancel={stopHold}
       onLostPointerCapture={stopHold}
-      disabled={disabled || isProcessing || (isListening && !holding)}
+      disabled={cannotStart}
       aria-pressed={isListening}
       className={`${PRIMARY_BUTTON_CLASS} select-none touch-none`}
     >
