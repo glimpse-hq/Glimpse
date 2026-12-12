@@ -1382,4 +1382,61 @@ mod tests {
         drop(storage);
         fs::remove_dir_all(root).unwrap();
     }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn audio_lookup_matches_directory_entries_for_small_and_large_folders() {
+        use crate::platform::macos::file_names::prefer_direct_lookup;
+        use std::os::unix::fs::symlink;
+
+        let root = std::env::temp_dir().join(format!("glimpse-audio-{}", Uuid::new_v4()));
+        let storage = StorageManager::new(root.join("transcriptions.db")).unwrap();
+        let dir = root.join("audio");
+        fs::create_dir(&dir).unwrap();
+        fs::write(dir.join("Audio.wav"), b"audio").unwrap();
+        fs::write(dir.join("会議.wav"), b"audio").unwrap();
+        symlink("missing.wav", dir.join("broken.wav")).unwrap();
+
+        let paths = [
+            "Audio.wav",
+            "audio.wav",
+            "会議.wav",
+            "missing.wav",
+            "broken.wav",
+        ];
+        for name in paths {
+            storage
+                .save_transcription(
+                    name.to_string(),
+                    dir.join(name).display().to_string(),
+                    TranscriptionStatus::Success,
+                    None,
+                    TranscriptionMetadata::default(),
+                    None,
+                    None,
+                )
+                .unwrap();
+        }
+
+        for direct in [false, true] {
+            if direct {
+                for i in 0..50 {
+                    fs::write(dir.join(i.to_string()), []).unwrap();
+                }
+            }
+            assert_eq!(prefer_direct_lookup(&dir, paths.len()), direct);
+            let entries: HashSet<_> = fs::read_dir(&dir)
+                .unwrap()
+                .map(|entry| entry.unwrap().file_name())
+                .collect();
+            let rows = storage.get_recent_transcriptions(paths.len()).unwrap();
+            assert_eq!(rows.len(), paths.len());
+            for row in rows {
+                let name = std::ffi::OsStr::new(&row.text);
+                assert_eq!(row.audio_available, entries.contains(name), "{name:?}");
+            }
+        }
+        drop(storage);
+        fs::remove_dir_all(root).unwrap();
+    }
 }
