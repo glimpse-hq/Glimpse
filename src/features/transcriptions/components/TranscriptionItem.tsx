@@ -14,13 +14,10 @@ import {
   ArrowUUpLeft as Undo2,
   X,
 } from "@phosphor-icons/react";
-import type { TranscriptionRecord } from "../../../types";
+import type { SpeechModel, TranscriptionRecord } from "../../../types";
 import { isRemoteTranscriptionSpeechModel } from "../../../shared/lib/speechProviders";
 import { formatTranscriptionLlmModel } from "../../../shared/lib/llmProviders";
-import {
-  resolveSpeechModelLabel,
-  useSpeechModels,
-} from "../../settings/models-queries";
+import { resolveSpeechModelLabel } from "../../settings/models-queries";
 import DotMatrix from "../../../shared/ui/DotMatrix";
 import { useClickOutside } from "../../../shared/hooks/useClickOutside";
 import { useMenuKeyboard } from "../../../shared/hooks/useMenuKeyboard";
@@ -32,6 +29,7 @@ const MENU_ITEM =
 
 interface TranscriptionItemProps {
   record: TranscriptionRecord;
+  speechModels: SpeechModel[] | undefined;
   onDelete: (id: string) => Promise<void>;
   onRetry: (id: string) => Promise<void>;
   onCancelRetry?: (id: string) => Promise<void>;
@@ -48,6 +46,7 @@ interface TranscriptionItemProps {
 
 const TranscriptionItem: React.FC<TranscriptionItemProps> = ({
   record,
+  speechModels,
   onDelete,
   onRetry,
   onCancelRetry,
@@ -62,7 +61,6 @@ const TranscriptionItem: React.FC<TranscriptionItemProps> = ({
   onOverflowChange,
 }) => {
   const { i18n, t } = useLingui();
-  const { data: speechModels } = useSpeechModels();
   const { copied, copy } = useCopyToClipboard(2000);
   const { copied: originalCopied, copy: copyOriginal } = useCopyToClipboard();
   const { copied: instructionCopied, copy: copyInstruction } =
@@ -237,11 +235,11 @@ const TranscriptionItem: React.FC<TranscriptionItemProps> = ({
   };
 
   const timestamp = new Date(record.timestamp);
-  const timeStr = timestamp.toLocaleTimeString(i18n.locale, {
+  const timeStr = i18n.date(timestamp, {
     hour: "numeric",
     minute: "2-digit",
   });
-  const dateStr = timestamp.toLocaleDateString(i18n.locale, {
+  const dateStr = i18n.date(timestamp, {
     month: "short",
     day: "numeric",
   });
@@ -848,7 +846,7 @@ const TranscriptionItem: React.FC<TranscriptionItemProps> = ({
                   {!isEdit &&
                     !isError &&
                     record.llm_cleaned &&
-                    record.raw_text &&
+                    record.has_raw_text &&
                     onUndoLlm &&
                     showLlmButtons &&
                     !isCloudModel && (
@@ -878,7 +876,7 @@ const TranscriptionItem: React.FC<TranscriptionItemProps> = ({
                     (!isEdit &&
                       !isError &&
                       record.llm_cleaned &&
-                      record.raw_text &&
+                      record.has_raw_text &&
                       onUndoLlm &&
                       showLlmButtons &&
                       !isCloudModel)) && (

@@ -18,7 +18,7 @@ use super::queue::{fail_library_item, schedule_library_job};
 #[cfg(target_os = "macos")]
 use super::types::EVENT_LIBRARY_OPEN_IMPORT;
 use super::types::{
-    EVENT_LIBRARY_COMPLETE, EVENT_LIBRARY_RESTORED, ExportFormat, JobSource,
+    EVENT_LIBRARY_ADDED, EVENT_LIBRARY_COMPLETE, EVENT_LIBRARY_RESTORED, ExportFormat, JobSource,
     LibraryCompletePayload, LibraryFilter, LibraryImportOptions, LibraryItem, LibraryItemPatch,
     LibraryItemStatus, LibraryItemsPage, cancelled_error,
 };
@@ -98,6 +98,9 @@ pub(crate) fn import_library_file(
     let storage = state.storage();
     let item = create_item_from_path(app, storage, &source_path, &options)
         .map_err(|err| err.to_string())?;
+    if source == JobSource::Cli {
+        let _ = app.emit(EVENT_LIBRARY_ADDED, &item.id);
+    }
     schedule_library_job(
         app,
         state,
@@ -548,10 +551,11 @@ pub fn get_library_tags(state: tauri::State<'_, AppState>) -> Result<Vec<String>
 }
 
 #[tauri::command]
-pub fn get_library_folders(state: tauri::State<'_, AppState>) -> Result<Vec<String>, String> {
-    state
-        .storage()
-        .get_library_folders()
+pub async fn get_library_folders(state: tauri::State<'_, AppState>) -> Result<Vec<String>, String> {
+    let storage = state.storage();
+    tauri::async_runtime::spawn_blocking(move || storage.get_library_folders())
+        .await
+        .map_err(|err| err.to_string())?
         .map_err(|err| err.to_string())
 }
 

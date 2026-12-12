@@ -9,16 +9,12 @@ import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { useLingui } from "@lingui/react/macro";
 import * as transcriptionsApi from "./api";
 import { showErrorToast } from "../../shared/lib/errorToast";
-import type {
-  TranscriptionFilter,
-  TranscriptionPage,
-  TranscriptionRecord,
-} from "../../types";
+import type { TranscriptionFilter, TranscriptionPage } from "../../types";
 
-type CompletePayload = { record?: TranscriptionRecord | null };
+type CompletePayload = { record?: { id: string } | null };
 type ErrorPayload = { stage: string; id?: string };
 
-const PAGE_SIZE = 50;
+const PAGE_SIZE = 100;
 const FIRST_PAGE = [0];
 
 type VisibleRange = { startIndex: number; endIndex: number };
@@ -38,7 +34,7 @@ const getPagesForRange = (
 ) => {
   const pageCount = Math.ceil(totalCount / PAGE_SIZE);
   const first = Math.max(0, Math.floor(startIndex / PAGE_SIZE) - 1);
-  const last = Math.min(pageCount - 1, Math.floor(endIndex / PAGE_SIZE) + 1);
+  const last = Math.min(pageCount - 1, Math.floor((endIndex + 75) / PAGE_SIZE));
   const pages = [0];
   for (let page = first; page <= last; page += 1) {
     if (page !== 0) pages.push(page);
@@ -128,7 +124,8 @@ export function useTranscriptionList(
   );
 
   return {
-    records: [...pageByIndex.values()].flatMap((page) => page.items),
+    firstPage: pageByIndex.get(0),
+    filterKey,
     totalCount,
     recordAt,
     previousTimestampAt,

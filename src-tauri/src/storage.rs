@@ -100,9 +100,57 @@ pub enum TranscriptionSort {
 }
 
 #[derive(Debug, Clone, Serialize)]
+pub struct TranscriptionListItem {
+    id: String,
+    timestamp: DateTime<Local>,
+    text: String,
+    has_raw_text: bool,
+    audio_available: bool,
+    status: TranscriptionStatus,
+    llm_cleaned: bool,
+    speech_model: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    selected_text: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    edit_instruction: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    question: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    question_client: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    error_message: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    llm_model: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    mode_name: Option<String>,
+}
+
+impl From<TranscriptionRecord> for TranscriptionListItem {
+    fn from(record: TranscriptionRecord) -> Self {
+        Self {
+            id: record.id,
+            timestamp: record.timestamp,
+            text: record.text,
+            has_raw_text: record.raw_text.is_some_and(|text| !text.is_empty()),
+            audio_available: record.audio_available,
+            status: record.status,
+            llm_cleaned: record.llm_cleaned,
+            speech_model: record.speech_model,
+            selected_text: record.selected_text,
+            edit_instruction: record.edit_instruction,
+            question: record.question,
+            question_client: record.question_client,
+            error_message: record.error_message,
+            llm_model: record.llm_model,
+            mode_name: record.mode_name,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TranscriptionPage {
-    pub items: Vec<TranscriptionRecord>,
+    pub items: Vec<TranscriptionListItem>,
     pub total_count: Option<usize>,
     pub previous_timestamp: Option<DateTime<Local>>,
 }
@@ -510,7 +558,10 @@ impl StorageManager {
         Self::resolve_audio_availability(&mut records);
 
         Ok(TranscriptionPage {
-            items: records,
+            items: records
+                .into_iter()
+                .map(TranscriptionListItem::from)
+                .collect(),
             total_count,
             previous_timestamp,
         })
@@ -865,29 +916,42 @@ impl StorageManager {
     }
 
     fn resolve_audio_availability(records: &mut [TranscriptionRecord]) {
-        let mut dir_listings: HashMap<PathBuf, HashSet<std::ffi::OsString>> = HashMap::new();
+        #[cfg(target_os = "macos")]
+        use crate::platform::macos::file_names;
 
+        let mut directories = HashMap::new();
+        #[cfg(target_os = "macos")]
+        let page_size = records.len();
         for record in records {
-            if record.audio_path.is_empty() {
-                record.audio_available = false;
-                continue;
-            }
-
-            let path = PathBuf::from(&record.audio_path);
+            let path = std::path::Path::new(&record.audio_path);
             let (Some(parent), Some(file_name)) = (path.parent(), path.file_name()) else {
-                record.audio_available = path.exists();
+                record.audio_available = !record.audio_path.is_empty() && path.exists();
                 continue;
             };
 
-            let listing = dir_listings.entry(parent.to_path_buf()).or_insert_with(|| {
-                std::fs::read_dir(parent).map_or_default(|entries| {
+            let list = || {
+                fs::read_dir(parent).map_or_default(|entries| {
                     entries
-                        .filter_map(|entry| entry.ok().map(|e| e.file_name()))
-                        .collect()
+                        .flatten()
+                        .map(|entry| entry.file_name())
+                        .collect::<HashSet<_>>()
                 })
+            };
+            let names = directories.entry(parent).or_insert_with(|| {
+                #[cfg(target_os = "macos")]
+                if file_names::prefer_direct_lookup(parent, page_size) {
+                    return None;
+                }
+                Some(list())
             });
-
-            record.audio_available = listing.contains(file_name);
+            #[cfg(target_os = "macos")]
+            if names.is_none()
+                && let Some(found) = file_names::has_exact_name(path)
+            {
+                record.audio_available = found;
+                continue;
+            }
+            record.audio_available = names.get_or_insert_with(list).contains(file_name);
         }
     }
 
@@ -1425,6 +1489,63 @@ mod tests {
         assert_eq!(stats.words, 7);
         assert_eq!(stats.longest_words, 5);
 
+        drop(storage);
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn audio_lookup_matches_directory_entries_for_small_and_large_folders() {
+        use crate::platform::macos::file_names::prefer_direct_lookup;
+        use std::os::unix::fs::symlink;
+
+        let root = std::env::temp_dir().join(format!("glimpse-audio-{}", Uuid::new_v4()));
+        let storage = StorageManager::new(root.join("transcriptions.db")).unwrap();
+        let dir = root.join("audio");
+        fs::create_dir(&dir).unwrap();
+        fs::write(dir.join("Audio.wav"), b"audio").unwrap();
+        fs::write(dir.join("会議.wav"), b"audio").unwrap();
+        symlink("missing.wav", dir.join("broken.wav")).unwrap();
+
+        let paths = [
+            "Audio.wav",
+            "audio.wav",
+            "会議.wav",
+            "missing.wav",
+            "broken.wav",
+        ];
+        for name in paths {
+            storage
+                .save_transcription(
+                    name.to_string(),
+                    dir.join(name).display().to_string(),
+                    TranscriptionStatus::Success,
+                    None,
+                    TranscriptionMetadata::default(),
+                    None,
+                    None,
+                )
+                .unwrap();
+        }
+
+        for direct in [false, true] {
+            if direct {
+                for i in 0..50 {
+                    fs::write(dir.join(i.to_string()), []).unwrap();
+                }
+            }
+            assert_eq!(prefer_direct_lookup(&dir, paths.len()), direct);
+            let entries: HashSet<_> = fs::read_dir(&dir)
+                .unwrap()
+                .map(|entry| entry.unwrap().file_name())
+                .collect();
+            let rows = storage.get_recent_transcriptions(paths.len()).unwrap();
+            assert_eq!(rows.len(), paths.len());
+            for row in rows {
+                let name = std::ffi::OsStr::new(&row.text);
+                assert_eq!(row.audio_available, entries.contains(name), "{name:?}");
+            }
+        }
         drop(storage);
         fs::remove_dir_all(root).unwrap();
     }
