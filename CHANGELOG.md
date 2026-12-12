@@ -2,6 +2,8 @@
 
 ### Improvements
 
+- Improved onboarding with a guided first dictation and clearer speech model setup progress.
+- Improved startup speed for the first dictation with Parakeet on Apple silicon.
 - Glimpse pauses media or lowers the volume sooner when you start dictating.
 - Improved scrolling in dictation history and made it faster to reopen and search the Library.
 - Recent dictations load faster, and automatic cleanup takes less time in large histories.
