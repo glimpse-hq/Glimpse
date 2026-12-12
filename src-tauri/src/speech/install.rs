@@ -89,12 +89,26 @@ pub fn catalog_only_resolver(models_dir: PathBuf) -> glimpse_speech::service::Mo
     })
 }
 
+fn full_model_spec(
+    model: &str,
+    manager: &speech_models::ModelInstallManager,
+) -> Result<(speech_models::InstallSpec, bool)> {
+    let base = spec_for(model, false)?;
+    let installed = manager.status(&base)?.installed;
+    if !installed
+        && let Some(previous) = super::catalog::cohere_q8_spec(model)
+        && manager.status(&previous)?.installed
+    {
+        return Ok((previous, true));
+    }
+    Ok((base, installed))
+}
+
 fn installed_spec(
     model: &str,
     manager: &speech_models::ModelInstallManager,
 ) -> Result<speech_models::InstallSpec> {
-    let base = spec_for(model, false)?;
-    let base_installed = manager.status(&base)?.installed;
+    let (base, base_installed) = full_model_spec(model, manager)?;
     if !base_installed
         && let Some(bin) = super::catalog::whisper_bin_install_spec(model, false)
         && manager.status(&bin)?.installed
@@ -135,26 +149,30 @@ fn finish_model_install(
     if !verified.installed {
         anyhow::bail!("Replacement model is incomplete");
     }
+    let mut obsolete = Vec::new();
     if super::catalog::ane_replaces_model_files(&spec.id) {
-        let other = spec_for(&spec.id, !ane)?;
-        let dir = manager.model_dir(&spec.id);
-        for file in other.files {
-            if spec.files.iter().any(|keep| keep.path == file.path) {
-                continue;
-            }
-            let path = dir.join(&file.path);
-            if path.exists() {
-                if file.extract {
-                    crate::platform::remove_dir_all_compat(&path)?;
-                } else {
-                    std::fs::remove_file(&path)?;
-                }
-            }
+        obsolete = spec_for(&spec.id, !ane)?.files;
+    }
+    if let Some(previous) = super::catalog::cohere_q8_spec(&spec.id) {
+        obsolete.extend(previous.files);
+    }
+    let dir = manager.model_dir(&spec.id);
+    for file in obsolete {
+        if spec.files.iter().any(|keep| keep.path == file.path) {
+            continue;
+        }
+        let path = dir.join(&file.path);
+        if path.exists() {
             if file.extract {
-                let manifest = path.with_file_name(format!(".{}.manifest.json", file.path));
-                if manifest.exists() {
-                    std::fs::remove_file(manifest)?;
-                }
+                crate::platform::remove_dir_all_compat(&path)?;
+            } else {
+                std::fs::remove_file(&path)?;
+            }
+        }
+        if file.extract {
+            let manifest = path.with_file_name(format!(".{}.manifest.json", file.path));
+            if manifest.exists() {
+                std::fs::remove_file(manifest)?;
             }
         }
     }
@@ -230,9 +248,9 @@ pub(super) fn decoder_upgrade_spec(
         return None;
     }
     let manager = speech_models::ModelInstallManager::new(models_dir.to_path_buf());
-    let base = spec_for(model, false).ok()?;
+    let (_, base_installed) = full_model_spec(model, &manager).ok()?;
     let mut ane = spec_for(model, true).ok()?;
-    if !manager.status(&base).ok()?.installed
+    if !base_installed
         || manager.status(&ane).ok()?.installed
         || !ane_installed_for(model, &manager)
     {
@@ -467,7 +485,8 @@ pub async fn download_model_now(
         }
     };
 
-    let replaces_files = super::catalog::ane_replaces_model_files(&model);
+    let replaces_files = super::catalog::ane_replaces_model_files(&model)
+        || super::catalog::cohere_q8_spec(&model).is_some();
     let status = if replaces_files || ane {
         let handle = app.clone();
         let spec = spec.clone();
@@ -868,6 +887,28 @@ mod catalog_only_resolver_tests {
             model_cache_dir: dir.to_path_buf(),
             loose_paths: false,
         })
+    }
+
+    #[test]
+    fn cohere_keeps_q8_until_the_replacement_verifies() -> Result<()> {
+        let cache = scratch_dir("nano");
+        let manager = speech_models::ModelInstallManager::new(cache.clone());
+        let model = "cohere_transcribe_2_nano";
+        let dir = manager.model_dir(model);
+        std::fs::create_dir_all(&dir)?;
+        let old = super::super::catalog::cohere_q8_spec(model).unwrap();
+        let path = dir.join(&old.files[0].path);
+        std::fs::File::create(&path)?.set_len(old.files[0].size_bytes.unwrap())?;
+        let new = download_spec(model, false, &manager)?;
+        assert_eq!(installed_spec(model, &manager)?.files, old.files);
+        assert!(new.files[0].path.ends_with("-Q4_K_M.gguf"));
+        std::fs::File::create(dir.join(&new.files[0].path))?
+            .set_len(new.files[0].size_bytes.unwrap())?;
+        assert_eq!(installed_spec(model, &manager)?.files, new.files);
+        assert!(finish_model_install(&manager, &new, false).is_err());
+        assert!(path.is_file());
+        std::fs::remove_dir_all(cache)?;
+        Ok(())
     }
 
     #[test]

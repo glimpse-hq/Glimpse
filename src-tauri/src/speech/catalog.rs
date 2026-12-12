@@ -192,6 +192,13 @@ const QWEN3_ASR_0_6B_DECODER_FILE: CatalogFile = CatalogFile {
 };
 
 const COHERE_NANO_GGUF_FILES: &[CatalogFile] = &[CatalogFile {
+    url: "https://huggingface.co/Glimpse-Dictation/Cohere-Transcribe-2.0-Nano-coreml/resolve/main/cohere-transcribe-2.0-nano-Q4_K_M.gguf",
+    path: "cohere-transcribe-2.0-nano-Q4_K_M.gguf",
+    size_bytes: Some(334_728_224),
+    sha256: Some("96685bb54510d43e6cd7c729d02931a232466721cc4de3cec5d5d4f3438bcf81"),
+}];
+
+const COHERE_NANO_Q8_FILES: &[CatalogFile] = &[CatalogFile {
     url: "https://huggingface.co/Glimpse-Dictation/Cohere-Transcribe-2.0-Nano-coreml/resolve/main/cohere-transcribe-2.0-nano-Q8_0.gguf",
     path: "cohere-transcribe-2.0-nano-Q8_0.gguf",
     size_bytes: Some(527_797_280),
@@ -824,7 +831,7 @@ const MODEL_MANIFESTS: &[LocalModelManifest] = &[
         category: "experimental",
         engine: LocalModelEngine::Transcribe,
         languages: Languages::Cohere,
-        variant: "Q8_0",
+        variant: "Q4_K_M",
         files: COHERE_NANO_GGUF_FILES,
         capabilities: &[MODEL_CAPABILITY_DICTIONARY, MODEL_CAPABILITY_TIMESTAMPS],
     },
@@ -1491,6 +1498,17 @@ pub fn install_spec(model: &str, ane: bool) -> Option<InstallSpec> {
         manifest.files
     };
     Some(spec_from_files(manifest, model_files, ane))
+}
+
+pub(super) fn cohere_q8_spec(model: &str) -> Option<InstallSpec> {
+    if model != "cohere_transcribe_2_nano" {
+        return None;
+    }
+    Some(spec_from_files(
+        definition(model)?,
+        COHERE_NANO_Q8_FILES,
+        false,
+    ))
 }
 
 /// The spec for the whisper.cpp `.bin` an earlier version installed.
