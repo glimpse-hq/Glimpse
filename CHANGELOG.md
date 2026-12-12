@@ -2,6 +2,7 @@
 
 ### Improvements
 
+- Glimpse pauses media or lowers the volume sooner when you start dictating.
 - Improved scrolling in dictation history and made it faster to reopen and search the Library.
 - Recent dictations load faster, and automatic cleanup takes less time in large histories.
 - Improved the speed of the training dataset preview in About.
