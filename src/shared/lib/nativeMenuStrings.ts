@@ -426,6 +426,18 @@ export const NATIVE_MENU_STRINGS = [
     message: "Getting your speech model ready.",
   }),
   msg({
+    id: "native.toast.speech_compiling",
+    message: "Compiling speech model",
+  }),
+  msg({
+    id: "native.toast.speech_setup_title",
+    message: "Setting up speech recognition",
+  }),
+  msg({
+    id: "native.toast.speech_ready",
+    message: "Speech model ready",
+  }),
+  msg({
     id: "native.toast.model_none",
     message: "Glimpse needs a speech model before it can type for you.",
   }),

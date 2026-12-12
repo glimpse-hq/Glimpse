@@ -1959,13 +1959,28 @@ msgstr "نموذج Whisper محلي، متعدد اللغات ويدعم الق�
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/FirstDictationGuide.tsx
-msgid "onboarding.first_dictation.prompt"
-msgstr "«يحوّل Glimpse صوتي إلى نص.»"
+#~ msgid "onboarding.first_dictation.next.library"
+#~ msgstr "يتم حفظ كل إملاء في مكتبتك."
+
+#. js-lingui-explicit-id
+#: src/features/onboarding/FirstDictationGuide.tsx
+#~ msgid "onboarding.first_dictation.subtitle.v5"
+#~ msgstr "اضغط هذا الاختصار واقرأ السطر أدناه."
+
+#. js-lingui-explicit-id
+#: src/features/onboarding/Practice.tsx
+#~ msgid "onboarding.first_dictation.transcribing"
+#~ msgstr "جارٍ النسخ..."
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/steps/LicenseStep.tsx
 msgid "onboarding.license_step.tile_edit_command"
 msgstr "«اجعل هذا أكثر رسمية»"
+
+#. js-lingui-explicit-id
+#: src/features/onboarding/Practice.tsx
+msgid "onboarding.first_dictation.prompt"
+msgstr "«هذا أول إملاء لي.»"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: state.bookmarks.length
@@ -2357,6 +2372,7 @@ msgstr "الإجراءات"
 
 #. js-lingui-explicit-id
 #: src/features/actions/components/ActionsView.tsx
+#: src/features/onboarding/steps/LicenseStep.tsx
 msgid "actions.title"
 msgstr "الإجراءات"
 
@@ -3138,6 +3154,11 @@ msgstr "سطر الأوامر"
 #: src/Home.tsx
 msgid "home.support.faq.subtitle"
 msgstr "أسئلة شائعة"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.toast.speech_compiling"
+msgstr "جارٍ تجميع نموذج الكلام"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/LocalApiTab.tsx
@@ -4145,11 +4166,6 @@ msgid "native.pill.error"
 msgstr "حدث خطأ"
 
 #. js-lingui-explicit-id
-#: src/features/onboarding/FirstDictationGuide.tsx
-msgid "onboarding.first_dictation.next.library"
-msgstr "يتم حفظ كل إملاء في مكتبتك."
-
-#. js-lingui-explicit-id
 #: src/features/onboarding/steps/LicenseStep.tsx
 msgid "onboarding.license_step.title_active"
 msgstr "كل شيء مفتوح."
@@ -4646,6 +4662,11 @@ msgid "onboarding.first_dictation.failed_empty_body"
 msgstr "استمر في الضغط قليلاً، ثم حاول مجدداً."
 
 #. js-lingui-explicit-id
+#: src/features/onboarding/FirstDictationGuide.tsx
+msgid "onboarding.first_dictation.waiting.v5"
+msgstr "اضغط مطولًا على الاختصار أو الزر واقرأ الجملة بصوت عالٍ."
+
+#. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AboutTab.tsx
 #: src/features/settings/components/tabs/AppTab.tsx
 msgid "settings.about.data.hold_to_delete"
@@ -4657,7 +4678,7 @@ msgid "record.name.delete"
 msgstr "اضغط مطولًا للحذف"
 
 #. js-lingui-explicit-id
-#: src/features/onboarding/FirstDictationGuide.tsx
+#: src/features/onboarding/Practice.tsx
 msgid "onboarding.first_dictation.hold"
 msgstr "اضغط مع الاستمرار للإملاء"
 
@@ -5059,7 +5080,7 @@ msgid "live.empty.listening"
 msgstr "جارٍ الاستماع..."
 
 #. js-lingui-explicit-id
-#: src/features/onboarding/FirstDictationGuide.tsx
+#: src/features/onboarding/Practice.tsx
 msgid "onboarding.first_dictation.listening"
 msgstr "جارٍ الاستماع…"
 
@@ -5312,6 +5333,7 @@ msgid "native.menu.models"
 msgstr "النماذج"
 
 #. js-lingui-explicit-id
+#: src/features/onboarding/HomePractice.tsx
 #: src/features/settings/settingsPanes.ts
 msgid "settings.modal.tab.models"
 msgstr "النماذج"
@@ -5469,6 +5491,11 @@ msgstr "أخبار من Glimpse"
 #: src/features/settings/components/tabs/AppTab.tsx
 msgid "settings.app.auto_pause_media.raise"
 msgstr "إجراء الوسائط التالي"
+
+#. js-lingui-explicit-id
+#: src/features/onboarding/FirstDictationGuide.tsx
+msgid "onboarding.first_dictation.next.anywhere"
+msgstr "بعد ذلك، انقر داخل رسالة أو ملاحظة واستخدم الاختصار نفسه للإملاء هناك."
 
 #. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
@@ -5638,6 +5665,7 @@ msgstr "لم تتم إضافة أي مواقع ويب"
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/FirstDictationGuide.tsx
+#: src/features/onboarding/HomePractice.tsx
 msgid "onboarding.first_dictation.failed_empty"
 msgstr "لم يُستقبَل أي كلام."
 
@@ -6081,18 +6109,8 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/FirstDictationGuide.tsx
-msgid "onboarding.first_dictation.waiting.v5"
-msgstr "اضغط الاختصار أعلاه، أو اضغط مع الاستمرار على الزر أدناه."
-
-#. js-lingui-explicit-id
-#: src/features/onboarding/FirstDictationGuide.tsx
 msgid "onboarding.first_dictation.waiting.capture"
 msgstr "اضغط الاختصار الذي تريده."
-
-#. js-lingui-explicit-id
-#: src/features/onboarding/FirstDictationGuide.tsx
-msgid "onboarding.first_dictation.subtitle.v5"
-msgstr "اضغط هذا الاختصار واقرأ السطر أدناه."
 
 #. js-lingui-explicit-id
 #: src/shared/ui/FAQModal.tsx
@@ -6120,6 +6138,7 @@ msgid "faq.privacy.link"
 msgstr "سياسة الخصوصية"
 
 #. js-lingui-explicit-id
+#: src/features/onboarding/Practice.tsx
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.pill.processing"
 msgstr "جارٍ المعالجة..."
@@ -6603,6 +6622,7 @@ msgstr "تشغيل التنظيف"
 
 #. js-lingui-explicit-id
 #: src/features/license/components/LockedFeature.tsx
+#: src/features/onboarding/steps/LicenseStep.tsx
 msgid "locked.actions.line"
 msgstr "شغّل نصوصك البرمجية الخاصة باختصار أو بعبارة منطوقة أو عند وقوع حدث في Glimpse."
 
@@ -6847,6 +6867,11 @@ msgstr "الخدمات"
 #: src/features/settings/components/ProviderSheet.tsx
 msgid "settings.models.provider.set_up.v2"
 msgstr "إعداد…"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.toast.speech_setup_title"
+msgstr "إعداد التعرّف على الكلام"
 
 #. js-lingui-explicit-id
 #: src/Home.tsx
@@ -7116,8 +7141,14 @@ msgstr "الكلام"
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/OnboardingScreen.tsx
+#: src/features/onboarding/Practice.tsx
 msgid "onboarding.downloads.speech"
 msgstr "نموذج الكلام"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.toast.speech_ready"
+msgstr "نموذج الكلام جاهز"
 
 #. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
@@ -7483,11 +7514,6 @@ msgid "onboarding.license_step.title_dictated"
 msgstr "الإملاء مجاني إلى الأبد."
 
 #. js-lingui-explicit-id
-#: src/features/onboarding/FirstDictationGuide.tsx
-msgid "onboarding.first_dictation.complete.v2"
-msgstr "هذا كل شيء، هذا هو المقصود."
-
-#. js-lingui-explicit-id
 #: src/features/license/components/LockedFeature.tsx
 msgid "locked.api.title.v4"
 msgstr "يتوفر خادم API مع ترخيص Glimpse"
@@ -7523,11 +7549,6 @@ msgid "native.quit_recording.message"
 msgstr "سيُحفظ التسجيل في المكتبة ويُفرَّغ عند فتح Glimpse في المرة القادمة."
 
 #. js-lingui-explicit-id
-#: src/features/onboarding/FirstDictationGuide.tsx
-msgid "onboarding.first_dictation.next.anywhere"
-msgstr "يعمل الاختصار نفسه في أي تطبيق يمكنك الكتابة فيه."
-
-#. js-lingui-explicit-id
 #: src/features/library/components/library-utils.ts
 msgid "library.import_error.model_missing"
 msgstr "النموذج المحدد غير مثبّت. نزّل نموذجاً من الإعدادات > النماذج."
@@ -7538,6 +7559,7 @@ msgid "settings.account.license.revoked.solo_refunded"
 msgstr "تم ردّ قيمة Solo التي استُخدمت للترقية. تواصل مع الدعم لطلب استرداد المبلغ."
 
 #. js-lingui-explicit-id
+#: src/features/onboarding/HomePractice.tsx
 #: src/features/onboarding/OnboardingScreen.tsx
 msgid "onboarding.speech_model_failed"
 msgstr "تعذّر تنزيل نموذج الكلام."
@@ -7755,11 +7777,6 @@ msgid "library.modal.transcribing_progress"
 msgstr "جارٍ النسخ {0}%"
 
 #. js-lingui-explicit-id
-#: src/features/onboarding/FirstDictationGuide.tsx
-msgid "onboarding.first_dictation.transcribing"
-msgstr "جارٍ النسخ..."
-
-#. js-lingui-explicit-id
 #: src/features/import/components/ImportStep.tsx
 msgid "import.cat.history"
 msgstr "سجل النصوص المحوَّلة"
@@ -7830,6 +7847,7 @@ msgstr "تجربة · يوم واحد متبقٍ"
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/FirstDictationGuide.tsx
+#: src/features/onboarding/HomePractice.tsx
 msgid "onboarding.first_dictation.title.v2"
 msgstr "جرّب أول إملاء لك"
 
@@ -8197,6 +8215,11 @@ msgstr "أمس"
 #: src/features/onboarding/steps/LicenseStep.tsx
 msgid "onboarding.license_step.tile_recording_you"
 msgstr "أنت"
+
+#. js-lingui-explicit-id
+#: src/features/onboarding/FirstDictationGuide.tsx
+msgid "onboarding.first_dictation.complete.v2"
+msgstr "أحسنت!"
 
 #. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts

@@ -130,7 +130,8 @@ impl ToastRenderer {
         let looping = matches!(
             content.kind,
             ToastKind::Error | ToastKind::Update | ToastKind::Celebration
-        );
+        ) || (content.kind == ToastKind::SpeechSetup
+            && !crate::native_ui::spring::reduced());
         let entering = view.keyframes
             && match content.kind {
                 ToastKind::Ask => view.age < RING_DELAY + RING,
@@ -299,6 +300,7 @@ fn kind_colors(kind: ToastKind) -> ([u8; 3], f32, [u8; 3]) {
         ToastKind::Warning | ToastKind::Ask => (CLOUD, 0.5, CLOUD),
         ToastKind::Update => (CLOUD, 0.4, CLOUD),
         ToastKind::Celebration => (CLOUD, 0.3, CLOUD),
+        ToastKind::SpeechSetup | ToastKind::SpeechReady => (GRAY_200, 0.18, GRAY_200),
     }
 }
 
@@ -433,7 +435,13 @@ fn uniforms(
         unit(dot[0]),
         unit(dot[1]),
         unit(dot[2]),
-        f32::from(u8::from(content.kind == ToastKind::Update)),
+        match content.kind {
+            ToastKind::Update => 1.0,
+            ToastKind::SpeechSetup if crate::native_ui::spring::reduced() => 1.0,
+            ToastKind::SpeechSetup => 2.0,
+            ToastKind::SpeechReady => 3.0,
+            _ => 0.0,
+        },
         ring_spread,
         ring_alpha,
         thumb_y,

@@ -40,6 +40,7 @@ import { useClickOutside } from "./shared/hooks/useClickOutside";
 import { useMenuKeyboard } from "./shared/hooks/useMenuKeyboard";
 import { useCopyToClipboard } from "./shared/hooks/useCopyToClipboard";
 import { useTauriEvent } from "./shared/hooks/useTauriEvent";
+import HomePractice from "./features/onboarding/HomePractice";
 import HomeTodayHeader from "./features/transcriptions/components/HomeTodayHeader";
 import TranscriptionList from "./features/transcriptions/components/TranscriptionList";
 import {
@@ -69,6 +70,7 @@ import { getLocalApiStatus } from "./features/settings/models-api";
 import type { LocalApiStatus } from "./types";
 import {
   licenseKeys,
+  useDictationStats,
   useLicenseGate,
   useLicenseState,
   useTrialEndedScreen,
@@ -545,6 +547,11 @@ const Home = ({ onReady }: HomeProps) => {
     data: todayStats = EMPTY_TODAY_DICTATION_STATS,
     isFetched: todayStatsFetched,
   } = useTodayDictationStats(homeViewActive);
+  const { data: lifetime } = useDictationStats(
+    homeViewActive && todayStats.count === 0,
+  );
+  const needsPractice =
+    todayStats.count === 0 && lifetime?.totalDictations === 0;
   // News is remote and can fill in later; the rest is local and quick.
   const firstScreenFetching =
     useIsFetching({
@@ -1114,12 +1121,23 @@ const Home = ({ onReady }: HomeProps) => {
             className={`w-full max-w-column mx-auto flex-1 flex flex-col min-h-0 ${activeView === "home" ? "" : "hidden"}`}
           >
             <HomeTodayHeader
-              transcriptionsFetched={todayStatsFetched}
+              transcriptionsFetched={todayStatsFetched && !needsPractice}
               stats={todayStats}
               active={homeViewActive}
             />
 
             <TranscriptionList
+              emptyState={
+                needsPractice && homeViewActive ? (
+                  <HomePractice
+                    key={settings?.local_model}
+                    onOpenModels={() => {
+                      setSettingsTab("models");
+                      setIsSettingsOpen(true);
+                    }}
+                  />
+                ) : null
+              }
               showLlmButtons={showCleanupButtons}
               isActive={homeViewActive}
             />

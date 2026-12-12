@@ -508,6 +508,29 @@ pub async fn download_model_now(
         status
     };
 
+    let settings = state.current_settings();
+    if ane && !replaces_files && super::catalog::ane_encoder_dir(&model).is_some() {
+        super::compile_ane_encoder(&app, status.id.clone());
+    } else if definition(&model).is_some() {
+        let upgrade_target =
+            super::catalog::model_upgrade_target(&settings) == Some(status.id.as_str());
+        if super::selected_model(&settings) == status.id
+            || (!settings.onboarding_completed && upgrade_target)
+        {
+            let warmup = if ane && super::catalog::ane_encoder_dir(&model).is_some() {
+                super::engine::Warmup::CompileEncoder
+            } else {
+                super::engine::Warmup::Load
+            };
+            super::start_warmup(&app, status.id.clone(), warmup);
+        } else if !upgrade_target {
+            // An Automatic upgrade target is loaded by follow_model_upgrade.
+            super::warm_unselected_model(&app, status.id.clone());
+        }
+    } else if super::catalog::cleanup_model_definition(&model).is_some() {
+        crate::cleanup_model::finish_install();
+    }
+
     let _ = app.emit(
         "download:complete",
         DownloadCompletePayload {
@@ -516,20 +539,6 @@ pub async fn download_model_now(
     );
 
     crate::analytics::track_model_downloaded(&app, &status.id);
-
-    let settings = state.current_settings();
-    if ane && !replaces_files && super::catalog::ane_encoder_dir(&model).is_some() {
-        super::compile_ane_encoder(&app, status.id.clone());
-    } else if definition(&model).is_some() {
-        if super::selected_model(&settings) == status.id {
-            super::warm_model(&app, status.id.clone());
-        } else if super::catalog::model_upgrade_target(&settings) != Some(status.id.as_str()) {
-            // An Automatic upgrade target is loaded by follow_model_upgrade.
-            super::warm_unselected_model(&app, status.id.clone());
-        }
-    } else if super::catalog::cleanup_model_definition(&model).is_some() {
-        crate::cleanup_model::finish_install();
-    }
 
     crate::tray::refresh_menus(&app, &settings);
 

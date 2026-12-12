@@ -35,6 +35,8 @@ pub(super) const SCROLLBAR: f32 = 6.0;
 pub enum ToastKind {
     Error,
     Info,
+    SpeechSetup,
+    SpeechReady,
     Success,
     Warning,
     Update,
@@ -133,7 +135,7 @@ struct Placed {
 
 pub fn layout(content: &ToastContent, engine: &mut TextEngine) -> Layout {
     let ask = content.kind == ToastKind::Ask;
-    let marker_w = if content.kind == ToastKind::Update {
+    let marker_w = if matches!(content.kind, ToastKind::Update | ToastKind::SpeechSetup) {
         10.0
     } else {
         8.0
@@ -310,7 +312,7 @@ fn place(content: &ToastContent, engine: &mut TextEngine, column: f32, chrome: f
     let wrap = column + 0.01;
     let left = BORDER + PAD_X;
     let top = BORDER + PAD_Y;
-    let marker = if content.kind == ToastKind::Update {
+    let marker = if matches!(content.kind, ToastKind::Update | ToastKind::SpeechSetup) {
         Rect {
             x: left,
             y: top + 2.0,

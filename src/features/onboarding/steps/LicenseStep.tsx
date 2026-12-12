@@ -11,6 +11,7 @@ import {
   Devices,
   Export,
   HardDrives,
+  Lightning,
   MagnifyingGlass,
   Microphone,
   PenNib,
@@ -248,6 +249,19 @@ function FeatureMarquee({ smartShortcut }: { smartShortcut: string }) {
         {t({
           id: "onboarding.license_step.tile_cleanup_after",
           message: "Send it tomorrow.",
+        })}
+      </p>
+    </Tile>,
+    <Tile
+      key="actions"
+      icon={Lightning}
+      title={t({ id: "actions.title", message: "Actions" })}
+    >
+      <p className="ui-text-body-sm text-content-muted">
+        {t({
+          id: "locked.actions.line",
+          message:
+            "Run your own scripts with a shortcut, a spoken phrase, or an event in Glimpse.",
         })}
       </p>
     </Tile>,

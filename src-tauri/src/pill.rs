@@ -497,6 +497,9 @@ impl PillController {
         crate::native_ui::pill::sync_status();
         self.update_overlay_visibility(previous, new_status);
         self.emit_state(app);
+        if previous == PillStatus::Processing {
+            crate::native_ui::toast::finish_speech_setup(false);
+        }
         if new_status == PillStatus::Idle {
             crate::voice_prompt::pill_became_idle(app);
         }
@@ -511,10 +514,22 @@ impl PillController {
                 {
                     toast::show(
                         &app,
-                        "info",
+                        "speech_setup",
                         None,
-                        &toast::native(&app, "native.toast.model_preparing"),
+                        &toast::native(
+                            &app,
+                            if state.local_transcriber().is_compiling_encoder() {
+                                "native.toast.speech_compiling"
+                            } else {
+                                "native.toast.speech_setup_title"
+                            },
+                        ),
                     );
+                    if state.pill().status() != PillStatus::Processing
+                        || !state.local_transcriber().is_loading()
+                    {
+                        crate::native_ui::toast::finish_speech_setup(false);
+                    }
                 }
             });
         }
