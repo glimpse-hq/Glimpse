@@ -1965,7 +1965,7 @@ fn check_share_image(path: &std::path::Path, bytes: &[u8]) -> Result<(), String>
 fn get_dictation_activity(
     start_ms: i64,
     state: tauri::State<AppState>,
-) -> Result<Vec<storage::DictationDay>, String> {
+) -> Result<storage::DictationActivity, String> {
     state
         .storage()
         .dictation_activity(start_ms)

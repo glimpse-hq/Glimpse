@@ -6,7 +6,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use anyhow::{Context, Result};
-use chrono::{DateTime, Local, TimeZone};
+use chrono::{DateTime, Local, NaiveDate, TimeZone};
 use parking_lot::Mutex;
 use rusqlite::{
     Connection, OptionalExtension, Row, params, params_from_iter,
@@ -69,6 +69,14 @@ pub struct LifetimeStats {
     pub words: u64,
     pub duration_ms: u64,
     pub dictations: u64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DictationActivity {
+    pub days: Vec<DictationDay>,
+    pub current_streak: u32,
+    pub best_streak: u32,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -688,7 +696,7 @@ impl StorageManager {
     }
 
     // Grouped in SQLite's localtime so a day boundary matches the user's clock.
-    pub fn dictation_activity(&self, start_ms: i64) -> Result<Vec<DictationDay>> {
+    pub fn dictation_activity(&self, start_ms: i64) -> Result<DictationActivity> {
         let conn = self.connection.lock();
         let mut stmt = conn.prepare(
             "SELECT date(timestamp / 1000, 'unixepoch', 'localtime') AS day,
@@ -706,8 +714,34 @@ impl StorageManager {
                 words: row.get::<_, i64>(2)?.max(0) as u64,
             })
         })?;
-        rows.collect::<std::result::Result<Vec<_>, _>>()
-            .map_err(Into::into)
+        let days = rows.collect::<rusqlite::Result<Vec<_>>>()?;
+        let (current_streak, best_streak) = Self::streaks(&conn, Local::now().date_naive())?;
+        Ok(DictationActivity {
+            days,
+            current_streak,
+            best_streak,
+        })
+    }
+
+    fn streaks(conn: &Connection, today: NaiveDate) -> Result<(u32, u32)> {
+        let mut stmt =
+            conn.prepare("SELECT day FROM dictation_days WHERE day <= ?1 ORDER BY day")?;
+        let days = stmt.query_map([today.to_string()], |row| row.get::<_, String>(0))?;
+        let mut next_day = None;
+        let mut run = 0;
+        let mut best = 0;
+        for day in days {
+            let day = day?.parse::<NaiveDate>()?;
+            run = if next_day == Some(day) { run + 1 } else { 1 };
+            best = best.max(run);
+            next_day = day.succ_opt();
+        }
+        let current = if next_day.is_some_and(|day| day >= today) {
+            run
+        } else {
+            0
+        };
+        Ok((current, best))
     }
 
     fn record_dictation(
@@ -1167,6 +1201,27 @@ impl StorageManager {
             "ALTER TABLE transcriptions ADD COLUMN action TEXT",
         )?;
 
+        // Like lifetime totals, an active day survives deletion of its transcripts.
+        if !conn.table_exists(None, "dictation_days")? {
+            let tx = conn.unchecked_transaction()?;
+            tx.execute_batch(
+                "CREATE TABLE dictation_days (day TEXT PRIMARY KEY) WITHOUT ROWID;
+                 INSERT OR IGNORE INTO dictation_days
+                 SELECT date(timestamp / 1000, 'unixepoch', 'localtime')
+                 FROM transcriptions WHERE status = 'success';
+
+                 CREATE TRIGGER dictation_day_insert AFTER INSERT ON transcriptions
+                 WHEN NEW.status = 'success' BEGIN
+                     INSERT OR IGNORE INTO dictation_days VALUES (date(NEW.timestamp / 1000, 'unixepoch', 'localtime'));
+                 END;
+                 CREATE TRIGGER dictation_day_retry AFTER UPDATE OF status ON transcriptions
+                 WHEN OLD.status <> 'success' AND NEW.status = 'success' BEGIN
+                     INSERT OR IGNORE INTO dictation_days VALUES (date(NEW.timestamp / 1000, 'unixepoch', 'localtime'));
+                 END;",
+            )?;
+            tx.commit()?;
+        }
+
         let stats_seeded: bool = conn.query_row(
             "SELECT EXISTS(SELECT 1 FROM lifetime_stats WHERE id = 1)",
             [],
@@ -1372,6 +1427,72 @@ impl StorageManager {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn streaks_survive_manual_deletion_and_auto_delete() -> Result<()> {
+        let storage = StorageManager::new(":memory:".into())?;
+        let today = Local::now().date_naive();
+        let save = |day: NaiveDate, status| {
+            storage.save_transcription(
+                "note".into(),
+                String::new(),
+                status,
+                None,
+                TranscriptionMetadata::default(),
+                None,
+                Some(
+                    day.and_hms_opt(12, 0, 0)
+                        .unwrap()
+                        .and_local_timezone(Local)
+                        .unwrap(),
+                ),
+            )
+        };
+        let yesterday = today.pred_opt().unwrap();
+        let retry = save(yesterday, TranscriptionStatus::Error)?;
+        save(today, TranscriptionStatus::Success)?;
+        save(today, TranscriptionStatus::Success)?;
+        assert_eq!(storage.dictation_activity(0)?.best_streak, 1);
+        storage.update_transcription_result(
+            &retry.id,
+            "note".into(),
+            None,
+            TranscriptionStatus::Success,
+            None,
+            TranscriptionMetadata::default(),
+        )?;
+        storage.delete(&retry.id)?;
+        assert_eq!(storage.prune_before_and_remove_files(i64::MAX)?, 2);
+        let activity = storage.dictation_activity(0)?;
+        assert!(activity.days.is_empty());
+        assert_eq!((activity.current_streak, activity.best_streak), (2, 2));
+        assert_eq!(storage.lifetime_stats()?.dictations, 3);
+        Ok(())
+    }
+
+    #[test]
+    fn streaks_backfill_history_beyond_the_chart_and_expire_after_a_missed_day() -> Result<()> {
+        let conn = Connection::open_in_memory()?;
+        StorageManager::apply_migrations(&conn)?;
+        conn.execute_batch(
+            "DROP TRIGGER dictation_day_insert;
+             DROP TRIGGER dictation_day_retry;
+             DROP TABLE dictation_days;
+             WITH days(day) AS (VALUES ('2020-03-01'), ('2020-02-28'), ('2020-02-29'))
+             INSERT INTO transcriptions (id, timestamp, text, audio_path, status)
+             SELECT day, unixepoch(day || ' 12:00', 'utc') * 1000, '', '', 'success' FROM days;",
+        )?;
+        StorageManager::apply_migrations(&conn)?;
+        let day = |d| NaiveDate::from_ymd_opt(2020, 3, d).unwrap();
+        assert_eq!(StorageManager::streaks(&conn, day(1))?, (3, 3));
+        assert_eq!(StorageManager::streaks(&conn, day(2))?, (3, 3));
+        assert_eq!(StorageManager::streaks(&conn, day(3))?, (0, 3));
+        assert_eq!(
+            StorageManager::streaks(&conn, Local::now().date_naive())?,
+            (0, 3)
+        );
+        Ok(())
+    }
 
     #[test]
     fn cleanup_removes_expired_audio_only_after_its_last_use() {

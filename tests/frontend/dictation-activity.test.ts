@@ -12,9 +12,7 @@ const {
   buildActivityGrid,
   buildActivityWeeks,
   columnDots,
-  currentStreak,
   localDayKey,
-  longestStreak,
   minutesSaved,
   monthLabels,
   speakingWpm,
@@ -136,38 +134,5 @@ describe("dictation activity scales", () => {
     expect(speakingWpm(300, 0)).toBe(0);
     expect(minutesSaved(400, 60_000)).toBe(9);
     expect(minutesSaved(10, 600_000)).toBe(0);
-  });
-});
-
-describe("dictation streaks", () => {
-  test("a streak survives until the end of today", () => {
-    const days = [day("2026-10-05"), day("2026-10-06")];
-    expect(currentStreak(days, new Date(2026, 9, 7, 23))).toBe(2);
-    expect(
-      currentStreak([...days, day("2026-10-07")], new Date(2026, 9, 7)),
-    ).toBe(3);
-    expect(currentStreak(days, new Date(2026, 9, 8))).toBe(0);
-  });
-
-  test("days without dictations do not count", () => {
-    expect(
-      currentStreak(
-        [day("2026-10-06", 0), day("2026-10-07")],
-        new Date(2026, 9, 7),
-      ),
-    ).toBe(1);
-  });
-
-  test("longest streak spans months and ignores order", () => {
-    expect(
-      longestStreak([
-        day("2026-03-01"),
-        day("2026-02-27"),
-        day("2026-02-28"),
-        day("2026-03-05"),
-        day("2026-03-02", 0),
-      ]),
-    ).toBe(3);
-    expect(longestStreak([])).toBe(0);
   });
 });
