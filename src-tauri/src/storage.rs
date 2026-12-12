@@ -1171,10 +1171,27 @@ impl StorageManager {
         offset: usize,
     ) -> Result<(Vec<LibraryItem>, bool)> {
         let conn = self.connection.lock();
-        crate::library::repo::get_library_items_page(
+        crate::library::repo::query_library_page(
             &conn,
             &self.library_root,
+            crate::library::repo::PageContent::Full,
             filter,
+            limit,
+            offset,
+        )
+    }
+
+    pub fn get_library_export_page(
+        &self,
+        limit: usize,
+        offset: usize,
+        include_segments: bool,
+    ) -> Result<(Vec<LibraryItem>, bool)> {
+        crate::library::repo::query_library_page(
+            &self.connection.lock(),
+            &self.library_root,
+            crate::library::repo::PageContent::Export { include_segments },
+            LibraryFilter::default(),
             limit,
             offset,
         )

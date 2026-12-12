@@ -67,12 +67,13 @@ struct MetadataRow<'a> {
 
 fn visit_pairs(
     storage: &crate::storage::StorageManager,
+    include_segments: bool,
     mut visit: impl FnMut(DatasetPair),
 ) -> Result<(), String> {
     let mut offset = 0;
     loop {
         let (items, has_more) = storage
-            .get_library_items_page(LibraryFilter::default(), LIBRARY_PAGE_SIZE, offset)
+            .get_library_export_page(LIBRARY_PAGE_SIZE, offset, include_segments)
             .map_err(|err| format!("Failed to read library: {err}"))?;
         offset += items.len();
         for item in items {
@@ -99,7 +100,7 @@ fn visit_pairs(
                 created_at: item.created_at.clone(),
                 source: "library",
                 id: item.id.clone(),
-                segments: item.segments.clone().filter(|s| !s.is_empty()),
+                segments: item.segments.filter(|s| !s.is_empty()),
             });
         }
         if !has_more {
@@ -151,15 +152,18 @@ fn visit_pairs(
     Ok(())
 }
 
-fn collect_pairs(storage: &crate::storage::StorageManager) -> Result<Vec<DatasetPair>, String> {
+fn collect_pairs(
+    storage: &crate::storage::StorageManager,
+    include_segments: bool,
+) -> Result<Vec<DatasetPair>, String> {
     let mut pairs = Vec::new();
-    visit_pairs(storage, |pair| pairs.push(pair))?;
+    visit_pairs(storage, include_segments, |pair| pairs.push(pair))?;
     Ok(pairs)
 }
 
 fn count_pairs(storage: &crate::storage::StorageManager) -> Result<usize, String> {
     let mut count = 0;
-    visit_pairs(storage, |_| count += 1)?;
+    visit_pairs(storage, false, |_| count += 1)?;
     Ok(count)
 }
 
@@ -266,7 +270,7 @@ pub async fn export_dataset(
     let storage = state.storage();
     let dest = unique_dataset_dir(Path::new(&destination))?;
     let summary = tauri::async_runtime::spawn_blocking(move || {
-        let pairs = collect_pairs(&storage)?;
+        let pairs = collect_pairs(&storage, options.include_timestamps)?;
         if pairs.is_empty() {
             return Err("There are no audio and text pairs to export yet.".to_string());
         }
@@ -710,7 +714,12 @@ mod tests {
                     text: "library text".to_string(),
                     speaker_id: None,
                 }]),
-                words: None,
+                words: Some(vec![TranscriptSegment {
+                    start_ms: 0,
+                    end_ms: 400,
+                    text: "library".to_string(),
+                    speaker_id: None,
+                }]),
                 duration_seconds: 0.9,
                 file_size_bytes: 10,
                 original_format: "wav".to_string(),
@@ -729,7 +738,24 @@ mod tests {
             })
             .expect("insert library item");
 
-        let pairs = collect_pairs(&storage).expect("collect pairs");
+        let full = storage.get_library_item("item-1").unwrap().unwrap();
+        assert!(full.words.is_some() && full.segments.is_some());
+        for timestamps in [false, true] {
+            let (items, _) = storage.get_library_export_page(10, 0, timestamps).unwrap();
+            assert_eq!(items.len(), 1);
+            assert_eq!(items[0].transcript, full.transcript);
+            assert_eq!(items[0].words, None);
+            assert_eq!(
+                items[0].segments.as_ref(),
+                if timestamps {
+                    full.segments.as_ref()
+                } else {
+                    None
+                }
+            );
+        }
+
+        let pairs = collect_pairs(&storage, true).expect("collect pairs");
         assert_eq!(pairs.len(), 2);
         assert_eq!(count_pairs(&storage).expect("count pairs"), 2);
 
