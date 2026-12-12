@@ -714,7 +714,12 @@ mod tests {
                     text: "library text".to_string(),
                     speaker_id: None,
                 }]),
-                words: None,
+                words: Some(vec![TranscriptSegment {
+                    start_ms: 0,
+                    end_ms: 400,
+                    text: "library".to_string(),
+                    speaker_id: None,
+                }]),
                 duration_seconds: 0.9,
                 file_size_bytes: 10,
                 original_format: "wav".to_string(),
@@ -732,6 +737,23 @@ mod tests {
                 bookmarks: None,
             })
             .expect("insert library item");
+
+        let full = storage.get_library_item("item-1").unwrap().unwrap();
+        assert!(full.words.is_some() && full.segments.is_some());
+        for timestamps in [false, true] {
+            let (items, _) = storage.get_library_export_page(10, 0, timestamps).unwrap();
+            assert_eq!(items.len(), 1);
+            assert_eq!(items[0].transcript, full.transcript);
+            assert_eq!(items[0].words, None);
+            assert_eq!(
+                items[0].segments.as_ref(),
+                if timestamps {
+                    full.segments.as_ref()
+                } else {
+                    None
+                }
+            );
+        }
 
         let pairs = collect_pairs(&storage, true).expect("collect pairs");
         assert_eq!(pairs.len(), 2);
