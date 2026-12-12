@@ -13,6 +13,7 @@
 
 ### Fixes
 
+- Fixed dictation streaks being cut short by deleted transcripts or the 53-week chart limit.
 - Fixed a delay before queued command-line imports appeared in the Library.
 - A cleanup rule that translates your dictation into another alphabet, like Russian or Japanese, no longer leaves it uncleaned.
 - On Windows, finishing a dictation in a terminal window with cleanup on no longer stops the command running in it.
