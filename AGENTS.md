@@ -24,4 +24,4 @@ Run from the repository root. Use the Bun version declared in `package.json`.
 - `bun install --frozen-lockfile`: install the locked frontend dependencies.
 - `bun run tauri dev`: run and visually verify the native app through the platform-aware wrapper. The frontend and backend are coupled; do not launch a standalone frontend server for app work.
 - Choose checks from `agents/rules/done.md` for the files and behavior changed. Do not add tests for every edit.
-- Leave changes uncommitted unless asked to commit. Never push unless asked.
+- Never push unless asked.

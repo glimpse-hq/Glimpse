@@ -38,33 +38,42 @@ pub fn focused_text_snapshot() -> Option<FocusedTextSnapshot> {
     windows_uia::focused_text_snapshot()
 }
 
-#[cfg(target_os = "macos")]
-pub fn get_selected_text_ax() -> Option<String> {
-    match macos_ax::probe_selection() {
-        macos_ax::SelectionProbe::Text(text) if !text.trim().is_empty() => return Some(text),
-        macos_ax::SelectionProbe::Empty => return None,
-        macos_ax::SelectionProbe::Text(_) | macos_ax::SelectionProbe::Unknown => {}
-    }
-    copy_selection_via_clipboard(Duration::from_millis(50))
+enum SelectionProbe {
+    Text(String),
+    Empty,
+    Unknown,
 }
 
-/// The selection as Accessibility reports it, never copying. None when it can't tell.
 #[cfg(target_os = "macos")]
+use macos_ax::probe_selection;
+#[cfg(target_os = "windows")]
+use windows_uia::probe_selection;
+
+#[cfg(target_os = "macos")]
+const COPY_SETTLE: Duration = Duration::from_millis(50);
+#[cfg(target_os = "windows")]
+const COPY_SETTLE: Duration = Duration::from_millis(80);
+
+pub fn get_selected_text_ax() -> Option<String> {
+    match probe_selection() {
+        SelectionProbe::Text(text) if !text.trim().is_empty() => return Some(text),
+        SelectionProbe::Empty => return None,
+        SelectionProbe::Text(_) | SelectionProbe::Unknown => {}
+    }
+    copy_selection_via_clipboard(COPY_SETTLE)
+}
+
+/// The selection as the accessibility API reports it, never copying. None when it can't tell.
 pub fn selected_text_without_copy() -> Option<String> {
-    match macos_ax::probe_selection() {
-        macos_ax::SelectionProbe::Text(text) if !text.trim().is_empty() => Some(text),
+    match probe_selection() {
+        SelectionProbe::Text(text) if !text.trim().is_empty() => Some(text),
         _ => None,
     }
 }
 
-/// The selection as UI Automation reports it, never copying. None when it can't tell.
-#[cfg(target_os = "windows")]
-pub fn selected_text_without_copy() -> Option<String> {
-    windows_uia::selected_text()
-}
-
 #[cfg(target_os = "macos")]
 mod macos_ax {
+    use super::SelectionProbe;
     use core_foundation::base::{CFRelease, CFType, CFTypeRef, TCFType};
     use core_foundation::string::CFString;
     use std::ffi::c_void;
@@ -107,12 +116,6 @@ mod macos_ax {
         fn AXUIElementSetMessagingTimeout(element: *mut c_void, timeout: f32) -> i32;
         fn AXValueGetValue(value: *const c_void, ax_type: u32, value_ptr: *mut c_void) -> bool;
         fn AXIsProcessTrusted() -> u8;
-    }
-
-    pub(super) enum SelectionProbe {
-        Text(String),
-        Empty,
-        Unknown,
     }
 
     pub(super) fn probe_selection() -> SelectionProbe {
@@ -306,7 +309,8 @@ mod macos_ax {
 
 #[cfg(target_os = "windows")]
 mod windows_uia {
-    use super::{FocusedTextSnapshot, MAX_FOCUSED_TEXT_SNAPSHOT_LEN};
+    use super::{FocusedTextSnapshot, MAX_FOCUSED_TEXT_SNAPSHOT_LEN, SelectionProbe};
+    use std::sync::atomic::{AtomicBool, Ordering};
     use windows::Win32::{
         Foundation::RPC_E_CHANGED_MODE,
         System::Com::{
@@ -318,6 +322,10 @@ mod windows_uia {
             IUIAutomationValuePattern, UIA_TextPatternId, UIA_ValuePatternId,
         },
     };
+
+    // Every dictation stop waits on this. Chromium can take over a second to answer its
+    // first query, and UI Automation's own timeouts don't cut that short.
+    const SELECTION_DEADLINE: std::time::Duration = std::time::Duration::from_millis(100);
 
     pub(super) fn focused_text_snapshot() -> Option<FocusedTextSnapshot> {
         unsafe {
@@ -363,14 +371,34 @@ mod windows_uia {
         }
     }
 
-    pub(super) fn selected_text() -> Option<String> {
+    // One read at a time, so an app whose UI Automation calls never return holds at most one thread.
+    static READ_IN_FLIGHT: AtomicBool = AtomicBool::new(false);
+
+    pub(super) fn probe_selection() -> SelectionProbe {
+        if READ_IN_FLIGHT.swap(true, Ordering::AcqRel) {
+            return SelectionProbe::Unknown;
+        }
+        let (tx, rx) = std::sync::mpsc::channel();
+        // Abandoned on timeout; a slow app can't block the caller.
+        std::thread::spawn(move || {
+            let probe = unsafe { read_selection() };
+            READ_IN_FLIGHT.store(false, Ordering::Release);
+            let _ = tx.send(probe);
+        });
+        rx.recv_timeout(SELECTION_DEADLINE)
+            .ok()
+            .flatten()
+            .unwrap_or(SelectionProbe::Unknown)
+    }
+
+    unsafe fn read_selection() -> Option<SelectionProbe> {
         unsafe {
             let _guard = ComGuard::new()?;
             let automation: IUIAutomation =
                 CoCreateInstance(&CUIAutomation8, None, CLSCTX_INPROC_SERVER).ok()?;
             let element = automation.GetFocusedElement().ok()?;
             if element.CurrentIsPassword().ok()?.as_bool() {
-                return None;
+                return Some(SelectionProbe::Empty);
             }
             let pattern = element
                 .GetCurrentPatternAs::<IUIAutomationTextPattern>(UIA_TextPatternId)
@@ -382,7 +410,11 @@ mod windows_uia {
                 let range = ranges.GetElement(index).ok()?;
                 text.push_str(&range.GetText(max_length).ok()?.to_string());
             }
-            (!text.trim().is_empty()).then_some(text)
+            Some(if text.trim().is_empty() {
+                SelectionProbe::Empty
+            } else {
+                SelectionProbe::Text(text)
+            })
         }
     }
 
@@ -462,11 +494,6 @@ fn send_shortcut_keystroke(key: CGKeyCode) -> Result<()> {
     key_up.post(CGEventTapLocation::HID);
 
     Ok(())
-}
-
-#[cfg(target_os = "windows")]
-pub fn get_selected_text_ax() -> Option<String> {
-    copy_selection_via_clipboard(Duration::from_millis(80))
 }
 
 #[cfg(target_os = "windows")]

@@ -600,9 +600,9 @@ pub fn track_settings_changes(
 }
 
 /// Records the recording phase, a bounded failure reason, whether the default
-/// or a selected microphone was requested, and how the microphone it opened
-/// or tried to open connects.
-/// Never records its name.
+/// or a selected microphone was requested, how the microphone it opened or
+/// tried to open connects, and the sample rate, channels and sample format it
+/// asked for. Never records its name.
 pub fn track_recording_failed(
     app: &tauri::AppHandle<AppRuntime>,
     stage: &str,
@@ -614,13 +614,16 @@ pub fn track_recording_failed(
     let Some(mut event) = build_event(app, "recording_failed", props, true) else {
         return;
     };
-    let connection = app
-        .state::<AppState>()
-        .pill()
-        .recorder()
-        .last_device()
-        .map_or("unknown", |device| crate::audio::input_connection(&device));
+    let last_input = app.state::<AppState>().pill().recorder().last_input();
+    let connection = last_input.as_ref().map_or("unknown", |input| {
+        crate::audio::input_connection(&input.device)
+    });
     let _ = event.insert_prop("connection", connection);
+    if let Some(config) = last_input.and_then(|input| input.config) {
+        let _ = event.insert_prop("sample_rate", config.sample_rate());
+        let _ = event.insert_prop("channels", config.channels());
+        let _ = event.insert_prop("sample_format", config.sample_format().to_string());
+    }
     send(event);
 }
 
