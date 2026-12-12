@@ -593,9 +593,8 @@ impl PillController {
         }
     }
 
-    fn pause_media_if_playing(&self, app: &AppHandle<AppRuntime>) {
-        let settings = app.state::<AppState>().current_settings();
-        let mode = match settings.media_action {
+    fn pause_media_if_playing(&self, action: MediaAction) {
+        let mode = match action {
             MediaAction::Off => return,
             MediaAction::Pause => music::MediaMode::Pause,
             MediaAction::Duck10 => music::MediaMode::Duck(10),
@@ -767,6 +766,7 @@ impl PillController {
         // Enter Listening before the device opens for fast visual feedback.
         self.transition_to(app, PillStatus::Listening);
 
+        self.pause_media_if_playing(settings.media_action);
         let pending_dir = crate::recordings_root(app)
             .ok()
             .map(|root| root.join(crate::recorder::PENDING_DIR_NAME));
@@ -783,7 +783,6 @@ impl PillController {
 
                 self.arm_capture_after_settle(app, generation);
                 self.start_audio_spectrum_emitter();
-                self.pause_media_if_playing(app);
                 self.start_streaming_session_if_supported(app, &settings);
                 // A stop from another thread may have run its cleanup before these started.
                 if !self.is_recording() {
@@ -807,6 +806,7 @@ impl PillController {
                 true
             }
             Err(err) => {
+                self.resume_paused_media();
                 crate::analytics::track_first_dictation_attempted(app, "start_failed");
                 analytics::track_recording_failed(
                     app,
