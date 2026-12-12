@@ -39,10 +39,11 @@ export function useTrialEndedScreen(enabled: boolean) {
   });
 }
 
-export function useDictationStats() {
+export function useDictationStats(enabled = true) {
   return useQuery({
     queryKey: licenseKeys.dictationStats(),
     queryFn: licenseApi.getDictationStats,
+    enabled,
   });
 }
 

@@ -946,6 +946,7 @@ export default function OnboardingScreen({
             onSetShortcut={applySmartShortcut}
             modelState={practiceModelState}
             modelSecondsLeft={speechSecondsLeft}
+            modelPercent={speechModelState?.percent ?? 0}
             speechModelError={speechModelError}
             onRetrySpeechModel={retrySpeechModel}
             practiceText={ctx.practiceText}
@@ -1044,7 +1045,9 @@ export default function OnboardingScreen({
             </button>
           )}
 
-        {currentStep !== "welcome" && downloads.length > 0 ? (
+        {currentStep !== "welcome" &&
+        currentStep !== "practice" &&
+        downloads.length > 0 ? (
           <ModelDownloadStatus downloads={downloads} />
         ) : null}
 

@@ -497,6 +497,9 @@ impl PillController {
         crate::native_ui::pill::sync_status();
         self.update_overlay_visibility(previous, new_status);
         self.emit_state(app);
+        if previous == PillStatus::Processing {
+            crate::native_ui::toast::finish_speech_setup(false);
+        }
         if new_status == PillStatus::Idle {
             crate::voice_prompt::pill_became_idle(app);
         }
@@ -511,10 +514,22 @@ impl PillController {
                 {
                     toast::show(
                         &app,
-                        "info",
+                        "speech_setup",
                         None,
-                        &toast::native(&app, "native.toast.model_preparing"),
+                        &toast::native(
+                            &app,
+                            if state.local_transcriber().is_compiling_encoder() {
+                                "native.toast.speech_compiling"
+                            } else {
+                                "native.toast.speech_setup_title"
+                            },
+                        ),
                     );
+                    if state.pill().status() != PillStatus::Processing
+                        || !state.local_transcriber().is_loading()
+                    {
+                        crate::native_ui::toast::finish_speech_setup(false);
+                    }
                 }
             });
         }
@@ -1699,8 +1714,21 @@ pub fn register_shortcuts(app: &AppHandle<AppRuntime>) -> anyhow::Result<()> {
     state.hotkeys.replace_registrations(app, bindings, cancel)
 }
 
+#[tauri::command]
+pub fn get_pill_status(state: tauri::State<AppState>) -> PillStatus {
+    state.pill().status()
+}
+
 pub fn start_hold_recording(app: &AppHandle<AppRuntime>) -> bool {
-    app.state::<AppState>().pill().handle_hold_press(
+    let state = app.state::<AppState>();
+    let pill = state.pill();
+    if matches!(
+        pill.status(),
+        PillStatus::Listening | PillStatus::Processing
+    ) {
+        return false;
+    }
+    pill.handle_hold_press(
         app,
         hotkeys::ShortcutAction::Hold,
         hotkeys::ShortcutOptions::default(),

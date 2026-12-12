@@ -78,6 +78,7 @@ function QuerySyncBridge() {
     queryClient.invalidateQueries({ queryKey: modelKeys.speech() });
   });
   useTauriEvent("transcription:complete", () => {
+    queryClient.invalidateQueries({ queryKey: licenseKeys.dictationStats() });
     queryClient.invalidateQueries({ queryKey: transcriptionKeys.all });
   });
   useTauriEvent("transcription:error", () => {

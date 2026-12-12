@@ -101,6 +101,8 @@ fn kind(toast_type: &str) -> ToastKind {
     match toast_type {
         "error" => ToastKind::Error,
         "success" => ToastKind::Success,
+        "speech_setup" => ToastKind::SpeechSetup,
+        "speech_ready" => ToastKind::SpeechReady,
         "warning" => ToastKind::Warning,
         "update" => ToastKind::Update,
         "celebration" => ToastKind::Celebration,
@@ -114,10 +116,10 @@ fn default_duration(kind: ToastKind) -> u64 {
     match kind {
         ToastKind::Error => 18_000,
         ToastKind::Info => 3_000,
-        ToastKind::Success => 2_000,
+        ToastKind::Success | ToastKind::SpeechReady => 2_000,
         ToastKind::Warning => 5_000,
         ToastKind::Celebration => 6_000,
-        ToastKind::Update | ToastKind::Ask => 0,
+        ToastKind::Update | ToastKind::Ask | ToastKind::SpeechSetup => 0,
     }
 }
 
@@ -142,6 +144,7 @@ fn content(payload: &Payload) -> ToastContent {
 enum Request {
     Show(Payload),
     Hide,
+    FinishSpeechSetup(bool),
     RecordingStarted,
 }
 
@@ -157,6 +160,7 @@ pub(super) fn start() -> std::io::Result<()> {
                 match request {
                     Request::Show(payload) => show_now(payload),
                     Request::Hide => dismiss(None),
+                    Request::FinishSpeechSetup(ready) => finish_speech_setup_now(ready),
                     Request::RecordingStarted => close_for_recording(),
                 }
             }
@@ -172,6 +176,30 @@ fn request(request: Request) {
 
 pub fn show(payload: Payload) {
     request(Request::Show(payload));
+}
+
+pub fn finish_speech_setup(ready: bool) {
+    request(Request::FinishSpeechSetup(ready));
+}
+
+fn finish_speech_setup_now(ready: bool) {
+    let Some(o) = overlay::get() else { return };
+    let Some(generation) = overlay::update(|s| {
+        let current = s.toast.current.as_ref()?;
+        (current.content.kind == ToastKind::SpeechSetup && current.leaving_since.is_none())
+            .then_some(s.toast.generation)
+    }) else {
+        return;
+    };
+    if ready {
+        show_now(Payload {
+            toast_type: "speech_ready".into(),
+            message: crate::toast::native(&o.app, "native.toast.speech_ready"),
+            ..Default::default()
+        });
+    } else {
+        dismiss(Some(generation));
+    }
 }
 
 fn show_now(payload: Payload) {

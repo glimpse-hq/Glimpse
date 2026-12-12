@@ -227,7 +227,7 @@ pub(crate) fn follow_model_upgrade(app: &AppHandle<AppRuntime>) {
             loader
                 .state::<AppState>()
                 .local_transcriber()
-                .preload_and_warm_if_needed(&ready)
+                .preload_and_warm_if_needed(&ready, engine::Warmup::Load)
         })
         .await;
         match loaded {
@@ -712,6 +712,10 @@ pub fn warm(app: &AppHandle<AppRuntime>, settings: &UserSettings) {
 
 /// Loads a model off-thread. The idle monitor unloads it again if it goes unused.
 pub fn warm_model(app: &AppHandle<AppRuntime>, model_key: String) {
+    start_warmup(app, model_key, engine::Warmup::Load);
+}
+
+fn start_warmup(app: &AppHandle<AppRuntime>, model_key: String, warmup: engine::Warmup) {
     let app_handle = app.clone();
     std::thread::spawn(move || {
         let ready = match install::ensure_model_ready(&app_handle, &model_key) {
@@ -722,7 +726,7 @@ pub fn warm_model(app: &AppHandle<AppRuntime>, model_key: String) {
             }
         };
         let transcriber = app_handle.state::<AppState>().local_transcriber();
-        if let Err(err) = transcriber.preload_and_warm_if_needed(&ready) {
+        if let Err(err) = transcriber.preload_and_warm_if_needed(&ready, warmup) {
             tracing::error!("[speech] warm failed: {err}");
         }
     });
