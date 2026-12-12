@@ -2400,8 +2400,8 @@ dependencies = [
 
 [[package]]
 name = "glimpse-language"
-version = "0.4.1"
-source = "git+https://github.com/glimpse-hq/Glimpse-Language.git?tag=0.4.1#31b32b6c00d20a9b0a140ddbaf676a2252e6cd15"
+version = "0.4.2"
+source = "git+https://github.com/glimpse-hq/Glimpse-Language.git?tag=0.4.2#c05af5b2394ff7740fb94a0bb4f1b989aa05bff5"
 dependencies = [
  "ash",
  "dispatch2",
@@ -2417,8 +2417,8 @@ dependencies = [
 
 [[package]]
 name = "glimpse-speech"
-version = "3.2.0"
-source = "git+https://github.com/glimpse-hq/Glimpse-Speech.git?tag=3.2.0#005de4a02e4da5afe76eb7b9f7fa733d1ddbc47d"
+version = "3.2.1"
+source = "git+https://github.com/glimpse-hq/Glimpse-Speech.git?tag=3.2.1#a78a8943251712be736c9549534a1d3d465e67cc"
 dependencies = [
  "anyhow",
  "axum",
@@ -7115,7 +7115,7 @@ dependencies = [
 [[package]]
 name = "transcribe-cpp"
 version = "0.4.2"
-source = "git+https://github.com/glimpse-hq/transcribe.cpp.git?rev=6f600695fb1c6c9cdd3ed2852d08658983fe6adb#6f600695fb1c6c9cdd3ed2852d08658983fe6adb"
+source = "git+https://github.com/glimpse-hq/transcribe.cpp.git?rev=9a93ccdf82f7a38dc3444b06a31b59ce4046e5eb#9a93ccdf82f7a38dc3444b06a31b59ce4046e5eb"
 dependencies = [
  "log",
  "thiserror 2.0.21",
@@ -7125,7 +7125,7 @@ dependencies = [
 [[package]]
 name = "transcribe-cpp-sys"
 version = "0.4.2"
-source = "git+https://github.com/glimpse-hq/transcribe.cpp.git?rev=6f600695fb1c6c9cdd3ed2852d08658983fe6adb#6f600695fb1c6c9cdd3ed2852d08658983fe6adb"
+source = "git+https://github.com/glimpse-hq/transcribe.cpp.git?rev=9a93ccdf82f7a38dc3444b06a31b59ce4046e5eb#9a93ccdf82f7a38dc3444b06a31b59ce4046e5eb"
 dependencies = [
  "cmake",
  "serde_json",
