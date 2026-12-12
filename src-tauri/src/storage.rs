@@ -710,12 +710,9 @@ impl StorageManager {
     fn prune_before(&self, cutoff_millis: i64) -> Result<(u32, Vec<String>)> {
         let conn = self.connection.lock();
         let mut stmt = conn.prepare(
-            "SELECT DISTINCT audio_path FROM transcriptions AS pruned
-             WHERE timestamp <= ?1
-               AND NOT EXISTS (
-                   SELECT 1 FROM transcriptions AS kept
-                   WHERE kept.audio_path = pruned.audio_path AND kept.timestamp > ?1
-               )",
+            "SELECT audio_path FROM transcriptions WHERE timestamp <= ?1
+             EXCEPT
+             SELECT audio_path FROM transcriptions WHERE timestamp > ?1",
         )?;
         let audio_paths: Vec<String> = stmt
             .query_map(params![cutoff_millis], |row| row.get::<_, String>(0))?
@@ -974,7 +971,8 @@ impl StorageManager {
                 mode_name TEXT NULL
             );
             CREATE INDEX IF NOT EXISTS idx_transcriptions_timestamp ON transcriptions(timestamp);
-            CREATE INDEX IF NOT EXISTS idx_transcriptions_status ON transcriptions(status);
+            CREATE INDEX IF NOT EXISTS idx_transcriptions_status_timestamp ON transcriptions(status, timestamp DESC);
+            DROP INDEX IF EXISTS idx_transcriptions_status;
             CREATE INDEX IF NOT EXISTS idx_transcriptions_speech_model ON transcriptions(speech_model);
 
             CREATE TABLE IF NOT EXISTS library_items (
@@ -1293,6 +1291,50 @@ impl StorageManager {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cleanup_removes_expired_audio_only_after_its_last_use() {
+        let root = std::env::temp_dir().join(format!("glimpse-cleanup-{}", Uuid::new_v4()));
+        let storage = StorageManager::new(root.join("transcriptions.db")).unwrap();
+        let shared = root.join("shared.wav");
+        let expired = root.join("expired.wav");
+        let boundary = root.join("boundary.wav");
+        for path in [&shared, &expired, &boundary] {
+            fs::write(path, b"audio").unwrap();
+        }
+        for (time, path) in [
+            (1, &shared),
+            (2, &expired),
+            (3, &expired),
+            (4, &boundary),
+            (5, &shared),
+        ] {
+            storage
+                .save_transcription(
+                    "note".into(),
+                    path.display().to_string(),
+                    TranscriptionStatus::Success,
+                    None,
+                    TranscriptionMetadata::default(),
+                    Some(time.to_string()),
+                    Some(Local.timestamp_millis_opt(time).unwrap()),
+                )
+                .unwrap();
+        }
+
+        assert_eq!(storage.prune_before_and_remove_files(4).unwrap(), 4);
+        let remaining = storage.get_recent_transcriptions(5).unwrap();
+        assert_eq!(remaining.len(), 1);
+        assert_eq!(remaining[0].id, "5");
+        assert!(shared.exists());
+        assert!(!expired.exists());
+        assert!(!boundary.exists());
+        assert_eq!(storage.prune_before_and_remove_files(5).unwrap(), 1);
+        assert!(!shared.exists());
+
+        drop(storage);
+        fs::remove_dir_all(root).unwrap();
+    }
 
     #[test]
     fn transcription_pages_filter_sort_and_aggregate() {
