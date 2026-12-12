@@ -865,29 +865,42 @@ impl StorageManager {
     }
 
     fn resolve_audio_availability(records: &mut [TranscriptionRecord]) {
-        let mut dir_listings: HashMap<PathBuf, HashSet<std::ffi::OsString>> = HashMap::new();
+        #[cfg(target_os = "macos")]
+        use crate::platform::macos::file_names;
 
+        let mut directories = HashMap::new();
+        #[cfg(target_os = "macos")]
+        let page_size = records.len();
         for record in records {
-            if record.audio_path.is_empty() {
-                record.audio_available = false;
-                continue;
-            }
-
-            let path = PathBuf::from(&record.audio_path);
+            let path = std::path::Path::new(&record.audio_path);
             let (Some(parent), Some(file_name)) = (path.parent(), path.file_name()) else {
-                record.audio_available = path.exists();
+                record.audio_available = !record.audio_path.is_empty() && path.exists();
                 continue;
             };
 
-            let listing = dir_listings.entry(parent.to_path_buf()).or_insert_with(|| {
-                std::fs::read_dir(parent).map_or_default(|entries| {
+            let list = || {
+                fs::read_dir(parent).map_or_default(|entries| {
                     entries
-                        .filter_map(|entry| entry.ok().map(|e| e.file_name()))
-                        .collect()
+                        .flatten()
+                        .map(|entry| entry.file_name())
+                        .collect::<HashSet<_>>()
                 })
+            };
+            let names = directories.entry(parent).or_insert_with(|| {
+                #[cfg(target_os = "macos")]
+                if file_names::prefer_direct_lookup(parent, page_size) {
+                    return None;
+                }
+                Some(list())
             });
-
-            record.audio_available = listing.contains(file_name);
+            #[cfg(target_os = "macos")]
+            if names.is_none()
+                && let Some(found) = file_names::has_exact_name(path)
+            {
+                record.audio_available = found;
+                continue;
+            }
+            record.audio_available = names.get_or_insert_with(list).contains(file_name);
         }
     }
 
@@ -1425,6 +1438,63 @@ mod tests {
         assert_eq!(stats.words, 7);
         assert_eq!(stats.longest_words, 5);
 
+        drop(storage);
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn audio_lookup_matches_directory_entries_for_small_and_large_folders() {
+        use crate::platform::macos::file_names::prefer_direct_lookup;
+        use std::os::unix::fs::symlink;
+
+        let root = std::env::temp_dir().join(format!("glimpse-audio-{}", Uuid::new_v4()));
+        let storage = StorageManager::new(root.join("transcriptions.db")).unwrap();
+        let dir = root.join("audio");
+        fs::create_dir(&dir).unwrap();
+        fs::write(dir.join("Audio.wav"), b"audio").unwrap();
+        fs::write(dir.join("会議.wav"), b"audio").unwrap();
+        symlink("missing.wav", dir.join("broken.wav")).unwrap();
+
+        let paths = [
+            "Audio.wav",
+            "audio.wav",
+            "会議.wav",
+            "missing.wav",
+            "broken.wav",
+        ];
+        for name in paths {
+            storage
+                .save_transcription(
+                    name.to_string(),
+                    dir.join(name).display().to_string(),
+                    TranscriptionStatus::Success,
+                    None,
+                    TranscriptionMetadata::default(),
+                    None,
+                    None,
+                )
+                .unwrap();
+        }
+
+        for direct in [false, true] {
+            if direct {
+                for i in 0..50 {
+                    fs::write(dir.join(i.to_string()), []).unwrap();
+                }
+            }
+            assert_eq!(prefer_direct_lookup(&dir, paths.len()), direct);
+            let entries: HashSet<_> = fs::read_dir(&dir)
+                .unwrap()
+                .map(|entry| entry.unwrap().file_name())
+                .collect();
+            let rows = storage.get_recent_transcriptions(paths.len()).unwrap();
+            assert_eq!(rows.len(), paths.len());
+            for row in rows {
+                let name = std::ffi::OsStr::new(&row.text);
+                assert_eq!(row.audio_available, entries.contains(name), "{name:?}");
+            }
+        }
         drop(storage);
         fs::remove_dir_all(root).unwrap();
     }
