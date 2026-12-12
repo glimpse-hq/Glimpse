@@ -6,7 +6,7 @@ import {
   useQueryClient,
   type QueryKey,
 } from "@tanstack/react-query";
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent } from "react";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import * as libraryApi from "./api";
 import type {
@@ -68,24 +68,19 @@ export function useLibraryItems(
   enabled: boolean = true,
 ) {
   const queryClient = useQueryClient();
-  const filterRef = useRef(filter);
-  useEffect(() => {
-    filterRef.current = filter;
-  }, [filter]);
-
-  // Progress and completion events aren't heard while the view is hidden, so
-  // reload the list on return.
-  useEffect(() => {
-    if (!enabled) return;
-    void queryClient.invalidateQueries(
-      { queryKey: libraryKeys.all },
-      { cancelRefetch: false },
-    );
-  }, [enabled, queryClient]);
+  const currentFilter = useEffectEvent(() => filter);
+  const deferWhileHidden = useEffectEvent(() => {
+    if (enabled) return false;
+    // A page already in flight could otherwise overwrite the invalidation.
+    void queryClient.cancelQueries({ queryKey: libraryKeys.all });
+    void queryClient.invalidateQueries({
+      queryKey: libraryKeys.all,
+      refetchType: "none",
+    });
+    return true;
+  });
 
   useEffect(() => {
-    if (!enabled) return;
-
     let cancelled = false;
     const unlisteners: UnlistenFn[] = [];
 
@@ -94,14 +89,29 @@ export function useLibraryItems(
       status.type === "importing" ||
       status.type === "transcribing";
 
+    // A read that started before this update was saved would drop it.
+    // Invalidate alone joins a first load that has no data yet.
+    const reload = (queryKey: QueryKey) =>
+      queryClient
+        .cancelQueries({ queryKey })
+        .then(() => queryClient.invalidateQueries({ queryKey }));
+
+    listen("library:item_added", () => {
+      if (cancelled || deferWhileHidden()) return;
+      void reload(libraryKeys.lists());
+    }).then((fn) => {
+      if (cancelled) fn();
+      else unlisteners.push(fn);
+    });
+
     // Items created outside this view (e.g. CLI imports) are missing from a
     // cached list; refetch once per unknown id.
     const refetchedIds = new Set<string>();
     const refetchIfMissing = (id: string) => {
       const shown = queryClient
-        .getQueryData<LibraryInfiniteData>(libraryKeys.list(filterRef.current))
+        .getQueryData<LibraryInfiniteData>(libraryKeys.list(currentFilter()))
         ?.pages.some((page) => page.items.some((item) => item.id === id));
-      const seen = `${JSON.stringify(filterRef.current)} ${id}`;
+      const seen = `${JSON.stringify(currentFilter())} ${id}`;
       if (shown || refetchedIds.has(seen)) return;
       refetchedIds.add(seen);
       queryClient.invalidateQueries({ queryKey: libraryKeys.lists() });
@@ -110,7 +120,7 @@ export function useLibraryItems(
     listen<LibraryProgressPayload>(
       "library:transcription_progress",
       (event) => {
-        if (cancelled) return;
+        if (cancelled || deferWhileHidden()) return;
         const {
           id,
           progress,
@@ -137,12 +147,6 @@ export function useLibraryItems(
         refetchIfMissing(id);
         const stageStarted = current_chunk === 0 && total_chunks === 0;
         if (!chunk_text && !chunk_segments && !stageStarted) return;
-        // A read that started before this update was saved would drop it.
-        // Invalidate alone joins a first load that has no data yet.
-        const reload = (queryKey: QueryKey) =>
-          queryClient
-            .cancelQueries({ queryKey })
-            .then(() => queryClient.invalidateQueries({ queryKey }));
         const listKey = libraryKeys.lists();
         if (queryClient.isFetching({ queryKey: listKey }) > 0)
           void reload(listKey);
@@ -158,7 +162,7 @@ export function useLibraryItems(
     });
 
     listen<{ id: string }>("library:transcription_complete", (event) => {
-      if (cancelled) return;
+      if (cancelled || deferWhileHidden()) return;
       const id = event.payload?.id;
       if (!id) {
         queryClient.invalidateQueries({ queryKey: libraryKeys.all });
@@ -177,7 +181,7 @@ export function useLibraryItems(
     listen<{ id: string; message: string; cancelled: boolean }>(
       "library:transcription_error",
       (event) => {
-        if (cancelled) return;
+        if (cancelled || deferWhileHidden()) return;
         const { id, message, cancelled: wasCancelled } = event.payload;
         patchItemInCache(queryClient, id, (item) => ({
           ...item,
@@ -193,7 +197,7 @@ export function useLibraryItems(
     });
 
     listen("library:item_restored", () => {
-      if (cancelled) return;
+      if (cancelled || deferWhileHidden()) return;
       queryClient.invalidateQueries({ queryKey: libraryKeys.all });
     }).then((fn) => {
       if (cancelled) fn();
@@ -201,7 +205,7 @@ export function useLibraryItems(
     });
 
     listen<LibraryImportProgressPayload>("library:import_progress", (event) => {
-      if (cancelled) return;
+      if (cancelled || deferWhileHidden()) return;
       const { id, progress } = event.payload;
       patchItemInCache(queryClient, id, (item) => {
         if (
@@ -224,7 +228,7 @@ export function useLibraryItems(
       cancelled = true;
       unlisteners.forEach((fn) => fn());
     };
-  }, [enabled, queryClient]);
+  }, [queryClient]);
 
   return useInfiniteQuery({
     queryKey: libraryKeys.list(filter),
@@ -368,6 +372,7 @@ export function useLibraryFolders(enabled: boolean = true) {
   return useQuery({
     queryKey: libraryKeys.folders(),
     queryFn: libraryApi.getLibraryFolders,
+    staleTime: 0,
     enabled,
     gcTime: 60_000,
   });

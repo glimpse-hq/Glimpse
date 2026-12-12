@@ -16,6 +16,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import DotMatrix from "../../../shared/ui/DotMatrix";
 import ScreenHeader from "../../../shared/ui/ScreenHeader";
 import SearchField from "../../../shared/ui/SearchField";
+import { useDebouncedValue } from "../../../shared/hooks/useDebouncedValue";
 import { useShiftHeld } from "../../../shared/hooks/useShiftHeld";
 import { useModelDownloadEvents } from "../../../shared/hooks/useModelDownloadEvents";
 import { useSettings } from "../../settings/queries";
@@ -92,6 +93,8 @@ const LibraryView = ({
   const queryClient = useQueryClient();
 
   const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearch = useDebouncedValue(searchQuery, 180);
+  const search = searchQuery ? debouncedSearch : "";
   const searchInputRef = useRef<HTMLInputElement>(null);
   const [layout, setLayout] = useState<LibraryLayout>(() =>
     localStorage.getItem(LAYOUT_KEY) === "grid" ? "grid" : "list",
@@ -115,13 +118,13 @@ const LibraryView = ({
   const shiftHeld = useShiftHeld(isActive);
   const filter = useMemo<LibraryFilter>(() => {
     return {
-      search: searchQuery || null,
+      search: search || null,
       status: null,
       tag: null,
       folder,
       since_days: null,
     };
-  }, [searchQuery, folder]);
+  }, [search, folder]);
 
   const {
     data,
@@ -148,7 +151,7 @@ const LibraryView = ({
   const lastSelectedItem = useRef<LibraryItem | null>(null);
   const { data: loadedItem } = useLibraryItem(
     selectedItemId,
-    selectedItemId !== null,
+    isActive && selectedItemId !== null,
   );
   if (loadedItem && loadedItem.id === selectedItemId)
     lastSelectedItem.current = loadedItem;
@@ -452,7 +455,7 @@ const LibraryView = ({
   );
 
   // Rows show a passage only for a word search; cards always show one.
-  const searchHasText = searchQuery
+  const searchHasText = search
     .split(/\s+/)
     .some((word) => word && !word.startsWith("#"));
 

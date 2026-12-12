@@ -17,6 +17,7 @@ import {
   useRetryLlmCleanup,
   useUndoLlmCleanup,
 } from "../queries";
+import { useSpeechModels } from "../../settings/models-queries";
 import TranscriptionItem from "./TranscriptionItem";
 import DotMatrix from "../../../shared/ui/DotMatrix";
 import { useDebouncedValue } from "../../../shared/hooks/useDebouncedValue";
@@ -111,7 +112,8 @@ const TranscriptionList: React.FC<TranscriptionListProps> = ({
   );
 
   const {
-    records,
+    firstPage,
+    filterKey,
     totalCount,
     recordAt,
     previousTimestampAt,
@@ -119,6 +121,7 @@ const TranscriptionList: React.FC<TranscriptionListProps> = ({
     isLoading,
     isFetched,
   } = useTranscriptionList(filter, isActive);
+  const { data: speechModels } = useSpeechModels(isActive && totalCount > 0);
   // mutateAsync is stable across renders, unlike the mutation objects.
   const { mutateAsync: deleteTranscription } = useDeleteTranscription();
   const {
@@ -138,25 +141,29 @@ const TranscriptionList: React.FC<TranscriptionListProps> = ({
     overflowByIdRef.current.set(id, overflowing);
   }, []);
 
-  // Records that arrived after the first load fade in once.
-  const seenIdsRef = useRef<Set<string> | null>(null);
+  const previousHead = useRef<{ filterKey: string; timestamp: number } | null>(
+    null,
+  );
   const [freshIds, setFreshIds] = useState<ReadonlySet<string>>(
     () => new Set(),
   );
 
-  // Before paint, so a new row never shows without its fade.
   useLayoutEffect(() => {
-    if (!isFetched) return;
-    const firstLoad = seenIdsRef.current === null;
-    const seen = seenIdsRef.current ?? new Set<string>();
+    if (!firstPage || parsed.sort !== "recent") return;
+    const previous = previousHead.current;
+    const head = firstPage.items[0];
+    previousHead.current = {
+      filterKey,
+      timestamp: head ? Date.parse(head.timestamp) : 0,
+    };
+    if (previous?.filterKey !== filterKey || !head) return;
     const fresh = new Set<string>();
-    for (const record of records) {
-      if (!firstLoad && !seen.has(record.id)) fresh.add(record.id);
-      seen.add(record.id);
+    for (const record of firstPage.items) {
+      if (Date.parse(record.timestamp) <= previous.timestamp) break;
+      fresh.add(record.id);
     }
-    seenIdsRef.current = seen;
-    if (fresh.size > 0) setFreshIds(fresh);
-  }, [records, isFetched]);
+    if (fresh.size) setFreshIds(fresh);
+  }, [firstPage, filterKey, parsed.sort]);
 
   useEffect(() => {
     if (freshIds.size === 0) return;
@@ -256,6 +263,7 @@ const TranscriptionList: React.FC<TranscriptionListProps> = ({
           )}
           <TranscriptionItem
             record={record}
+            speechModels={speechModels}
             initialOverflowing={overflowByIdRef.current.get(record.id)}
             onOverflowChange={rememberOverflow}
             isRetrying={retryingIdSet.has(record.id)}
@@ -273,6 +281,7 @@ const TranscriptionList: React.FC<TranscriptionListProps> = ({
       );
     },
     [
+      speechModels,
       freshIds,
       formatGroupLabel,
       isTimeSorted,
