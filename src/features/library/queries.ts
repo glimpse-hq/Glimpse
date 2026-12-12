@@ -89,6 +89,21 @@ export function useLibraryItems(
       status.type === "importing" ||
       status.type === "transcribing";
 
+    // A read that started before this update was saved would drop it.
+    // Invalidate alone joins a first load that has no data yet.
+    const reload = (queryKey: QueryKey) =>
+      queryClient
+        .cancelQueries({ queryKey })
+        .then(() => queryClient.invalidateQueries({ queryKey }));
+
+    listen("library:item_added", () => {
+      if (cancelled || deferWhileHidden()) return;
+      void reload(libraryKeys.lists());
+    }).then((fn) => {
+      if (cancelled) fn();
+      else unlisteners.push(fn);
+    });
+
     // Items created outside this view (e.g. CLI imports) are missing from a
     // cached list; refetch once per unknown id.
     const refetchedIds = new Set<string>();
@@ -132,12 +147,6 @@ export function useLibraryItems(
         refetchIfMissing(id);
         const stageStarted = current_chunk === 0 && total_chunks === 0;
         if (!chunk_text && !chunk_segments && !stageStarted) return;
-        // A read that started before this update was saved would drop it.
-        // Invalidate alone joins a first load that has no data yet.
-        const reload = (queryKey: QueryKey) =>
-          queryClient
-            .cancelQueries({ queryKey })
-            .then(() => queryClient.invalidateQueries({ queryKey }));
         const listKey = libraryKeys.lists();
         if (queryClient.isFetching({ queryKey: listKey }) > 0)
           void reload(listKey);
