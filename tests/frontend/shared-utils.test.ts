@@ -19,8 +19,6 @@ const {
 } = await import("../../src/shared/lib/appLocales");
 const { parseTextSizeMode, resolveTextScale } =
   await import("../../src/shared/lib/textSize");
-const { getExpandedTextSegments } =
-  await import("../../src/shared/lib/wordReveal");
 const {
   deriveModelStats,
   formatModelSize,
@@ -216,47 +214,6 @@ describe("text size", () => {
     expect(resolveTextScale("default", "windows")).toBe("1.0625");
     expect(resolveTextScale("small", "windows")).toBe("1");
     expect(resolveTextScale("large", "windows")).toBe("1.125");
-  });
-});
-
-describe("word reveal", () => {
-  test("keys segments by character offset", () => {
-    const segments = getExpandedTextSegments("hi  there", new Set());
-    expect(segments.map((s) => [s.key, s.text, s.isWhitespace])).toEqual([
-      [0, "hi", false],
-      [2, "  ", true],
-      [4, "there", false],
-    ]);
-  });
-
-  test("only new words get a staggered delay", () => {
-    const segments = getExpandedTextSegments("one two three", new Set([0]));
-    const delays = segments.map((s) => s.delay);
-    expect(delays[0]).toBe(0);
-    expect(delays[1]).toBe(0);
-    expect(delays[2]).toBe(0);
-    expect(delays[4]).toBeCloseTo(0.12);
-  });
-
-  test("a burst of words spreads within half a second", () => {
-    const text = Array.from({ length: 10 }, (_, i) => `w${i}`).join(" ");
-    const delays = getExpandedTextSegments(text, new Set())
-      .filter((s) => !s.isWhitespace)
-      .map((s) => s.delay);
-    expect(delays[1]).toBeCloseTo(0.05);
-    expect(delays[9]).toBeCloseTo(0.45);
-  });
-
-  test("the stagger never drops below 30 ms", () => {
-    const text = Array.from({ length: 40 }, () => "w").join(" ");
-    const delays = getExpandedTextSegments(text, new Set())
-      .filter((s) => !s.isWhitespace)
-      .map((s) => s.delay);
-    expect(delays[1]).toBeCloseTo(0.03);
-  });
-
-  test("empty text yields nothing", () => {
-    expect(getExpandedTextSegments("", new Set())).toEqual([]);
   });
 });
 

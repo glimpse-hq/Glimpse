@@ -1,7 +1,11 @@
-//! The pill and toasts, drawn with wgpu in a window of our own.
+//! The pill, toasts and live view, drawn with wgpu in windows of our own.
 
 mod a11y;
+pub mod canvas;
+mod field;
 mod gpu;
+mod icons;
+pub mod live;
 pub mod overlay;
 pub mod pill;
 mod spring;

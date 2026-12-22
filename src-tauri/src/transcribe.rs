@@ -1693,7 +1693,7 @@ fn emit_transcription_complete_with_cleanup(
     }
 
     let settings = app.state::<AppState>().current_settings();
-    crate::tray::refresh_menus(app, &settings);
+    crate::tray::refresh_tray_menu(app, &settings);
     let local = !remote_speech::is_configured(&settings);
 
     crate::auto_delete::schedule_prune(app.clone(), settings);

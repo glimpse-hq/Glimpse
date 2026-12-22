@@ -66,10 +66,6 @@ export async function exportLibraryItemToPath(
   await invoke("export_library_item_to_path", { id, format, outputPath });
 }
 
-export async function getLibraryTags(): Promise<string[]> {
-  return invoke<string[]>("get_library_tags");
-}
-
 export async function getLibraryFolders(): Promise<string[]> {
   return invoke<string[]>("get_library_folders");
 }

@@ -587,13 +587,19 @@ fn build_tray_menu(
     menu.build()
 }
 
-/// Rebuilds the tray menu and, on macOS, the app menu.
-pub(crate) fn refresh_menus(app: &AppHandle<AppRuntime>, settings: &UserSettings) {
+/// For changes only the tray shows (recent dictations, recording state). The macOS app
+/// menu checks every model and microphone when it's built.
+pub(crate) fn refresh_tray_menu(app: &AppHandle<AppRuntime>, settings: &UserSettings) {
     if let Some(tray) = app.state::<AppState>().tray.lock().clone()
         && let Err(err) = build_tray_menu(app, settings).and_then(|menu| tray.set_menu(Some(menu)))
     {
         tracing::error!("Failed to refresh tray menu: {err}");
     }
+}
+
+/// Rebuilds the tray menu and, on macOS, the app menu.
+pub(crate) fn refresh_menus(app: &AppHandle<AppRuntime>, settings: &UserSettings) {
+    refresh_tray_menu(app, settings);
     #[cfg(target_os = "macos")]
     if let Err(err) = crate::set_app_menu(app, settings) {
         tracing::error!("Failed to refresh app menu: {err}");

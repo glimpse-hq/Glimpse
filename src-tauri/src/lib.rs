@@ -81,7 +81,6 @@ use tauri_plugin_autostart::{MacosLauncher, ManagerExt as AutostartManagerExt};
 use tauri_plugin_opener::OpenerExt;
 
 pub(crate) const SETTINGS_WINDOW_LABEL: &str = "settings";
-pub(crate) const EVENT_RECORDING_START: &str = "recording:start";
 pub(crate) const EVENT_TRANSCRIPTION_COMPLETE: &str = "transcription:complete";
 pub(crate) const EVENT_TRANSCRIPTION_ERROR: &str = "transcription:error";
 pub(crate) const EVENT_DICTATION_DISCARDED: &str = "dictation:discarded";
@@ -376,9 +375,6 @@ pub fn run() {
     #[cfg(target_os = "macos")]
     let builder = builder.plugin(tauri_plugin_macos_permissions::init());
 
-    #[cfg(target_os = "macos")]
-    let builder = builder.plugin(tauri_nspanel::init());
-
     let builder = builder
         .on_menu_event(|app, event| tray::handle_menu_event(app, event.id().as_ref()))
         .register_asynchronous_uri_scheme_protocol(
@@ -511,6 +507,7 @@ pub fn run() {
             }
 
             native_ui::overlay::init(handle);
+            recording::live_window::follow_appearance(handle);
 
             analytics::set_crash_phase("tray_shortcuts");
             // The sandbox stays out of the menu bar the real app is in.
@@ -605,7 +602,6 @@ pub fn run() {
             auto_delete::preview_recording_prune,
             auto_delete::preview_transcription_prune,
             dictionary::set_dictionary,
-            dictionary::get_replacements,
             dictionary::set_replacements,
             personalization::get_default_cleanup_instructions,
             personalization::get_personalities,
@@ -640,7 +636,6 @@ pub fn run() {
             library::commands::retry_library_transcription,
             library::commands::rediarize_library_item,
             library::commands::export_library_item_to_path,
-            library::commands::get_library_tags,
             platform::perform_haptic,
             library::commands::get_library_folders,
             library::commands::create_library_folder,
@@ -663,13 +658,6 @@ pub fn run() {
             recording::discard_recording_session,
             recording::open_system_audio_settings,
             recording::live_window::open_live_view,
-            recording::live_window::hide_live_view,
-            recording::live_window::finish_from_live_view,
-            recording::live_window::set_live_view_compact,
-            recording::get_live_transcript,
-            recording::rename_live_speaker,
-            recording::set_live_speaker_color,
-            recording::merge_live_speaker,
             model_manager::list_models,
             model_manager::check_model_status,
             model_manager::loading_speech_model,
@@ -2290,11 +2278,6 @@ fn copy_last_transcription(
     };
     recent_transcriptions::copy_transcription_to_clipboard(&app, &record.id);
     Ok(())
-}
-
-#[derive(Serialize, Clone)]
-pub(crate) struct RecordingStartPayload {
-    pub(crate) started_at: String,
 }
 
 #[derive(Serialize, Clone)]

@@ -1973,6 +1973,106 @@ msgstr "Локальная модель Whisper: многоязычная, с п
 #~ msgstr "Транскрибирование..."
 
 #. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.status.catching_up"
+#~ msgstr "Синхронизация"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.close"
+#~ msgstr "Закрыть прямой просмотр"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.copy"
+#~ msgstr "Скопировать транскрипцию"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "record.stop_failed"
+#~ msgstr "Не удалось остановить запись."
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.compact"
+#~ msgstr "Скрыть транскрипцию"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.jump"
+#~ msgstr "Перейти к прямому эфиру"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.prefs.on_top"
+#~ msgstr "Поверх окон"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.prefs.text_size.large"
+#~ msgstr "L"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.empty.listening"
+#~ msgstr "Слушаю..."
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.empty.unavailable"
+#~ msgstr "Для живой транскрипции требуется речевая модель с поддержкой этой функции."
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.prefs"
+#~ msgstr "Настройки прямого просмотра"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.prefs.text_size.medium"
+#~ msgstr "M"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.prefs.open_on_start"
+#~ msgstr "Открывать при начале записи"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.empty.paused"
+#~ msgstr "Приостановлено"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.status.paused"
+#~ msgstr "Приостановлено"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.prefs.text_size.small"
+#~ msgstr "S"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.prefs.timestamps"
+#~ msgstr "Показывать метки времени"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.expand"
+#~ msgstr "Показать транскрипцию"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.stop"
+#~ msgstr "Остановить запись"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.prefs.text_size"
+#~ msgstr "Размер текста"
+
+#. js-lingui-explicit-id
 #: src/features/onboarding/steps/LicenseStep.tsx
 msgid "onboarding.license_step.tile_edit_command"
 msgstr "«Сделать более официальным»"
@@ -2118,6 +2218,11 @@ msgstr ""
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.toast.agent_started_recording"
 msgstr ""
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.missed.app"
+msgstr "Звонки в {app} можно записать только в режиме «Вся система»."
 
 #. js-lingui-explicit-id
 #: src/features/transcriptions/homeHeaderStats.ts
@@ -2410,6 +2515,11 @@ msgstr "Добавить"
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.toast.dictionary_suggest"
 msgstr "Добавить «{word}» в словарь?"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.note"
+msgstr "Добавить заметку"
 
 #. js-lingui-explicit-id
 #: src/features/recording/components/BookmarkNoteInput.tsx
@@ -2771,12 +2881,21 @@ msgid "models.download_failed.blocked"
 msgstr "Заблокировано сетью"
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.speaker_color.blue"
+msgstr "Синий"
+
+#. js-lingui-explicit-id
 #: src/features/library/speakerColors.ts
 msgid "speaker_color.blue"
 msgstr "Синий"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.bookmark"
+msgstr "Закладка"
+
+#. js-lingui-explicit-id
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.active.bookmark"
 msgstr "Закладка"
@@ -2797,6 +2916,11 @@ msgstr "Встроенный"
 #: src/features/license/components/MemberCard.tsx
 msgid "member_card.tier_business"
 msgstr "Бизнес"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.missed.apps"
+msgstr "Звонки в этих приложениях можно записать только в режиме «Вся система»."
 
 #. js-lingui-explicit-id
 #: src/features/recording/useSilenceWarning.ts
@@ -2889,8 +3013,8 @@ msgid "onboarding.license_step.tile_modes_casual"
 msgstr "Неформальный"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.status.catching_up"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.status.catching_up"
 msgstr "Синхронизация"
 
 #. js-lingui-explicit-id
@@ -3086,8 +3210,8 @@ msgid "faq.close_aria"
 msgstr "Закрыть FAQ"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.close"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.close"
 msgstr "Закрыть прямой просмотр"
 
 #. js-lingui-explicit-id
@@ -3129,6 +3253,11 @@ msgstr "Свернуть"
 #: src/Home.tsx
 msgid "home.sidebar.collapse"
 msgstr "Свернуть боковую панель"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.speaker.color"
+msgstr "Цвет"
 
 #. js-lingui-explicit-id
 #: src/features/library/components/SpeakerContextMenu.tsx
@@ -3329,8 +3458,8 @@ msgid "transcriptions.item.copy_edit_instruction"
 msgstr "Копировать произнесённую инструкцию"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.copy"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.copy"
 msgstr "Скопировать транскрипцию"
 
 #. js-lingui-explicit-id
@@ -3374,7 +3503,11 @@ msgid "library.folder.change_failed"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.failed.source"
+msgstr "Не удалось изменить источник записи."
+
+#. js-lingui-explicit-id
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.source_failed"
 msgstr "Не удалось изменить источник записи."
@@ -3481,7 +3614,6 @@ msgid "record.live_failed"
 msgstr "Не удалось открыть режим реального времени."
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.pause_failed"
 msgstr "Не удалось приостановить запись."
@@ -3508,7 +3640,6 @@ msgid "transcriptions.item.restore_failed"
 msgstr "Не удалось восстановить исходную транскрипцию."
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.resume_failed"
 msgstr "Не удалось возобновить запись."
@@ -3524,7 +3655,11 @@ msgid "transcriptions.item.retry_failed"
 msgstr "Не удалось повторить транскрипцию."
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.failed.bookmark"
+msgstr "Не удалось сохранить закладку."
+
+#. js-lingui-explicit-id
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.bookmark_failed"
 msgstr "Не удалось сохранить закладку."
@@ -3535,8 +3670,12 @@ msgid "library.detail.bookmarks_failed"
 msgstr "Не удалось сохранить закладку."
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.failed.speakers"
+msgstr "Не удалось сохранить докладчиков."
+
+#. js-lingui-explicit-id
 #: src/features/library/components/LibraryDetail.tsx
-#: src/features/recording/components/LiveView.tsx
 msgid "library.detail.speakers_failed"
 msgstr "Не удалось сохранить докладчиков."
 
@@ -3565,11 +3704,6 @@ msgstr "Не удалось запустить проверку микрофон
 #: src/features/library/components/LibraryDetail.tsx
 msgid "library.detail.retry_failed"
 msgstr "Не удалось запустить транскрипцию повторно."
-
-#. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "record.stop_failed"
-msgstr "Не удалось остановить запись."
 
 #. js-lingui-explicit-id
 #: src/features/transcriptions/components/TranscriptionItem.tsx
@@ -3645,6 +3779,11 @@ msgstr "Пользовательские слова"
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.menu.cut"
 msgstr "Вырезать"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.speaker_color.cyan"
+msgstr "Голубой"
 
 #. js-lingui-explicit-id
 #: src/features/library/speakerColors.ts
@@ -3923,6 +4062,11 @@ msgstr "Словарь и замены"
 #: src/features/personalization/components/PersonalizationView.tsx
 msgid "personalization.mode.disable"
 msgstr "Отключить"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.dismiss"
+msgstr "Закрыть"
 
 #. js-lingui-explicit-id
 #: src/features/recording/components/DismissButton.tsx
@@ -4592,6 +4736,11 @@ msgid "onboarding.microphone.grant"
 msgstr "Предоставить доступ"
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.speaker_color.green"
+msgstr "Зелёный"
+
+#. js-lingui-explicit-id
 #: src/features/library/speakerColors.ts
 msgid "speaker_color.green"
 msgstr "Зелёный"
@@ -4637,8 +4786,8 @@ msgid "library.detail.speaker_menu.hide"
 msgstr "Скрыть говорящего"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.compact"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.compact"
 msgstr "Скрыть транскрипцию"
 
 #. js-lingui-explicit-id
@@ -4854,8 +5003,8 @@ msgid "settings.about.data.format_json"
 msgstr "JSON"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.jump"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.jump"
 msgstr "Перейти к прямому эфиру"
 
 #. js-lingui-explicit-id
@@ -4874,8 +5023,8 @@ msgid "onboarding.first_dictation.waiting.hold"
 msgstr "Продолжайте удерживать, затем отпустите, когда закончите."
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.prefs.on_top"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.prefs.on_top"
 msgstr "Поверх окон"
 
 #. js-lingui-explicit-id
@@ -4899,8 +5048,8 @@ msgid "onboarding.license_step.tile_speakers"
 msgstr "Знайте, кто что сказал"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.prefs.text_size.large"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.prefs.text_size.large"
 msgstr "L"
 
 #. js-lingui-explicit-id
@@ -5075,8 +5224,8 @@ msgid "native.pill.listening"
 msgstr "Слушаю..."
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.empty.listening"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.empty.listening"
 msgstr "Слушаю..."
 
 #. js-lingui-explicit-id
@@ -5090,8 +5239,8 @@ msgid "model_capability.live_text"
 msgstr "Живой текст"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.empty.unavailable"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.empty.unavailable"
 msgstr "Для живой транскрипции требуется речевая модель с поддержкой этой функции."
 
 #. js-lingui-explicit-id
@@ -5105,8 +5254,8 @@ msgid "record.active.live"
 msgstr "Прямой просмотр"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.prefs"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.prefs"
 msgstr "Настройки прямого просмотра"
 
 #. js-lingui-explicit-id
@@ -5171,8 +5320,8 @@ msgid "settings.app.auto_pause_media.body_duck"
 msgstr "Снижает громкость системы во время записи."
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.prefs.text_size.medium"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.prefs.text_size.medium"
 msgstr "M"
 
 #. js-lingui-explicit-id
@@ -5206,6 +5355,11 @@ msgid "member_card.label_member_since"
 msgstr "Участник с"
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.speaker.merge"
+msgstr "Объединить с"
+
+#. js-lingui-explicit-id
 #: src/features/library/components/SpeakerContextMenu.tsx
 msgid "library.detail.speaker_menu.merge"
 msgstr "Объединить с"
@@ -5213,6 +5367,11 @@ msgstr "Объединить с"
 #. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.menu.microphone"
+msgstr "Микрофон"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.microphone"
 msgstr "Микрофон"
 
 #. js-lingui-explicit-id
@@ -5226,7 +5385,6 @@ msgid "settings.general.microphone"
 msgstr "Микрофон"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.setup.microphone"
 msgstr "Микрофон"
@@ -5614,6 +5772,16 @@ msgid "live.silent.app"
 msgstr "Звук от {0} пока не поступает."
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.silent.app"
+msgstr "Звук от {app} пока не поступает."
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.silent.microphone"
+msgstr "Звук с микрофона пока не поступает."
+
+#. js-lingui-explicit-id
 #: src/features/recording/useSilenceWarning.ts
 msgid "live.silent.microphone"
 msgstr "Звук с микрофона пока не поступает."
@@ -5627,6 +5795,11 @@ msgstr "Говорящие ещё не добавлены"
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.toast.no_speech"
 msgstr "Речь не обнаружена. Запись удалена."
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.silent.system"
+msgstr "Системный звук пока не поступает."
 
 #. js-lingui-explicit-id
 #: src/features/recording/useSilenceWarning.ts
@@ -5911,8 +6084,8 @@ msgid "record.setup.apps.empty"
 msgstr "Откройте приложение, которое хотите захватить, и оно появится здесь."
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.prefs.open_on_start"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.prefs.open_on_start"
 msgstr "Открывать при начале записи"
 
 #. js-lingui-explicit-id
@@ -5924,6 +6097,11 @@ msgstr "Необязательно"
 #: src/features/settings/components/tabs/LocalApiTab.tsx
 msgid "settings.local_api.api_key.placeholder_optional.v2"
 msgstr "Необязательно. Оставьте поле пустым, чтобы отключить."
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.speaker_color.orange"
+msgstr "Оранжевый"
 
 #. js-lingui-explicit-id
 #: src/features/library/speakerColors.ts
@@ -5966,12 +6144,16 @@ msgid "native.error.pasted_to_clipboard"
 msgstr "Вместо вставки скопировано в буфер обмена"
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.pause"
+msgstr "Пауза"
+
+#. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AppTab.tsx
 msgid "settings.app.auto_pause_media.pause"
 msgstr "Пауза"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.active.pause"
 msgstr "Пауза"
@@ -5987,13 +6169,13 @@ msgid "native.menu.recording_pause"
 msgstr "Приостановить запись"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.empty.paused"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.status.paused"
 msgstr "Приостановлено"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.status.paused"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.empty.paused"
 msgstr "Приостановлено"
 
 #. js-lingui-explicit-id
@@ -6040,6 +6222,11 @@ msgstr "Персонализация"
 #: src/features/license/components/LockedFeature.tsx
 msgid "locked.personalization.title.v4"
 msgstr "Персонализация входит в лицензию Glimpse"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.speaker_color.pink"
+msgstr "Розовый"
 
 #. js-lingui-explicit-id
 #: src/features/library/speakerColors.ts
@@ -6142,6 +6329,11 @@ msgstr "Политика конфиденциальности"
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.pill.processing"
 msgstr "Обработка…"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.speaker_color.purple"
+msgstr "Фиолетовый"
 
 #. js-lingui-explicit-id
 #: src/features/library/speakerColors.ts
@@ -6379,6 +6571,11 @@ msgid "settings.about.data.delete_all_description"
 msgstr "Удаляет записи, транскрипции, модели и настройки, затем завершает работу"
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.speaker.rename"
+msgstr "Переименовать"
+
+#. js-lingui-explicit-id
 #: src/features/personalization/components/PersonalizationView.tsx
 msgid "personalization.mode.rename"
 msgstr "Переименовать"
@@ -6504,7 +6701,11 @@ msgid "transcriptions.item.restore_original"
 msgstr "Восстановить исходный транскрипт"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.resume"
+msgstr "Продолжить"
+
+#. js-lingui-explicit-id
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.active.resume"
 msgstr "Продолжить"
@@ -6642,8 +6843,8 @@ msgid "model_picker.ane.detail"
 msgstr "Запускает кодировщик на Neural Engine. Работает быстрее и потребляет меньше энергии. Первая загрузка занимает больше времени, пока macOS выполняет оптимизацию."
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.prefs.text_size.small"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.prefs.text_size.small"
 msgstr "S"
 
 #. js-lingui-explicit-id
@@ -6978,8 +7179,8 @@ msgid "library.detail.speaker_menu.show"
 msgstr "Показать говорящего"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.prefs.timestamps"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.prefs.timestamps"
 msgstr "Показывать метки времени"
 
 #. js-lingui-explicit-id
@@ -7008,8 +7209,8 @@ msgid "library.retranscribe.show_timestamps.aria"
 msgstr "Показать метки времени"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.expand"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.expand"
 msgstr "Показать транскрипцию"
 
 #. js-lingui-explicit-id
@@ -7272,8 +7473,8 @@ msgid "settings.local_api.stop"
 msgstr "Остановить API"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.stop"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.stop"
 msgstr "Остановить запись"
 
 #. js-lingui-explicit-id
@@ -7357,7 +7558,11 @@ msgid "settings.app.language.system"
 msgstr "Система"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.system_audio"
+msgstr "Системный звук"
+
+#. js-lingui-explicit-id
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.setup.system_audio"
 msgstr "Системный звук"
@@ -7414,6 +7619,11 @@ msgid "settings.general.shortcuts.smart_description"
 msgstr "нажмите для переключения, удерживайте для разговора"
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.speaker_color.teal"
+msgstr "Бирюзовый"
+
+#. js-lingui-explicit-id
 #: src/features/library/speakerColors.ts
 msgid "speaker_color.teal"
 msgstr "Бирюзовый"
@@ -7434,13 +7644,13 @@ msgid "model_capability.live_text_detail"
 msgstr "Текст появляется в строке по мере того, как вы говорите."
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/tabs/AppTab.tsx
-msgid "settings.app.text_size.label.v2"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.prefs.text_size"
 msgstr "Размер текста"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.prefs.text_size"
+#: src/features/settings/components/tabs/AppTab.tsx
+msgid "settings.app.text_size.label.v2"
 msgstr "Размер текста"
 
 #. js-lingui-explicit-id
@@ -8200,6 +8410,11 @@ msgstr "Языковая модель"
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.provider.writing"
 msgstr "Языковая модель"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.speaker_color.yellow"
+msgstr "Жёлтый"
 
 #. js-lingui-explicit-id
 #: src/features/library/speakerColors.ts

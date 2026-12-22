@@ -199,24 +199,15 @@ const LibraryView = ({
   const rediarizeMutation = useRediarizeLibraryItem();
   const exportMutation = useExportLibraryItem();
 
-  const invalidateTags = useCallback(() => {
-    queryClient.invalidateQueries({ queryKey: libraryKeys.tags() });
-  }, [queryClient]);
-
-  const updateItemWithTags = useCallback(
-    async (id: string, patch: LibraryItemPatch) => {
-      const updated = await updateItem({ id, patch });
-      if (patch.tags != null) invalidateTags();
-      return updated;
-    },
-    [updateItem, invalidateTags],
+  const updateLibraryItem = useCallback(
+    (id: string, patch: LibraryItemPatch) => updateItem({ id, patch }),
+    [updateItem],
   );
 
-  const deleteItemAndRefreshTags = useCallback(
+  const deleteLibraryItem = useCallback(
     async (id: string) => {
       try {
         await deleteItem(id);
-        invalidateTags();
       } catch (err) {
         console.error("Failed to delete library item:", err);
         const message = err instanceof Error ? err.message : String(err);
@@ -224,12 +215,12 @@ const LibraryView = ({
         throw err;
       }
     },
-    [deleteItem, invalidateTags],
+    [deleteItem],
   );
 
   const retranscribe = useCallback(
     async (id: string, options: LibraryRetranscribeOptions) => {
-      await updateItemWithTags(id, {
+      await updateLibraryItem(id, {
         speech_model: options.model_key,
         llm_cleanup_enabled: false,
         show_timestamps: options.show_timestamps,
@@ -237,7 +228,7 @@ const LibraryView = ({
       });
       await retryItem(id);
     },
-    [updateItemWithTags, retryItem],
+    [updateLibraryItem, retryItem],
   );
   useEffect(() => {
     // A delete still waiting on its job would be skipped over.
@@ -261,7 +252,6 @@ const LibraryView = ({
       restoreDeleted(undefined, {
         onSuccess: (id) => {
           if (!id) return;
-          invalidateTags();
           setSearchQuery("");
           setFolder(null);
           setRestoredId(id);
@@ -277,7 +267,6 @@ const LibraryView = ({
     pendingDeleteId,
     deletePending,
     restoreDeleted,
-    invalidateTags,
   ]);
   useEffect(() => {
     if (!restoredId) return;
@@ -371,7 +360,7 @@ const LibraryView = ({
       setEditingNameDraft("");
       if (!nextName || nextName === item.name) return;
       try {
-        await updateItemWithTags(item.id, { name: nextName });
+        await updateLibraryItem(item.id, { name: nextName });
       } catch (err) {
         console.error("Failed to rename library item:", err);
         showErrorToast(
@@ -382,7 +371,7 @@ const LibraryView = ({
         );
       }
     },
-    [updateItemWithTags, t],
+    [updateLibraryItem, t],
   );
 
   const folderAction = useCallback(
@@ -495,7 +484,7 @@ const LibraryView = ({
             models={installedModels}
             onClose={() => setSelectedItemId(null)}
             onDelete={async () => {
-              await deleteItemAndRefreshTags(selectedItem.id);
+              await deleteLibraryItem(selectedItem.id);
               setSelectedItemId(null);
             }}
             onRetry={() => retryItem(selectedItem.id)}
@@ -506,7 +495,7 @@ const LibraryView = ({
               rediarizeMutation.variables === selectedItem.id
             }
             onCancel={() => cancelItem(selectedItem.id)}
-            onUpdate={(patch) => updateItemWithTags(selectedItem.id, patch)}
+            onUpdate={(patch) => updateLibraryItem(selectedItem.id, patch)}
             onExport={(format, outputPath) =>
               exportMutation.mutateAsync({
                 id: selectedItem.id,
@@ -745,7 +734,7 @@ const LibraryView = ({
                               onRetranscribe={setRetranscribeItem}
                               onCancel={cancelItem}
                               onDelete={setPendingDeleteId}
-                              onQuickDelete={deleteItemAndRefreshTags}
+                              onQuickDelete={deleteLibraryItem}
                               folders={folders}
                               onMove={moveToFolder}
                               onNewFolder={startNewFolder}
@@ -803,7 +792,7 @@ const LibraryView = ({
         onConfirm={() => {
           const id = pendingDeleteId;
           setPendingDeleteId(null);
-          if (id) void deleteItemAndRefreshTags(id).catch(() => {});
+          if (id) void deleteLibraryItem(id).catch(() => {});
         }}
       />
 

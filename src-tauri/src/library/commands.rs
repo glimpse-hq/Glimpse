@@ -543,14 +543,6 @@ pub async fn probe_library_import_files(paths: Vec<String>) -> Vec<LibraryImport
 }
 
 #[tauri::command]
-pub fn get_library_tags(state: tauri::State<'_, AppState>) -> Result<Vec<String>, String> {
-    state
-        .storage()
-        .get_library_tags()
-        .map_err(|err| format!("Failed to load tags: {err}"))
-}
-
-#[tauri::command]
 pub async fn get_library_folders(state: tauri::State<'_, AppState>) -> Result<Vec<String>, String> {
     let storage = state.storage();
     tauri::async_runtime::spawn_blocking(move || storage.get_library_folders())

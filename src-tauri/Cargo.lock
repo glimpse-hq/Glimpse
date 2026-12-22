@@ -53,7 +53,6 @@ dependencies = [
  "symphonia",
  "tauri",
  "tauri-build",
- "tauri-nspanel",
  "tauri-plugin-autostart",
  "tauri-plugin-deep-link",
  "tauri-plugin-dialog",
@@ -66,11 +65,14 @@ dependencies = [
  "tracing",
  "tracing-appender",
  "tracing-subscriber",
+ "unicode-segmentation",
  "uuid",
  "wgpu",
  "windows",
  "windows-core",
  "windows-registry 0.100.0",
+ "wuff",
+ "zeno",
 ]
 
 [[package]]
@@ -2400,8 +2402,8 @@ dependencies = [
 
 [[package]]
 name = "glimpse-language"
-version = "0.4.2"
-source = "git+https://github.com/glimpse-hq/Glimpse-Language.git?tag=0.4.2#c05af5b2394ff7740fb94a0bb4f1b989aa05bff5"
+version = "0.5.0"
+source = "git+https://github.com/glimpse-hq/Glimpse-Language.git?rev=75fcf4a74f101190433c9775bc042f1b84bf6d4e#75fcf4a74f101190433c9775bc042f1b84bf6d4e"
 dependencies = [
  "ash",
  "dispatch2",
@@ -2411,14 +2413,13 @@ dependencies = [
  "objc2-foundation 0.3.2",
  "objc2-metal 0.3.2",
  "regex",
- "serde",
  "serde_json",
 ]
 
 [[package]]
 name = "glimpse-speech"
-version = "3.2.1"
-source = "git+https://github.com/glimpse-hq/Glimpse-Speech.git?tag=3.2.1#7cd10b862ab25851ec9dc3d4867338b3a4e18ddf"
+version = "4.0.0"
+source = "git+https://github.com/glimpse-hq/Glimpse-Speech.git?rev=0bc41464f21b496dcf540e4160aa70ed25807e25#0bc41464f21b496dcf540e4160aa70ed25807e25"
 dependencies = [
  "anyhow",
  "axum",
@@ -6413,19 +6414,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "tauri-nspanel"
-version = "2.1.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "46152b976f2cf82dc8ea0b942bbe2d9caee100b944529b7ed9c3ab048fc2637d"
-dependencies = [
- "objc2 0.6.5",
- "objc2-app-kit 0.3.2",
- "objc2-foundation 0.3.2",
- "pastey",
- "tauri",
-]
-
-[[package]]
 name = "tauri-plugin"
 version = "2.7.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7114,22 +7102,28 @@ dependencies = [
 
 [[package]]
 name = "transcribe-cpp"
-version = "0.4.2"
-source = "git+https://github.com/glimpse-hq/transcribe.cpp.git?rev=0d9d4f4011481bf4a84988efbb4d8067474771e6#0d9d4f4011481bf4a84988efbb4d8067474771e6"
+version = "0.6.0"
+source = "git+https://github.com/glimpse-hq/transcribe.cpp.git?rev=ad0e1bdcf4f1051dc777fbe5d5626fbd6eb4337b#ad0e1bdcf4f1051dc777fbe5d5626fbd6eb4337b"
 dependencies = [
  "log",
  "thiserror 2.0.21",
  "transcribe-cpp-sys",
+ "transcribe-cpp-types",
 ]
 
 [[package]]
 name = "transcribe-cpp-sys"
-version = "0.4.2"
-source = "git+https://github.com/glimpse-hq/transcribe.cpp.git?rev=0d9d4f4011481bf4a84988efbb4d8067474771e6#0d9d4f4011481bf4a84988efbb4d8067474771e6"
+version = "0.6.0"
+source = "git+https://github.com/glimpse-hq/transcribe.cpp.git?rev=ad0e1bdcf4f1051dc777fbe5d5626fbd6eb4337b#ad0e1bdcf4f1051dc777fbe5d5626fbd6eb4337b"
 dependencies = [
  "cmake",
  "serde_json",
 ]
+
+[[package]]
+name = "transcribe-cpp-types"
+version = "0.6.0"
+source = "git+https://github.com/glimpse-hq/transcribe.cpp.git?rev=ad0e1bdcf4f1051dc777fbe5d5626fbd6eb4337b#ad0e1bdcf4f1051dc777fbe5d5626fbd6eb4337b"
 
 [[package]]
 name = "transpose"
@@ -8220,6 +8214,16 @@ dependencies = [
  "windows-core",
  "windows-version",
  "x11-dl",
+]
+
+[[package]]
+name = "wuff"
+version = "0.2.10"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f6a992b57b3d1ee972b2e3fd9225e44793104d49818836dd812d5459187712dd"
+dependencies = [
+ "brotli-decompressor",
+ "bytes",
 ]
 
 [[package]]

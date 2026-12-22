@@ -18,15 +18,13 @@ use glimpse_speech::diarization::{LiveDiarizer, SpeakerTurn};
 use glimpse_speech::vad::SpeechStream;
 use parking_lot::Mutex;
 use serde::Serialize;
-use tauri::{AppHandle, Emitter, Manager};
+use tauri::{AppHandle, Manager};
 
 use super::Shared;
 use super::track::{LIVE_RATE, LiveTap};
 use crate::library::{BLEED_REACH_MS, LiveSpeakerHints, LiveTurn, Speaker, TranscriptSegment};
 use crate::model_manager::{LocalModelEngine, ReadyModel};
 use crate::{AppRuntime, AppState};
-
-pub const EVENT_TRANSCRIPT: &str = "recording-session:transcript";
 
 const TICK: Duration = Duration::from_millis(250);
 const EMIT_INTERVAL: Duration = Duration::from_millis(250);
@@ -88,8 +86,8 @@ pub struct LiveSegment {
     pub settled: bool,
 }
 
-/// `segments` replaces the receiver's list from `from_index` on. Snapshots
-/// from `get_live_transcript` start at 0.
+/// `segments` replaces the receiver's list from `from_index` on. Whole
+/// transcripts start at 0.
 #[derive(Debug, Clone, Default, Serialize)]
 pub struct LiveTranscript {
     pub revision: u64,
@@ -234,7 +232,7 @@ impl LiveState {
         self.inner.lock().last.clone()
     }
 
-    fn begin(&self, microphone: bool, system: bool) {
+    pub(super) fn begin(&self, microphone: bool, system: bool) {
         let mut inner = self.inner.lock();
         let revision = inner.last.revision;
         *inner = Inner {
@@ -245,6 +243,55 @@ impl LiveState {
         inner.last.revision = revision;
     }
 
+    #[cfg(debug_assertions)]
+    pub(super) fn dev_status(&self, status: LiveStatus) {
+        self.inner.lock().status = status;
+    }
+
+    /// Adds what `voice`, or the microphone without one, said, or replaces the open window with it.
+    #[cfg(debug_assertions)]
+    pub(super) fn dev_say(
+        &self,
+        voice: Option<u32>,
+        start_ms: u64,
+        end_ms: u64,
+        text: &str,
+        done: bool,
+    ) {
+        let segment = TranscriptSegment {
+            start_ms,
+            end_ms,
+            text: text.to_string(),
+            speaker_id: None,
+        };
+        let source = match voice {
+            Some(_) => Source::System,
+            None => Source::Microphone,
+        };
+        let piece = Piece {
+            source,
+            start_ms,
+            segments: vec![segment.clone()],
+            words: Vec::new(),
+            voices: voice.map(|voice| vec![(segment, Some(voice))]),
+            held: false,
+            shown: Vec::new(),
+        };
+        let mut inner = self.inner.lock();
+        inner.turns.extend(voice.map(|speaker| SpeakerTurn {
+            start_ms,
+            end_ms,
+            speaker,
+        }));
+        inner.active = Some(inner.latest_id(voice));
+        inner.open = [None, None];
+        if done {
+            inner.pieces.push(piece);
+        } else {
+            inner.open[source.index()] = Some(piece);
+        }
+    }
+
     /// Drops the session's transcript once it is saved or discarded. The next
     /// recording transcribes live only if the live view opens for it.
     pub(super) fn end(&self) {
@@ -252,8 +299,8 @@ impl LiveState {
         self.begin(false, false);
     }
 
-    /// Emits what changed since the last publish, if anything, or always with `force`.
-    pub(super) fn publish(&self, app: &AppHandle<AppRuntime>, force: bool) {
+    /// Shows what changed since the last publish, if anything, or always with `force`.
+    pub(super) fn publish(&self, force: bool) {
         let mut inner = self.inner.lock();
         let segments = inner.segments();
         let speakers = inner.speakers(&segments);
@@ -273,7 +320,7 @@ impl LiveState {
             return;
         }
         let revision = last.revision + 1;
-        let event = LiveTranscript {
+        let change = LiveTranscript {
             revision,
             from_index,
             segments: segments[from_index..].to_vec(),
@@ -289,8 +336,8 @@ impl LiveState {
             active_speaker_id: inner.active.clone(),
             status: inner.status,
         };
-        drop(inner);
-        let _ = app.emit(EVENT_TRANSCRIPT, event);
+        // Still locked, so changes arrive in order.
+        crate::native_ui::live::transcript_changed(&change);
     }
 
     /// An empty name restores the default. False for an unknown speaker.
@@ -518,6 +565,14 @@ impl Inner {
                     .or_else(|| default_speaker(id))
             })
             .collect()
+    }
+
+    #[cfg(debug_assertions)]
+    fn latest_id(&self, voice: Option<u32>) -> String {
+        match voice {
+            Some(_) => self.latest_system_id(),
+            None => MICROPHONE_ID.to_string(),
+        }
     }
 
     /// The system speaker of the latest turn, or Others before any.
@@ -943,7 +998,7 @@ impl Runner {
             self.update_speaking();
             if last_emit.elapsed() >= EMIT_INTERVAL {
                 last_emit = Instant::now();
-                self.shared.live.publish(&self.app, false);
+                self.shared.live.publish(false);
             }
             self.persist_turns();
             let wait = if worked { Duration::ZERO } else { TICK };
@@ -953,7 +1008,7 @@ impl Runner {
         }
         if self.running {
             self.release_microphone(true);
-            self.shared.live.publish(&self.app, false);
+            self.shared.live.publish(false);
         }
         for track in &self.tracks {
             track.tap.set_enabled(false);
