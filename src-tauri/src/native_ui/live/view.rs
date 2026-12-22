@@ -597,8 +597,8 @@ impl View {
             }),
             surfaces: rects(|hit| matches!(hit.act, Act::Surface | Act::Submenu)),
             text: rects(|hit| hit.act.is_field()),
-            // A new bookmark's note is typed right away.
-            keys: rects(|hit| hit.act.is_field() || hit.act == Act::Bookmark),
+            // A new bookmark's note and a new name are typed right away.
+            keys: rects(|hit| hit.act.is_field() || matches!(hit.act, Act::Bookmark | Act::Rename)),
         }
     }
 

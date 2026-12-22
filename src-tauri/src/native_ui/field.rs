@@ -3,6 +3,7 @@
 use super::canvas::{Canvas, Color, Ink, Rect};
 use super::text::Face;
 use super::window::{Key, Motion, TextInput};
+use cosmic_text::LayoutGlyph;
 use std::ops::Range;
 use unicode_segmentation::UnicodeSegmentation;
 
@@ -206,20 +207,13 @@ impl Field {
     }
 
     fn at(&self, canvas: &mut Canvas, face: Face, x: f32) -> usize {
-        let x = x + self.scroll;
         let run = canvas.run(&self.text, face);
-        run.glyphs
-            .iter()
-            .find(|g| x < g.x + g.w / 2.0)
-            .map_or(self.text.len(), |g| g.start)
+        byte_under(&run.glyphs, x + self.scroll).unwrap_or(self.text.len())
     }
 
     fn offset(&self, canvas: &mut Canvas, face: Face, at: usize) -> f32 {
         let run = canvas.run(&self.text, face);
-        run.glyphs
-            .iter()
-            .find(|g| g.start >= at)
-            .map_or(run.width, |g| g.x)
+        caret_x(&run.glyphs, at).unwrap_or(run.width)
     }
 
     /// Draws the text, selection and caret in `rect`, and returns where the caret is.
@@ -243,21 +237,19 @@ impl Field {
         let x = rect.x - self.scroll;
         let caret_rect = Rect::new(x + head, rect.y, 1.0, rect.h);
         let selection = self.selection();
-        let (from, to) = (
-            self.offset(canvas, face, selection.start),
-            self.offset(canvas, face, selection.end),
-        );
-        let marked = self.marked.clone().map(|m| {
-            let from = self.offset(canvas, face, m.start);
-            (from, self.offset(canvas, face, m.end))
-        });
+        let run = canvas.run(&self.text, face);
+        let selected = spans(&run.glyphs, &selection);
+        let marked = self
+            .marked
+            .as_ref()
+            .map_or_else(Vec::new, |marked| spans(&run.glyphs, marked));
         let clip = canvas.layer.clip;
         let left = rect.x.max(clip.x);
         let inside = Rect::new(left, clip.y, rect.right().min(clip.right()) - left, clip.h);
         canvas.with(
             |layer| layer.clip = inside,
             |canvas| {
-                if to > from {
+                for (from, to) in selected {
                     canvas.fill(
                         Rect::new(x + from, rect.y, to - from, rect.h),
                         0.0,
@@ -270,11 +262,11 @@ impl Field {
                     blur: 0.0,
                 };
                 canvas.text_with(&self.text, face, x, rect.y, |_| Some(ink));
-                if let Some((from, to)) = marked {
+                for (from, to) in marked {
                     let line = Rect::new(x + from, rect.bottom() - 1.0, to - from, 1.0);
                     canvas.fill(line, 0.0, color);
                 }
-                if caret && from == to {
+                if caret && selection.is_empty() {
                     canvas.fill(caret_rect, 0.0, color);
                 }
             },
@@ -297,6 +289,61 @@ impl Field {
     fn byte(&self, units: usize) -> usize {
         byte_at(&self.text, units)
     }
+}
+
+// Right-to-left text starts at its glyphs' right edge, and a line of it lists them from there.
+
+/// Where the caret goes for a press at `x`.
+fn byte_under(glyphs: &[LayoutGlyph], x: f32) -> Option<usize> {
+    let right = |g: &&LayoutGlyph| g.x + g.w;
+    let glyph = glyphs
+        .iter()
+        .filter(|g| x < right(g))
+        .min_by(|a, b| right(a).total_cmp(&right(b)))
+        .or(glyphs.iter().max_by(|a, b| right(a).total_cmp(&right(b))))?;
+    let left = x < glyph.x + glyph.w / 2.0;
+    Some(if left == glyph.level.is_rtl() {
+        glyph.end
+    } else {
+        glyph.start
+    })
+}
+
+/// The caret's place before byte `at`, partway along a glyph that draws several letters.
+fn caret_x(glyphs: &[LayoutGlyph], at: usize) -> Option<f32> {
+    let glyph = glyphs
+        .iter()
+        .find(|g| (g.start..g.end).contains(&at))
+        .or(glyphs.iter().max_by_key(|g| g.end))?;
+    let along = (at.clamp(glyph.start, glyph.end) - glyph.start) as f32
+        / (glyph.end - glyph.start).max(1) as f32;
+    Some(if glyph.level.is_rtl() {
+        glyph.x + glyph.w * (1.0 - along)
+    } else {
+        glyph.x + glyph.w * along
+    })
+}
+
+/// The stretches `range` covers, which mixed directions can split.
+fn spans(glyphs: &[LayoutGlyph], range: &Range<usize>) -> Vec<(f32, f32)> {
+    let mut parts: Vec<(f32, f32)> = glyphs
+        .iter()
+        .filter_map(|glyph| {
+            let (start, end) = (range.start.max(glyph.start), range.end.min(glyph.end));
+            let one = std::slice::from_ref(glyph);
+            let (a, b) = (caret_x(one, start)?, caret_x(one, end)?);
+            (start < end).then_some((a.min(b), a.max(b)))
+        })
+        .collect();
+    parts.sort_by(|a, b| a.0.total_cmp(&b.0));
+    parts.dedup_by(|next, last| {
+        let touching = next.0 - last.1 < 0.01;
+        if touching {
+            last.1 = last.1.max(next.1);
+        }
+        touching
+    });
+    parts
 }
 
 fn byte_at(text: &str, units: usize) -> usize {
