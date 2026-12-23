@@ -66,8 +66,8 @@ rustfft = "6"
 reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
 posthog-rs = { version = "1.3", default-features = false, features = ["async-client"] }
 arboard = "3"
-glimpse-speech = { git = "https://github.com/glimpse-hq/Glimpse-Speech.git", rev = "0bc41464f21b496dcf540e4160aa70ed25807e25", features = ["whisper", "transcribe", "api", "cli", "remote", "apple-speech"] }
-glimpse-language = { git = "https://github.com/glimpse-hq/Glimpse-Language.git", rev = "75fcf4a74f101190433c9775bc042f1b84bf6d4e", features = ["apple", "bonsai"] }
+glimpse-speech = { git = "https://github.com/glimpse-hq/Glimpse-Speech.git", tag = "4.0.0", features = ["whisper", "transcribe", "api", "cli", "remote", "apple-speech"] }
+glimpse-language = { git = "https://github.com/glimpse-hq/Glimpse-Language.git", tag = "0.5.0", features = ["apple", "bonsai"] }
 uuid = { version = "1.26.1", features = ["v4"] }
 aes-gcm = "0.11"
 pbkdf2 = "0.13"

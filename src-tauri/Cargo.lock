@@ -2403,7 +2403,7 @@ dependencies = [
 [[package]]
 name = "glimpse-language"
 version = "0.5.0"
-source = "git+https://github.com/glimpse-hq/Glimpse-Language.git?rev=75fcf4a74f101190433c9775bc042f1b84bf6d4e#75fcf4a74f101190433c9775bc042f1b84bf6d4e"
+source = "git+https://github.com/glimpse-hq/Glimpse-Language.git?tag=0.5.0#eef1ca44edd321693c092448469ea681b8b10b97"
 dependencies = [
  "ash",
  "dispatch2",
@@ -2419,7 +2419,7 @@ dependencies = [
 [[package]]
 name = "glimpse-speech"
 version = "4.0.0"
-source = "git+https://github.com/glimpse-hq/Glimpse-Speech.git?rev=0bc41464f21b496dcf540e4160aa70ed25807e25#0bc41464f21b496dcf540e4160aa70ed25807e25"
+source = "git+https://github.com/glimpse-hq/Glimpse-Speech.git?tag=4.0.0#2f5ac6f2a79f15180ab5e4f5eabd638f5f666be5"
 dependencies = [
  "anyhow",
  "axum",
@@ -7103,7 +7103,7 @@ dependencies = [
 [[package]]
 name = "transcribe-cpp"
 version = "0.6.0"
-source = "git+https://github.com/glimpse-hq/transcribe.cpp.git?rev=ad0e1bdcf4f1051dc777fbe5d5626fbd6eb4337b#ad0e1bdcf4f1051dc777fbe5d5626fbd6eb4337b"
+source = "git+https://github.com/glimpse-hq/transcribe.cpp.git?rev=cbc2d5eec06db44fc5f8e5a610525cd976d3733f#cbc2d5eec06db44fc5f8e5a610525cd976d3733f"
 dependencies = [
  "log",
  "thiserror 2.0.21",
@@ -7114,7 +7114,7 @@ dependencies = [
 [[package]]
 name = "transcribe-cpp-sys"
 version = "0.6.0"
-source = "git+https://github.com/glimpse-hq/transcribe.cpp.git?rev=ad0e1bdcf4f1051dc777fbe5d5626fbd6eb4337b#ad0e1bdcf4f1051dc777fbe5d5626fbd6eb4337b"
+source = "git+https://github.com/glimpse-hq/transcribe.cpp.git?rev=cbc2d5eec06db44fc5f8e5a610525cd976d3733f#cbc2d5eec06db44fc5f8e5a610525cd976d3733f"
 dependencies = [
  "cmake",
  "serde_json",
@@ -7123,7 +7123,7 @@ dependencies = [
 [[package]]
 name = "transcribe-cpp-types"
 version = "0.6.0"
-source = "git+https://github.com/glimpse-hq/transcribe.cpp.git?rev=ad0e1bdcf4f1051dc777fbe5d5626fbd6eb4337b#ad0e1bdcf4f1051dc777fbe5d5626fbd6eb4337b"
+source = "git+https://github.com/glimpse-hq/transcribe.cpp.git?rev=cbc2d5eec06db44fc5f8e5a610525cd976d3733f#cbc2d5eec06db44fc5f8e5a610525cd976d3733f"
 
 [[package]]
 name = "transpose"
