@@ -54,8 +54,59 @@ fn query_hardware_uuid() -> Option<String> {
     None
 }
 
+// The UUID Win32_ComputerSystemProduct reports, without the PowerShell launch it takes to ask.
+#[cfg(target_os = "windows")]
+fn smbios_uuid() -> Option<String> {
+    use windows::Win32::System::SystemInformation::{GetSystemFirmwareTable, RSMB};
+
+    let len = unsafe { GetSystemFirmwareTable(RSMB, 0, None) } as usize;
+    let mut table = vec![0u8; len];
+    if len == 0 || unsafe { GetSystemFirmwareTable(RSMB, 0, Some(&mut table)) } as usize != len {
+        return None;
+    }
+
+    // This ID decrypts the saved license and API keys, so it must match what PowerShell
+    // returned before. UUID byte order was only settled in SMBIOS 2.6; ask PowerShell below that.
+    if (*table.get(1)?, *table.get(2)?) < (2, 6) {
+        return None;
+    }
+
+    // An 8-byte RawSMBIOSData header, then structures of a type, a length, the
+    // fields and a list of strings that ends in two zero bytes.
+    let mut rest = table.get(8..)?;
+    loop {
+        let (&kind, &length) = (rest.first()?, rest.get(1)?);
+        let fields = rest.get(..usize::from(length))?;
+        if kind == 1 {
+            let id = fields.get(8..24)?;
+            // Firmware without a real UUID fills it with zeros or 0xFF.
+            if id.iter().all(|&byte| byte == 0) || id.iter().all(|&byte| byte == 0xFF) {
+                return None;
+            }
+            let hex = |bytes: &mut dyn Iterator<Item = &u8>| -> String {
+                bytes.map(|byte| format!("{byte:02X}")).collect()
+            };
+            return Some(format!(
+                "{}-{}-{}-{}-{}",
+                hex(&mut id[..4].iter().rev()),
+                hex(&mut id[4..6].iter().rev()),
+                hex(&mut id[6..8].iter().rev()),
+                hex(&mut id[8..10].iter()),
+                hex(&mut id[10..].iter()),
+            ));
+        }
+        let strings = rest.get(usize::from(length)..)?;
+        let end = strings.windows(2).position(|pair| pair == [0, 0])?;
+        rest = strings.get(end + 2..)?;
+    }
+}
+
 #[cfg(target_os = "windows")]
 fn query_hardware_uuid() -> Option<String> {
+    if let Some(uuid) = smbios_uuid() {
+        return Some(uuid);
+    }
+
     // Absolute paths: a lookalike earlier on PATH could report any UUID.
     let system = windows_system_directory()?;
     let output = Command::new(system.join(r"WindowsPowerShell\v1.0\powershell.exe"))

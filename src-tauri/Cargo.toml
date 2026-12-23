@@ -56,14 +56,18 @@ hound = "3.5.1"
 parking_lot = "0.13"
 wgpu = { version = "30", default-features = false, features = ["std", "parking_lot", "metal", "dx12", "wgsl"] }
 cosmic-text = "0.19"
+unicode-segmentation = "1"
+zeno = "0.3"
+# Reads the bundled Satoshi WOFF2, whose license doesn't allow a converted copy.
+wuff = { version = "0.2", default-features = false, features = ["brotli"] }
 accesskit = "0.25"
 crossbeam-channel = "0.5"
 rustfft = "6"
 reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
 posthog-rs = { version = "1.3", default-features = false, features = ["async-client"] }
 arboard = "3"
-glimpse-speech = { git = "https://github.com/glimpse-hq/Glimpse-Speech.git", tag = "3.2.1", features = ["whisper", "transcribe", "api", "cli", "remote", "apple-speech"] }
-glimpse-language = { git = "https://github.com/glimpse-hq/Glimpse-Language.git", tag = "0.4.2", features = ["apple", "bonsai"] }
+glimpse-speech = { git = "https://github.com/glimpse-hq/Glimpse-Speech.git", tag = "4.0.0", features = ["whisper", "transcribe", "api", "cli", "remote", "apple-speech"] }
+glimpse-language = { git = "https://github.com/glimpse-hq/Glimpse-Language.git", tag = "0.5.0", features = ["apple", "bonsai"] }
 uuid = { version = "1.26.1", features = ["v4"] }
 aes-gcm = "0.11"
 pbkdf2 = "0.13"
@@ -90,14 +94,13 @@ tokio-util = "0.7"
 accesskit_windows = "0.35"
 dunce = "1"
 png = "0.18.1"
-windows = { version = "0.62.2", features = ["ApplicationModel", "ApplicationModel_Activation", "Media_Control", "Win32_Foundation", "Win32_Globalization", "Win32_Graphics_Dxgi", "Win32_Graphics_Gdi", "Win32_Media_Audio", "Win32_Media_Audio_Endpoints", "Win32_Security", "Win32_Storage_FileSystem", "Win32_Storage_Packaging_Appx", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_Variant", "Win32_System_Diagnostics_Debug", "Win32_System_Diagnostics_ToolHelp", "Win32_System_Environment", "Win32_System_JobObjects", "Win32_System_Kernel", "Win32_System_LibraryLoader", "Win32_System_Memory", "Win32_System_Ole", "Win32_System_Performance", "Win32_System_SystemInformation", "Win32_System_Threading", "Win32_UI_Accessibility", "Win32_UI_Controls", "Win32_UI_HiDpi", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+windows = { version = "0.62.2", features = ["ApplicationModel", "ApplicationModel_Activation", "Media_Control", "Win32_Foundation", "Win32_Globalization", "Win32_Graphics_Dwm", "Win32_Graphics_Dxgi", "Win32_Graphics_Gdi", "Win32_Media_Audio", "Win32_Media_Audio_Endpoints", "Win32_Security", "Win32_Storage_FileSystem", "Win32_Storage_Packaging_Appx", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_Variant", "Win32_System_Diagnostics_Debug", "Win32_System_Diagnostics_ToolHelp", "Win32_System_Environment", "Win32_System_JobObjects", "Win32_System_Kernel", "Win32_System_LibraryLoader", "Win32_System_Memory", "Win32_System_Ole", "Win32_System_Performance", "Win32_System_SystemInformation", "Win32_System_Threading", "Win32_UI_Accessibility", "Win32_UI_Controls", "Win32_UI_HiDpi", "Win32_UI_Input_Ime", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
 windows-core = "0.62.2"
 windows-registry = "0.100"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 accesskit_macos = "0.27"
 fs2 = "0.4"
-tauri-nspanel = "2.1"
 tauri-plugin-macos-permissions = "2.3.0"
 core-graphics = "0.25"
 core-foundation = "0.10"
@@ -106,7 +109,7 @@ objc2-core-audio = "0.3.2"
 objc2 = "0.6"
 block2 = "0.6"
 dispatch2 = "0.3"
-objc2-foundation = { version = "0.3.2", features = ["NSDictionary", "NSValue"] }
+objc2-foundation = { version = "0.3.2", features = ["NSAttributedString", "NSDictionary", "NSValue"] }
 objc2-core-foundation = "0.3.2"
 objc2-core-audio-types = "0.3.2"
-objc2-app-kit = { version = "0.3.2", features = ["NSAlert", "NSEvent", "NSWorkspace", "NSRunningApplication", "NSImage", "NSImageRep", "NSBitmapImageRep", "NSApplication", "NSWindow", "NSPanel", "NSView", "NSScreen", "NSColor", "NSGraphics", "NSTrackingArea", "NSResponder", "NSControl", "NSButton", "NSFont", "NSPasteboard", "NSStatusItem", "NSStatusBar", "NSAccessibilityConstants", "NSHapticFeedback", "objc2-core-graphics"] }
+objc2-app-kit = { version = "0.3.2", features = ["NSAlert", "NSEvent", "NSWorkspace", "NSRunningApplication", "NSImage", "NSImageRep", "NSBitmapImageRep", "NSApplication", "NSWindow", "NSPanel", "NSView", "NSScreen", "NSAppearance", "NSCursor", "NSTextInputClient", "NSTextInputContext", "NSColor", "NSGraphics", "NSTrackingArea", "NSResponder", "NSControl", "NSButton", "NSFont", "NSPasteboard", "NSStatusItem", "NSStatusBar", "NSAccessibilityConstants", "NSHapticFeedback", "objc2-core-graphics"] }

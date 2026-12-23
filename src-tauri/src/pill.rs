@@ -3,7 +3,7 @@ use crate::permissions;
 use crate::{
     AppRuntime, AppState, assistive,
     core::hotkeys::{self, HotkeyState},
-    emit_event, model_manager, music,
+    model_manager, music,
     recorder::{MIN_RECORDING_DURATION_MS, NoInputDevice, RecorderManager, SPECTRUM_SIZE},
     settings::{MediaAction, UserSettings},
     toast,
@@ -789,7 +789,7 @@ impl PillController {
             .recorder
             .start(settings.microphone_device.clone(), pending_dir)
         {
-            Ok(started) => {
+            Ok(_) => {
                 crate::analytics::track_first_dictation_attempted(app, "started");
                 // The gate above trusts a cached grant; re-check now that the
                 // keypress is served, so a revoked grant is caught next press.
@@ -810,13 +810,6 @@ impl PillController {
                 self.spawn_recording_cap(app, generation);
 
                 crate::native_ui::toast::recording_started();
-                emit_event(
-                    app,
-                    crate::EVENT_RECORDING_START,
-                    crate::RecordingStartPayload {
-                        started_at: started.to_rfc3339(),
-                    },
-                );
                 note_accessibility_at_recording_start(app);
                 true
             }
@@ -1476,7 +1469,7 @@ fn watch_for_accessibility(app: &AppHandle<AppRuntime>) {
         if let Err(err) = register_shortcuts(&app) {
             tracing::error!("Failed to register shortcuts after accessibility was granted: {err}");
         }
-        emit_event(&app, crate::EVENT_ACCESSIBILITY_GRANTED, ());
+        crate::emit_event(&app, crate::EVENT_ACCESSIBILITY_GRANTED, ());
         let onboarded = app
             .state::<AppState>()
             .current_settings()

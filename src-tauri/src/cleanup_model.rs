@@ -46,6 +46,9 @@ const CHECK_PASSED: &str = "ok";
 // result stays blocked.
 const CHECK_TOO_SLOW: &str = "slow";
 const CHECK_RUNNING: &str = "running";
+// Can be a one-off, so it gets a second try and another check every launch. "no_end" does not:
+// that check may have hung the GPU or ended the app.
+const CHECK_WRONG_OUTPUT: &str = "wrong_output";
 
 struct Runtime {
     models_dir: PathBuf,
@@ -185,7 +188,8 @@ struct DeviceCheck {
 }
 
 /// Loads this GPU's check result, or runs the check once the model is installed and has been
-/// unused for a while. A previous result stands until then. Runs once per launch.
+/// unused for a while. A previous result stands until then, and wrong output is checked again.
+/// Runs once per launch.
 fn check_device(runtime: &'static Runtime) {
     let key = format!(
         "{} {}",
@@ -202,7 +206,7 @@ fn check_device(runtime: &'static Runtime) {
         return;
     }
     store_result(runtime, &stored.result);
-    if stored.key == key {
+    if stored.key == key && stored.result != CHECK_WRONG_OUTPUT {
         return;
     }
     std::thread::spawn(move || {
@@ -229,7 +233,13 @@ fn check_device(runtime: &'static Runtime) {
             {
                 continue;
             }
-            match run_device_check(runtime) {
+            let mut check = run_device_check(runtime);
+            if let Some((CHECK_WRONG_OUTPUT, _)) = check {
+                tracing::warn!("[cleanup model] device check: wrong output, trying again");
+                forget_loaded(runtime);
+                check = run_device_check(runtime);
+            }
+            match check {
                 Some(done) => break done,
                 None => {
                     let _ = runtime.store.write_app_value(KEY_DEVICE_CHECK, &stored);
@@ -296,6 +306,15 @@ fn store_result(runtime: &Runtime, result: &str) {
     runtime.unsupported.store(unsupported, Ordering::SeqCst);
 }
 
+/// Drops the loaded model and its saved prompt states, so the next load starts clean.
+fn forget_loaded(runtime: &Runtime) {
+    if let Some(old) = runtime.loaded.lock().take() {
+        old.bonsai.release_idle();
+    }
+    let dir = runtime.models_dir.join(CLEANUP_MODEL_MANIFEST.id);
+    let _ = std::fs::remove_dir_all(dir.join("prefix-cache"));
+}
+
 /// The check's result and decode speed, or `None` to try again later: a request interrupted
 /// it, or the model did not load.
 fn run_device_check(runtime: &'static Runtime) -> Option<(&'static str, f64)> {
@@ -336,12 +355,12 @@ fn run_device_check(runtime: &'static Runtime) -> Option<(&'static str, f64)> {
     let tokens_per_second = stats.generated_tokens as f64 / stats.decode.as_secs_f64().max(0.001);
     let result = match generation.stop {
         StopReason::Eos if similarity(&generation.text, CHECK_EXPECTED) < CHECK_MIN_SIMILARITY => {
-            "wrong_output"
+            CHECK_WRONG_OUTPUT
         }
         StopReason::Eos if tokens_per_second < CHECK_MIN_TOKENS_PER_SECOND => CHECK_TOO_SLOW,
         StopReason::Eos => CHECK_PASSED,
         StopReason::Stopped if partial_similarity(&generation.text) < CHECK_MIN_SIMILARITY => {
-            "wrong_output"
+            CHECK_WRONG_OUTPUT
         }
         StopReason::Stopped => CHECK_TOO_SLOW,
         StopReason::MaxTokens | StopReason::ContextFull => "no_end",

@@ -1973,6 +1973,106 @@ msgstr "Modello Whisper locale, multilingue e con supporto dizionario."
 #~ msgstr "Trascrizione in corso..."
 
 #. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.status.catching_up"
+#~ msgstr "Aggiornamento in corso"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.close"
+#~ msgstr "Chiudi la vista live"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.copy"
+#~ msgstr "Copia trascrizione"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "record.stop_failed"
+#~ msgstr "Impossibile interrompere la registrazione."
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.compact"
+#~ msgstr "Nascondi trascrizione"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.jump"
+#~ msgstr "Vai al live"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.prefs.on_top"
+#~ msgstr "Mantieni in primo piano"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.prefs.text_size.large"
+#~ msgstr "L"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.empty.listening"
+#~ msgstr "In ascolto..."
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.empty.unavailable"
+#~ msgstr "La trascrizione live richiede un modello vocale che la supporti."
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.prefs"
+#~ msgstr "Impostazioni vista live"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.prefs.text_size.medium"
+#~ msgstr "M"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.prefs.open_on_start"
+#~ msgstr "Apri all'avvio della registrazione"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.empty.paused"
+#~ msgstr "In pausa"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.status.paused"
+#~ msgstr "In pausa"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.prefs.text_size.small"
+#~ msgstr "S"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.prefs.timestamps"
+#~ msgstr "Mostra timestamp"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.expand"
+#~ msgstr "Mostra trascrizione"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.stop"
+#~ msgstr "Interrompi registrazione"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.prefs.text_size"
+#~ msgstr "Dimensione testo"
+
+#. js-lingui-explicit-id
 #: src/features/onboarding/steps/LicenseStep.tsx
 msgid "onboarding.license_step.tile_edit_command"
 msgstr "\"Rendi questo più formale\""
@@ -2118,6 +2218,11 @@ msgstr ""
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.toast.agent_started_recording"
 msgstr ""
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.missed.app"
+msgstr "Le chiamate in {app} possono essere registrate solo con “Intero sistema”."
 
 #. js-lingui-explicit-id
 #: src/features/transcriptions/homeHeaderStats.ts
@@ -2410,6 +2515,11 @@ msgstr "Aggiungi"
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.toast.dictionary_suggest"
 msgstr "Aggiungere \"{word}\" al dizionario?"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.note"
+msgstr "Aggiungi una nota"
 
 #. js-lingui-explicit-id
 #: src/features/recording/components/BookmarkNoteInput.tsx
@@ -2771,12 +2881,21 @@ msgid "models.download_failed.blocked"
 msgstr "Bloccato dalla tua rete"
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.speaker_color.blue"
+msgstr "Blu"
+
+#. js-lingui-explicit-id
 #: src/features/library/speakerColors.ts
 msgid "speaker_color.blue"
 msgstr "Blu"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.bookmark"
+msgstr "Segnalibro"
+
+#. js-lingui-explicit-id
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.active.bookmark"
 msgstr "Segnalibro"
@@ -2797,6 +2916,11 @@ msgstr "Integrato"
 #: src/features/license/components/MemberCard.tsx
 msgid "member_card.tier_business"
 msgstr "Commerciale"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.missed.apps"
+msgstr "Le chiamate in queste app possono essere registrate solo con “Intero sistema”."
 
 #. js-lingui-explicit-id
 #: src/features/recording/useSilenceWarning.ts
@@ -2889,8 +3013,8 @@ msgid "onboarding.license_step.tile_modes_casual"
 msgstr "Informale"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.status.catching_up"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.status.catching_up"
 msgstr "Aggiornamento in corso"
 
 #. js-lingui-explicit-id
@@ -3086,8 +3210,8 @@ msgid "faq.close_aria"
 msgstr "Chiudi le FAQ"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.close"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.close"
 msgstr "Chiudi la vista live"
 
 #. js-lingui-explicit-id
@@ -3129,6 +3253,11 @@ msgstr "Comprimi"
 #: src/Home.tsx
 msgid "home.sidebar.collapse"
 msgstr "Comprimi barra laterale"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.speaker.color"
+msgstr "Colore"
 
 #. js-lingui-explicit-id
 #: src/features/library/components/SpeakerContextMenu.tsx
@@ -3329,8 +3458,8 @@ msgid "transcriptions.item.copy_edit_instruction"
 msgstr "Copia l’istruzione pronunciata"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.copy"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.copy"
 msgstr "Copia trascrizione"
 
 #. js-lingui-explicit-id
@@ -3374,7 +3503,11 @@ msgid "library.folder.change_failed"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.failed.source"
+msgstr "Impossibile cambiare ciò che viene registrato."
+
+#. js-lingui-explicit-id
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.source_failed"
 msgstr "Impossibile cambiare ciò che viene registrato."
@@ -3481,7 +3614,6 @@ msgid "record.live_failed"
 msgstr "Impossibile aprire la visualizzazione in tempo reale."
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.pause_failed"
 msgstr "Impossibile mettere in pausa la registrazione."
@@ -3508,7 +3640,6 @@ msgid "transcriptions.item.restore_failed"
 msgstr "Impossibile ripristinare la trascrizione originale."
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.resume_failed"
 msgstr "Impossibile riprendere la registrazione."
@@ -3524,7 +3655,11 @@ msgid "transcriptions.item.retry_failed"
 msgstr "Impossibile riprovare la trascrizione."
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.failed.bookmark"
+msgstr "Impossibile salvare il segnalibro."
+
+#. js-lingui-explicit-id
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.bookmark_failed"
 msgstr "Impossibile salvare il segnalibro."
@@ -3535,8 +3670,12 @@ msgid "library.detail.bookmarks_failed"
 msgstr "Impossibile salvare il segnalibro."
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.failed.speakers"
+msgstr "Impossibile salvare gli speaker."
+
+#. js-lingui-explicit-id
 #: src/features/library/components/LibraryDetail.tsx
-#: src/features/recording/components/LiveView.tsx
 msgid "library.detail.speakers_failed"
 msgstr "Impossibile salvare gli speaker."
 
@@ -3565,11 +3704,6 @@ msgstr "Impossibile avviare il test del microfono."
 #: src/features/library/components/LibraryDetail.tsx
 msgid "library.detail.retry_failed"
 msgstr "Impossibile riavviare la trascrizione."
-
-#. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "record.stop_failed"
-msgstr "Impossibile interrompere la registrazione."
 
 #. js-lingui-explicit-id
 #: src/features/transcriptions/components/TranscriptionItem.tsx
@@ -3645,6 +3779,11 @@ msgstr "Parole personalizzate"
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.menu.cut"
 msgstr "Taglia"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.speaker_color.cyan"
+msgstr "Ciano"
 
 #. js-lingui-explicit-id
 #: src/features/library/speakerColors.ts
@@ -3923,6 +4062,11 @@ msgstr "Dizionario e sostituzioni"
 #: src/features/personalization/components/PersonalizationView.tsx
 msgid "personalization.mode.disable"
 msgstr "Disabilita"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.dismiss"
+msgstr "Chiudi"
 
 #. js-lingui-explicit-id
 #: src/features/recording/components/DismissButton.tsx
@@ -4592,6 +4736,11 @@ msgid "onboarding.microphone.grant"
 msgstr "Concedi accesso"
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.speaker_color.green"
+msgstr "Verde"
+
+#. js-lingui-explicit-id
 #: src/features/library/speakerColors.ts
 msgid "speaker_color.green"
 msgstr "Verde"
@@ -4637,8 +4786,8 @@ msgid "library.detail.speaker_menu.hide"
 msgstr "Nascondi parlante"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.compact"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.compact"
 msgstr "Nascondi trascrizione"
 
 #. js-lingui-explicit-id
@@ -4854,8 +5003,8 @@ msgid "settings.about.data.format_json"
 msgstr "JSON"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.jump"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.jump"
 msgstr "Vai al live"
 
 #. js-lingui-explicit-id
@@ -4874,8 +5023,8 @@ msgid "onboarding.first_dictation.waiting.hold"
 msgstr "Continua a tenere premuto, poi rilascia quando hai finito."
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.prefs.on_top"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.prefs.on_top"
 msgstr "Mantieni in primo piano"
 
 #. js-lingui-explicit-id
@@ -4899,8 +5048,8 @@ msgid "onboarding.license_step.tile_speakers"
 msgstr "Scopri chi ha detto cosa"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.prefs.text_size.large"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.prefs.text_size.large"
 msgstr "L"
 
 #. js-lingui-explicit-id
@@ -5075,8 +5224,8 @@ msgid "native.pill.listening"
 msgstr "In ascolto…"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.empty.listening"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.empty.listening"
 msgstr "In ascolto..."
 
 #. js-lingui-explicit-id
@@ -5090,8 +5239,8 @@ msgid "model_capability.live_text"
 msgstr "Live Text"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.empty.unavailable"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.empty.unavailable"
 msgstr "La trascrizione live richiede un modello vocale che la supporti."
 
 #. js-lingui-explicit-id
@@ -5105,8 +5254,8 @@ msgid "record.active.live"
 msgstr "Vista live"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.prefs"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.prefs"
 msgstr "Impostazioni vista live"
 
 #. js-lingui-explicit-id
@@ -5171,8 +5320,8 @@ msgid "settings.app.auto_pause_media.body_duck"
 msgstr "Abbassa il volume di sistema durante la registrazione."
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.prefs.text_size.medium"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.prefs.text_size.medium"
 msgstr "M"
 
 #. js-lingui-explicit-id
@@ -5206,6 +5355,11 @@ msgid "member_card.label_member_since"
 msgstr "Membro dal"
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.speaker.merge"
+msgstr "Unisci in"
+
+#. js-lingui-explicit-id
 #: src/features/library/components/SpeakerContextMenu.tsx
 msgid "library.detail.speaker_menu.merge"
 msgstr "Unisci in"
@@ -5213,6 +5367,11 @@ msgstr "Unisci in"
 #. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.menu.microphone"
+msgstr "Microfono"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.microphone"
 msgstr "Microfono"
 
 #. js-lingui-explicit-id
@@ -5226,7 +5385,6 @@ msgid "settings.general.microphone"
 msgstr "Microfono"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.setup.microphone"
 msgstr "Microfono"
@@ -5614,6 +5772,16 @@ msgid "live.silent.app"
 msgstr "Nessun suono da {0} ancora."
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.silent.app"
+msgstr "Nessun suono da {app} ancora."
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.silent.microphone"
+msgstr "Nessun suono dal microfono ancora."
+
+#. js-lingui-explicit-id
 #: src/features/recording/useSilenceWarning.ts
 msgid "live.silent.microphone"
 msgstr "Nessun suono dal microfono ancora."
@@ -5627,6 +5795,11 @@ msgstr "Nessun relatore ancora"
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.toast.no_speech"
 msgstr "Nessun parlato rilevato. Registrazione eliminata."
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.silent.system"
+msgstr "Nessun audio di sistema ancora."
 
 #. js-lingui-explicit-id
 #: src/features/recording/useSilenceWarning.ts
@@ -5911,8 +6084,8 @@ msgid "record.setup.apps.empty"
 msgstr "Apri l'app che vuoi acquisire e apparirà qui."
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.prefs.open_on_start"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.prefs.open_on_start"
 msgstr "Apri all'avvio della registrazione"
 
 #. js-lingui-explicit-id
@@ -5924,6 +6097,11 @@ msgstr "Facoltativo"
 #: src/features/settings/components/tabs/LocalApiTab.tsx
 msgid "settings.local_api.api_key.placeholder_optional.v2"
 msgstr "Facoltativo. Lascia vuoto per disattivare."
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.speaker_color.orange"
+msgstr "Arancione"
 
 #. js-lingui-explicit-id
 #: src/features/library/speakerColors.ts
@@ -5966,12 +6144,16 @@ msgid "native.error.pasted_to_clipboard"
 msgstr "Testo copiato negli appunti invece di essere incollato automaticamente."
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.pause"
+msgstr "Pausa"
+
+#. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AppTab.tsx
 msgid "settings.app.auto_pause_media.pause"
 msgstr "Pausa"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.active.pause"
 msgstr "Pausa"
@@ -5987,13 +6169,13 @@ msgid "native.menu.recording_pause"
 msgstr "Metti in pausa la registrazione"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.empty.paused"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.status.paused"
 msgstr "In pausa"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.status.paused"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.empty.paused"
 msgstr "In pausa"
 
 #. js-lingui-explicit-id
@@ -6040,6 +6222,11 @@ msgstr "Personalizzazione"
 #: src/features/license/components/LockedFeature.tsx
 msgid "locked.personalization.title.v4"
 msgstr "La Personalizzazione è inclusa con una licenza Glimpse"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.speaker_color.pink"
+msgstr "Rosa"
 
 #. js-lingui-explicit-id
 #: src/features/library/speakerColors.ts
@@ -6142,6 +6329,11 @@ msgstr "Informativa sulla privacy"
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.pill.processing"
 msgstr "Elaborazione in corso…"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.speaker_color.purple"
+msgstr "Viola"
 
 #. js-lingui-explicit-id
 #: src/features/library/speakerColors.ts
@@ -6379,6 +6571,11 @@ msgid "settings.about.data.delete_all_description"
 msgstr "Rimuove registrazioni, trascrizioni, modelli e impostazioni, poi esce"
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.speaker.rename"
+msgstr "Rinomina"
+
+#. js-lingui-explicit-id
 #: src/features/personalization/components/PersonalizationView.tsx
 msgid "personalization.mode.rename"
 msgstr "Rinomina"
@@ -6504,7 +6701,11 @@ msgid "transcriptions.item.restore_original"
 msgstr "Ripristina trascrizione originale"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.resume"
+msgstr "Riprendi"
+
+#. js-lingui-explicit-id
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.active.resume"
 msgstr "Riprendi"
@@ -6642,8 +6843,8 @@ msgid "model_picker.ane.detail"
 msgstr "Esegue l'encoder sul Neural Engine. Più veloce e consuma meno energia. Il primo caricamento richiede più tempo mentre macOS lo ottimizza."
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.prefs.text_size.small"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.prefs.text_size.small"
 msgstr "S"
 
 #. js-lingui-explicit-id
@@ -6978,8 +7179,8 @@ msgid "library.detail.speaker_menu.show"
 msgstr "Mostra parlante"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.prefs.timestamps"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.prefs.timestamps"
 msgstr "Mostra timestamp"
 
 #. js-lingui-explicit-id
@@ -7008,8 +7209,8 @@ msgid "library.retranscribe.show_timestamps.aria"
 msgstr "Mostra timestamp"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.expand"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.expand"
 msgstr "Mostra trascrizione"
 
 #. js-lingui-explicit-id
@@ -7272,8 +7473,8 @@ msgid "settings.local_api.stop"
 msgstr "Interrompi API"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.stop"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.stop"
 msgstr "Interrompi registrazione"
 
 #. js-lingui-explicit-id
@@ -7357,7 +7558,11 @@ msgid "settings.app.language.system"
 msgstr "Sistema"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.system_audio"
+msgstr "Audio di sistema"
+
+#. js-lingui-explicit-id
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.setup.system_audio"
 msgstr "Audio di sistema"
@@ -7414,6 +7619,11 @@ msgid "settings.general.shortcuts.smart_description"
 msgstr "tocca per attivare/disattivare, tieni premuto per parlare"
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.speaker_color.teal"
+msgstr "Verde acqua"
+
+#. js-lingui-explicit-id
 #: src/features/library/speakerColors.ts
 msgid "speaker_color.teal"
 msgstr "Verde acqua"
@@ -7434,14 +7644,14 @@ msgid "model_capability.live_text_detail"
 msgstr "Il testo appare nel riquadro mentre parli."
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.prefs.text_size"
+msgstr "Dimensione testo"
+
+#. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AppTab.tsx
 msgid "settings.app.text_size.label.v2"
 msgstr "Dimensione del testo"
-
-#. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.prefs.text_size"
-msgstr "Dimensione testo"
 
 #. js-lingui-explicit-id
 #: src/features/license/components/MemberCard.tsx
@@ -8200,6 +8410,11 @@ msgstr "Modello di scrittura"
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.provider.writing"
 msgstr "Modello di scrittura"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.speaker_color.yellow"
+msgstr "Giallo"
 
 #. js-lingui-explicit-id
 #: src/features/library/speakerColors.ts

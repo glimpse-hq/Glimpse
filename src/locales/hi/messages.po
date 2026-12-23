@@ -1973,6 +1973,106 @@ msgstr "स्थानीय Whisper मॉडल, बहुभाषी और
 #~ msgstr "ट्रांसक्राइब कर रहा है..."
 
 #. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.status.catching_up"
+#~ msgstr "अपडेट हो रहा है"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.close"
+#~ msgstr "लाइव दृश्य बंद करें"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.copy"
+#~ msgstr "ट्रांसक्रिप्ट कॉपी करें"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "record.stop_failed"
+#~ msgstr "रिकॉर्डिंग बंद नहीं की जा सकी।"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.compact"
+#~ msgstr "ट्रांसक्रिप्ट छिपाएँ"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.jump"
+#~ msgstr "लाइव पर जाएँ"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.prefs.on_top"
+#~ msgstr "सबसे ऊपर रखें"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.prefs.text_size.large"
+#~ msgstr "L"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.empty.listening"
+#~ msgstr "सुन रहा है..."
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.empty.unavailable"
+#~ msgstr "लाइव ट्रांसक्रिप्शन के लिए उसे समर्थित करने वाला स्पीच मॉडल आवश्यक है।"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.prefs"
+#~ msgstr "लाइव दृश्य सेटिंग्स"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.prefs.text_size.medium"
+#~ msgstr "M"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.prefs.open_on_start"
+#~ msgstr "रिकॉर्डिंग शुरू होने पर खोलें"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.empty.paused"
+#~ msgstr "रोका गया"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.status.paused"
+#~ msgstr "रोका गया"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.prefs.text_size.small"
+#~ msgstr "S"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.prefs.timestamps"
+#~ msgstr "टाइमस्टैम्प दिखाएँ"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.expand"
+#~ msgstr "ट्रांसक्रिप्ट दिखाएँ"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.stop"
+#~ msgstr "रिकॉर्डिंग रोकें"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.prefs.text_size"
+#~ msgstr "टेक्स्ट का आकार"
+
+#. js-lingui-explicit-id
 #: src/features/onboarding/steps/LicenseStep.tsx
 msgid "onboarding.license_step.tile_edit_command"
 msgstr "“इसे अधिक औपचारिक बनाएँ”"
@@ -2118,6 +2218,11 @@ msgstr ""
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.toast.agent_started_recording"
 msgstr ""
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.missed.app"
+msgstr "{app} की कॉल केवल “पूरा सिस्टम” के साथ रिकॉर्ड की जा सकती हैं।"
 
 #. js-lingui-explicit-id
 #: src/features/transcriptions/homeHeaderStats.ts
@@ -2410,6 +2515,11 @@ msgstr "जोड़ें"
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.toast.dictionary_suggest"
 msgstr "\"{word}\" को शब्दकोश में जोड़ें?"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.note"
+msgstr "नोट जोड़ें"
 
 #. js-lingui-explicit-id
 #: src/features/recording/components/BookmarkNoteInput.tsx
@@ -2771,12 +2881,21 @@ msgid "models.download_failed.blocked"
 msgstr "आपके नेटवर्क द्वारा अवरुद्ध"
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.speaker_color.blue"
+msgstr "नीला"
+
+#. js-lingui-explicit-id
 #: src/features/library/speakerColors.ts
 msgid "speaker_color.blue"
 msgstr "नीला"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.bookmark"
+msgstr "बुकमार्क"
+
+#. js-lingui-explicit-id
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.active.bookmark"
 msgstr "बुकमार्क"
@@ -2797,6 +2916,11 @@ msgstr "अंतर्निहित"
 #: src/features/license/components/MemberCard.tsx
 msgid "member_card.tier_business"
 msgstr "बिज़नेस"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.missed.apps"
+msgstr "इन ऐप्स की कॉल केवल “पूरा सिस्टम” के साथ रिकॉर्ड की जा सकती हैं।"
 
 #. js-lingui-explicit-id
 #: src/features/recording/useSilenceWarning.ts
@@ -2889,8 +3013,8 @@ msgid "onboarding.license_step.tile_modes_casual"
 msgstr "अनौपचारिक"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.status.catching_up"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.status.catching_up"
 msgstr "अपडेट हो रहा है"
 
 #. js-lingui-explicit-id
@@ -3086,8 +3210,8 @@ msgid "faq.close_aria"
 msgstr "FAQ बंद करें"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.close"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.close"
 msgstr "लाइव दृश्य बंद करें"
 
 #. js-lingui-explicit-id
@@ -3129,6 +3253,11 @@ msgstr "संकुचित करें"
 #: src/Home.tsx
 msgid "home.sidebar.collapse"
 msgstr "साइडबार समेटें"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.speaker.color"
+msgstr "रंग"
 
 #. js-lingui-explicit-id
 #: src/features/library/components/SpeakerContextMenu.tsx
@@ -3329,8 +3458,8 @@ msgid "transcriptions.item.copy_edit_instruction"
 msgstr "बोला गया निर्देश कॉपी करें"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.copy"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.copy"
 msgstr "ट्रांसक्रिप्ट कॉपी करें"
 
 #. js-lingui-explicit-id
@@ -3374,7 +3503,11 @@ msgid "library.folder.change_failed"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.failed.source"
+msgstr "रिकॉर्डिंग के स्रोत को बदला नहीं जा सका।"
+
+#. js-lingui-explicit-id
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.source_failed"
 msgstr "रिकॉर्डिंग के स्रोत को बदला नहीं जा सका।"
@@ -3481,7 +3614,6 @@ msgid "record.live_failed"
 msgstr "लाइव दृश्य नहीं खोला जा सका।"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.pause_failed"
 msgstr "रिकॉर्डिंग रोकी नहीं जा सकी।"
@@ -3508,7 +3640,6 @@ msgid "transcriptions.item.restore_failed"
 msgstr "मूल प्रतिलेख पुनर्स्थापित नहीं किया जा सका।"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.resume_failed"
 msgstr "रिकॉर्डिंग फिर से शुरू नहीं की जा सकी।"
@@ -3524,7 +3655,11 @@ msgid "transcriptions.item.retry_failed"
 msgstr "प्रतिलेखन का पुनः प्रयास नहीं किया जा सका।"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.failed.bookmark"
+msgstr "बुकमार्क सहेजा नहीं जा सका।"
+
+#. js-lingui-explicit-id
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.bookmark_failed"
 msgstr "बुकमार्क सहेजा नहीं जा सका।"
@@ -3535,8 +3670,12 @@ msgid "library.detail.bookmarks_failed"
 msgstr "बुकमार्क सहेजा नहीं जा सका।"
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.failed.speakers"
+msgstr "वक्ताओं को सहेजा नहीं जा सका।"
+
+#. js-lingui-explicit-id
 #: src/features/library/components/LibraryDetail.tsx
-#: src/features/recording/components/LiveView.tsx
 msgid "library.detail.speakers_failed"
 msgstr "वक्ताओं को सहेजा नहीं जा सका।"
 
@@ -3565,11 +3704,6 @@ msgstr "माइक्रोफ़ोन परीक्षण शुरू न
 #: src/features/library/components/LibraryDetail.tsx
 msgid "library.detail.retry_failed"
 msgstr "प्रतिलेखन फिर से शुरू नहीं किया जा सका।"
-
-#. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "record.stop_failed"
-msgstr "रिकॉर्डिंग बंद नहीं की जा सकी।"
 
 #. js-lingui-explicit-id
 #: src/features/transcriptions/components/TranscriptionItem.tsx
@@ -3645,6 +3779,11 @@ msgstr "कस्टम शब्द"
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.menu.cut"
 msgstr "कट"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.speaker_color.cyan"
+msgstr "सियान"
 
 #. js-lingui-explicit-id
 #: src/features/library/speakerColors.ts
@@ -3923,6 +4062,11 @@ msgstr "शब्दकोश और प्रतिस्थापन"
 #: src/features/personalization/components/PersonalizationView.tsx
 msgid "personalization.mode.disable"
 msgstr "अक्षम करें"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.dismiss"
+msgstr "ख़ारिज करें"
 
 #. js-lingui-explicit-id
 #: src/features/recording/components/DismissButton.tsx
@@ -4592,6 +4736,11 @@ msgid "onboarding.microphone.grant"
 msgstr "अनुमति दें"
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.speaker_color.green"
+msgstr "हरा"
+
+#. js-lingui-explicit-id
 #: src/features/library/speakerColors.ts
 msgid "speaker_color.green"
 msgstr "हरा"
@@ -4637,8 +4786,8 @@ msgid "library.detail.speaker_menu.hide"
 msgstr "वक्ता छिपाएँ"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.compact"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.compact"
 msgstr "ट्रांसक्रिप्ट छिपाएँ"
 
 #. js-lingui-explicit-id
@@ -4854,8 +5003,8 @@ msgid "settings.about.data.format_json"
 msgstr "JSON"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.jump"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.jump"
 msgstr "लाइव पर जाएँ"
 
 #. js-lingui-explicit-id
@@ -4874,8 +5023,8 @@ msgid "onboarding.first_dictation.waiting.hold"
 msgstr "दबाकर रखें, और काम पूरा होने पर छोड़ दें।"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.prefs.on_top"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.prefs.on_top"
 msgstr "सबसे ऊपर रखें"
 
 #. js-lingui-explicit-id
@@ -4899,8 +5048,8 @@ msgid "onboarding.license_step.tile_speakers"
 msgstr "जानें कि किसने क्या कहा"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.prefs.text_size.large"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.prefs.text_size.large"
 msgstr "L"
 
 #. js-lingui-explicit-id
@@ -5075,8 +5224,8 @@ msgid "native.pill.listening"
 msgstr "सुन रहा है..."
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.empty.listening"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.empty.listening"
 msgstr "सुन रहा है..."
 
 #. js-lingui-explicit-id
@@ -5090,8 +5239,8 @@ msgid "model_capability.live_text"
 msgstr "लाइव टेक्स्ट"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.empty.unavailable"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.empty.unavailable"
 msgstr "लाइव ट्रांसक्रिप्शन के लिए उसे समर्थित करने वाला स्पीच मॉडल आवश्यक है।"
 
 #. js-lingui-explicit-id
@@ -5105,8 +5254,8 @@ msgid "record.active.live"
 msgstr "लाइव दृश्य"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.prefs"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.prefs"
 msgstr "लाइव दृश्य सेटिंग्स"
 
 #. js-lingui-explicit-id
@@ -5171,8 +5320,8 @@ msgid "settings.app.auto_pause_media.body_duck"
 msgstr "रिकॉर्ड करते समय सिस्टम वॉल्यूम कम करता है।"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.prefs.text_size.medium"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.prefs.text_size.medium"
 msgstr "M"
 
 #. js-lingui-explicit-id
@@ -5206,6 +5355,11 @@ msgid "member_card.label_member_since"
 msgstr "सदस्यता आरंभ"
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.speaker.merge"
+msgstr "इसमें विलय करें"
+
+#. js-lingui-explicit-id
 #: src/features/library/components/SpeakerContextMenu.tsx
 msgid "library.detail.speaker_menu.merge"
 msgstr "इसमें विलय करें"
@@ -5213,6 +5367,11 @@ msgstr "इसमें विलय करें"
 #. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.menu.microphone"
+msgstr "माइक्रोफ़ोन"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.microphone"
 msgstr "माइक्रोफ़ोन"
 
 #. js-lingui-explicit-id
@@ -5226,7 +5385,6 @@ msgid "settings.general.microphone"
 msgstr "माइक्रोफ़ोन"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.setup.microphone"
 msgstr "माइक्रोफ़ोन"
@@ -5614,6 +5772,16 @@ msgid "live.silent.app"
 msgstr "अभी तक {0} से कोई ध्वनि नहीं आई है।"
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.silent.app"
+msgstr "अभी तक {app} से कोई ध्वनि नहीं आई है।"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.silent.microphone"
+msgstr "अभी तक माइक्रोफ़ोन से कोई ध्वनि नहीं आई है।"
+
+#. js-lingui-explicit-id
 #: src/features/recording/useSilenceWarning.ts
 msgid "live.silent.microphone"
 msgstr "अभी तक माइक्रोफ़ोन से कोई ध्वनि नहीं आई है।"
@@ -5627,6 +5795,11 @@ msgstr "अभी तक कोई स्पीकर नहीं"
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.toast.no_speech"
 msgstr "कोई वाणी नहीं मिली। रिकॉर्डिंग हटाई गई।"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.silent.system"
+msgstr "अभी तक सिस्टम ऑडियो नहीं है।"
 
 #. js-lingui-explicit-id
 #: src/features/recording/useSilenceWarning.ts
@@ -5911,8 +6084,8 @@ msgid "record.setup.apps.empty"
 msgstr "जिस ऐप को आप कैप्चर करना चाहते हैं, उसे खोलें और वह यहाँ दिखाई देगा।"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.prefs.open_on_start"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.prefs.open_on_start"
 msgstr "रिकॉर्डिंग शुरू होने पर खोलें"
 
 #. js-lingui-explicit-id
@@ -5924,6 +6097,11 @@ msgstr "वैकल्पिक"
 #: src/features/settings/components/tabs/LocalApiTab.tsx
 msgid "settings.local_api.api_key.placeholder_optional.v2"
 msgstr "वैकल्पिक। इसे बंद करने के लिए खाली छोड़ें।"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.speaker_color.orange"
+msgstr "नारंगी"
 
 #. js-lingui-explicit-id
 #: src/features/library/speakerColors.ts
@@ -5966,12 +6144,16 @@ msgid "native.error.pasted_to_clipboard"
 msgstr "इसके बजाय क्लिपबोर्ड पर कॉपी किया गया"
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.pause"
+msgstr "रोकें"
+
+#. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AppTab.tsx
 msgid "settings.app.auto_pause_media.pause"
 msgstr "रोकें"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.active.pause"
 msgstr "रोकें"
@@ -5987,13 +6169,13 @@ msgid "native.menu.recording_pause"
 msgstr "रिकॉर्डिंग रोकें"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.empty.paused"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.status.paused"
 msgstr "रोका गया"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.status.paused"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.empty.paused"
 msgstr "रोका गया"
 
 #. js-lingui-explicit-id
@@ -6040,6 +6222,11 @@ msgstr "वैयक्तिकरण"
 #: src/features/license/components/LockedFeature.tsx
 msgid "locked.personalization.title.v4"
 msgstr "वैयक्तिकरण के लिए Glimpse लाइसेंस चाहिए"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.speaker_color.pink"
+msgstr "गुलाबी"
 
 #. js-lingui-explicit-id
 #: src/features/library/speakerColors.ts
@@ -6142,6 +6329,11 @@ msgstr "गोपनीयता नीति"
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.pill.processing"
 msgstr "प्रोसेस हो रहा है..."
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.speaker_color.purple"
+msgstr "बैंगनी"
 
 #. js-lingui-explicit-id
 #: src/features/library/speakerColors.ts
@@ -6379,6 +6571,11 @@ msgid "settings.about.data.delete_all_description"
 msgstr "रिकॉर्डिंग, लिप्यंतरण, मॉडल और सेटिंग्स हटाकर ऐप बंद करता है"
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.speaker.rename"
+msgstr "नाम बदलें"
+
+#. js-lingui-explicit-id
 #: src/features/personalization/components/PersonalizationView.tsx
 msgid "personalization.mode.rename"
 msgstr "नाम बदलें"
@@ -6504,7 +6701,11 @@ msgid "transcriptions.item.restore_original"
 msgstr "मूल ट्रांसक्रिप्ट पुनर्स्थापित करें"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.resume"
+msgstr "फिर से शुरू करें"
+
+#. js-lingui-explicit-id
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.active.resume"
 msgstr "फिर से शुरू करें"
@@ -6642,8 +6843,8 @@ msgid "model_picker.ane.detail"
 msgstr "Neural Engine पर एन्कोडर चलाता है। तेज़ है और कम ऊर्जा का उपयोग करता है। macOS के इसे अनुकूलित करने के दौरान पहली बार लोड होने में अधिक समय लगता है।"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.prefs.text_size.small"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.prefs.text_size.small"
 msgstr "S"
 
 #. js-lingui-explicit-id
@@ -6978,8 +7179,8 @@ msgid "library.detail.speaker_menu.show"
 msgstr "वक्ता दिखाएँ"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.prefs.timestamps"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.prefs.timestamps"
 msgstr "टाइमस्टैम्प दिखाएँ"
 
 #. js-lingui-explicit-id
@@ -7008,8 +7209,8 @@ msgid "library.retranscribe.show_timestamps.aria"
 msgstr "समय-मोहरे दिखाएँ"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.expand"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.expand"
 msgstr "ट्रांसक्रिप्ट दिखाएँ"
 
 #. js-lingui-explicit-id
@@ -7272,8 +7473,8 @@ msgid "settings.local_api.stop"
 msgstr "API रोकें"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.stop"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.stop"
 msgstr "रिकॉर्डिंग रोकें"
 
 #. js-lingui-explicit-id
@@ -7357,7 +7558,11 @@ msgid "settings.app.language.system"
 msgstr "सिस्टम"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.system_audio"
+msgstr "सिस्टम ऑडियो"
+
+#. js-lingui-explicit-id
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.setup.system_audio"
 msgstr "सिस्टम ऑडियो"
@@ -7414,6 +7619,11 @@ msgid "settings.general.shortcuts.smart_description"
 msgstr "टॉगल करने के लिए टैप करें, बात करने के लिए दबाकर रखें"
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.speaker_color.teal"
+msgstr "टील"
+
+#. js-lingui-explicit-id
 #: src/features/library/speakerColors.ts
 msgid "speaker_color.teal"
 msgstr "टील"
@@ -7434,13 +7644,13 @@ msgid "model_capability.live_text_detail"
 msgstr "आप बोलते समय टेक्स्ट पिल में दिखाई देता है।"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/tabs/AppTab.tsx
-msgid "settings.app.text_size.label.v2"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.prefs.text_size"
 msgstr "टेक्स्ट का आकार"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.prefs.text_size"
+#: src/features/settings/components/tabs/AppTab.tsx
+msgid "settings.app.text_size.label.v2"
 msgstr "टेक्स्ट का आकार"
 
 #. js-lingui-explicit-id
@@ -8200,6 +8410,11 @@ msgstr "राइटिंग मॉडल"
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.provider.writing"
 msgstr "राइटिंग मॉडल"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.speaker_color.yellow"
+msgstr "पीला"
 
 #. js-lingui-explicit-id
 #: src/features/library/speakerColors.ts

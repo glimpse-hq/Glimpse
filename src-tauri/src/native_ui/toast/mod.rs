@@ -342,19 +342,20 @@ pub(super) fn on_window_event(event: WindowEvent) {
                 t.hovered = None;
                 t.pressed = None;
             }
-            WindowEvent::MouseDown { x, y } => t.pressed = Some(hit_at(x, y, t.scroll)),
+            WindowEvent::MouseDown { x, y, .. } => t.pressed = Some(hit_at(x, y, t.scroll)),
             WindowEvent::MouseUp { x, y } => {
                 let hit = hit_at(x, y, t.scroll);
                 if t.pressed.take() == Some(hit) {
                     activated = Some((hit, t.generation));
                 }
             }
-            WindowEvent::Scroll { dy } => {
+            WindowEvent::Scroll { dy, .. } => {
                 let max = current.layout.max_scroll;
                 let scroll = (t.scroll - dy as f32).clamp(0.0, max);
                 scrolled = scroll != t.scroll;
                 t.scroll = scroll;
             }
+            _ => {}
         }
         t.dirty = true;
     });

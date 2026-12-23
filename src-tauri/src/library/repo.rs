@@ -399,23 +399,6 @@ pub(crate) fn purge_library_item(conn: &Connection, id: &str) -> Result<()> {
     Ok(())
 }
 
-pub(crate) fn get_library_tags(conn: &Connection) -> Result<Vec<String>> {
-    let mut stmt = conn.prepare("SELECT tags FROM library_items WHERE deleted = 0")?;
-    let mut rows = stmt.query([])?;
-    let mut set = std::collections::BTreeSet::new();
-    while let Some(row) = rows.next()? {
-        let tags_json: String = row.get(0)?;
-        let tags: Vec<String> = serde_json::from_str(&tags_json).unwrap_or_default();
-        for tag in tags {
-            let trimmed = tag.trim();
-            if !trimmed.is_empty() {
-                set.insert(trimmed.to_string());
-            }
-        }
-    }
-    Ok(set.into_iter().collect())
-}
-
 pub(crate) fn get_library_item(
     conn: &Connection,
     root: &Path,

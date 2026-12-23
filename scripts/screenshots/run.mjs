@@ -856,6 +856,73 @@ const motionVideo = async () => {
   log(`recorded ${out}`);
 };
 
+// The live view over a pretend recording. Input goes to the view itself, so nothing on
+// screen is clicked.
+const liveShots = async () => {
+  // Labels are looked up in the last layout, so each step waits for its own.
+  const live = async (...args) => {
+    await dev("live", ...args);
+    await sleep(250);
+  };
+  const take = async (name, wait = 700) => {
+    await sleep(wait);
+    await shot(`live-${name}`, "live", { settle: false });
+  };
+  await live("empty");
+  await live("open");
+  await take("empty", 1500);
+  await live("unavailable");
+  await take("unavailable");
+  await live("short");
+  await take("short", 1500);
+  await live("silent");
+  await take("silent", 1200);
+  await live("short");
+  await live("catching-up");
+  await take("catching-up");
+  await live("short");
+  await live("click", "Live view settings");
+  await take("settings");
+  await live("click", "Show timestamps");
+  await live("click", "Text size: L");
+  await take("large-timestamps");
+  await live("click", "Text size: S");
+  await live("click", "Live view settings");
+  await take("small-timestamps");
+  await live("click", "Live view settings");
+  await live("click", "Text size: M");
+  await live("click", "Live view settings");
+  await live("click", "Speaker 1");
+  await take("speaker");
+  await live("click", "Merge into");
+  await take("speaker-merge");
+  await live("key", "escape");
+  await live("click", "Speaker 1");
+  await live("click", "Rename");
+  await live("type", "Priya");
+  await take("speaker-rename");
+  await live("key", "enter");
+  await live("click", "Add a note");
+  await live("type", "Check the caption");
+  await take("note");
+  await live("key", "enter");
+  await live("click", "Hide transcript");
+  await take("folded", 1000);
+  await live("silent");
+  await take("folded-silent", 1200);
+  await live("click", "Show transcript");
+  await live("long");
+  await take("long", 1500);
+  await live("scroll", "4000");
+  await take("scrolled");
+  await live("stream");
+  await live("click", "Jump to live");
+  await take("streaming", 2500);
+  await live("paused");
+  await take("paused");
+  await live("end");
+};
+
 const SCENARIOS = {
   // The only scenario that takes focus: README images want active window
   // chrome. The sandbox activates itself, then hides so focus goes back.
@@ -911,6 +978,7 @@ const SCENARIOS = {
   settings: { license: "trial", run: settingsShots },
   paywall: { license: "trial", run: paywallShots },
   pill: { license: "trial", run: pillShots },
+  live: { license: "trial", run: liveShots },
   motion: { license: "trial", run: motionVideo },
   toasts: { license: "trial", run: toastShots },
   walkthrough: {

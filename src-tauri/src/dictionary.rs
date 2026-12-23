@@ -155,18 +155,6 @@ pub fn set_dictionary(
 }
 
 #[tauri::command]
-pub fn get_replacements(state: tauri::State<AppState>) -> Result<Vec<Replacement>, String> {
-    let current = state.current_settings_unmasked().replacements;
-    let cleaned = sanitize_replacements(&current);
-    if cleaned != current {
-        state
-            .persist_settings_with(|_, next| next.replacements = cleaned.clone())
-            .map_err(|err| err.to_string())?;
-    }
-    Ok(cleaned)
-}
-
-#[tauri::command]
 pub fn set_replacements(
     replacements: Vec<Replacement>,
     app: tauri::AppHandle<crate::AppRuntime>,

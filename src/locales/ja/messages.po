@@ -836,6 +836,106 @@ msgstr "ローカルのWhisperモデル。多言語と辞書に対応してい�
 #~ msgstr "文字起こし中..."
 
 #. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.status.catching_up"
+#~ msgstr "追いついています"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.close"
+#~ msgstr "ライブ表示を閉じる"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.copy"
+#~ msgstr "文字起こしをコピー"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "record.stop_failed"
+#~ msgstr "録音を停止できませんでした。"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.compact"
+#~ msgstr "文字起こしを隠す"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.jump"
+#~ msgstr "現在位置に移動"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.prefs.on_top"
+#~ msgstr "常に手前に表示"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.prefs.text_size.large"
+#~ msgstr "大"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.empty.listening"
+#~ msgstr "聞き取り中..."
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.empty.unavailable"
+#~ msgstr "ライブ文字起こしには対応する音声モデルが必要です。"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.prefs"
+#~ msgstr "ライブ表示の設定"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.prefs.text_size.medium"
+#~ msgstr "中"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.prefs.open_on_start"
+#~ msgstr "録音開始時に開く"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.empty.paused"
+#~ msgstr "一時停止中"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.status.paused"
+#~ msgstr "一時停止中"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.prefs.text_size.small"
+#~ msgstr "小"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.prefs.timestamps"
+#~ msgstr "タイムスタンプを表示"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.expand"
+#~ msgstr "文字起こしを表示"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.stop"
+#~ msgstr "録音を停止"
+
+#. js-lingui-explicit-id
+#: src/features/recording/components/LiveView.tsx
+#~ msgid "live.prefs.text_size"
+#~ msgstr "文字サイズ"
+
+#. js-lingui-explicit-id
 #: src/features/onboarding/steps/LicenseStep.tsx
 msgid "onboarding.license_step.tile_edit_command"
 msgstr "「もっと丁寧な表現にして」"
@@ -981,6 +1081,11 @@ msgstr ""
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.toast.agent_started_recording"
 msgstr ""
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.missed.app"
+msgstr "{app}の通話は「システム全体」でのみ録音できます。"
 
 #. js-lingui-explicit-id
 #: src/features/transcriptions/homeHeaderStats.ts
@@ -1273,6 +1378,11 @@ msgstr "追加"
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.toast.dictionary_suggest"
 msgstr "「{word}」を辞書に追加しますか？"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.note"
+msgstr "メモを追加"
 
 #. js-lingui-explicit-id
 #: src/features/recording/components/BookmarkNoteInput.tsx
@@ -1634,12 +1744,21 @@ msgid "models.download_failed.blocked"
 msgstr "ネットワークによってブロックされました"
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.speaker_color.blue"
+msgstr "青"
+
+#. js-lingui-explicit-id
 #: src/features/library/speakerColors.ts
 msgid "speaker_color.blue"
 msgstr "青"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.bookmark"
+msgstr "ブックマーク"
+
+#. js-lingui-explicit-id
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.active.bookmark"
 msgstr "ブックマーク"
@@ -1660,6 +1779,11 @@ msgstr "内蔵"
 #: src/features/license/components/MemberCard.tsx
 msgid "member_card.tier_business"
 msgstr "ビジネス"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.missed.apps"
+msgstr "これらのアプリの通話は「システム全体」でのみ録音できます。"
 
 #. js-lingui-explicit-id
 #: src/features/recording/useSilenceWarning.ts
@@ -1752,8 +1876,8 @@ msgid "onboarding.license_step.tile_modes_casual"
 msgstr "カジュアル"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.status.catching_up"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.status.catching_up"
 msgstr "追いついています"
 
 #. js-lingui-explicit-id
@@ -1949,8 +2073,8 @@ msgid "faq.close_aria"
 msgstr "FAQを閉じる"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.close"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.close"
 msgstr "ライブ表示を閉じる"
 
 #. js-lingui-explicit-id
@@ -1992,6 +2116,11 @@ msgstr "折りたたむ"
 #: src/Home.tsx
 msgid "home.sidebar.collapse"
 msgstr "サイドバーを折りたたむ"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.speaker.color"
+msgstr "色"
 
 #. js-lingui-explicit-id
 #: src/features/library/components/SpeakerContextMenu.tsx
@@ -2192,8 +2321,8 @@ msgid "transcriptions.item.copy_edit_instruction"
 msgstr "話した指示をコピー"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.copy"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.copy"
 msgstr "文字起こしをコピー"
 
 #. js-lingui-explicit-id
@@ -2237,7 +2366,11 @@ msgid "library.folder.change_failed"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.failed.source"
+msgstr "録音対象を変更できませんでした。"
+
+#. js-lingui-explicit-id
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.source_failed"
 msgstr "録音対象を変更できませんでした。"
@@ -2344,7 +2477,6 @@ msgid "record.live_failed"
 msgstr "ライブ表示を開けませんでした。"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.pause_failed"
 msgstr "録音を一時停止できませんでした。"
@@ -2371,7 +2503,6 @@ msgid "transcriptions.item.restore_failed"
 msgstr "元の文字起こしを復元できませんでした。"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.resume_failed"
 msgstr "録音を再開できませんでした。"
@@ -2387,7 +2518,11 @@ msgid "transcriptions.item.retry_failed"
 msgstr "文字起こしを再試行できませんでした。"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.failed.bookmark"
+msgstr "ブックマークを保存できませんでした。"
+
+#. js-lingui-explicit-id
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.bookmark_failed"
 msgstr "ブックマークを保存できませんでした。"
@@ -2398,8 +2533,12 @@ msgid "library.detail.bookmarks_failed"
 msgstr "ブックマークを保存できませんでした。"
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.failed.speakers"
+msgstr "話者を保存できませんでした。"
+
+#. js-lingui-explicit-id
 #: src/features/library/components/LibraryDetail.tsx
-#: src/features/recording/components/LiveView.tsx
 msgid "library.detail.speakers_failed"
 msgstr "話者を保存できませんでした。"
 
@@ -2428,11 +2567,6 @@ msgstr "マイクテストを開始できませんでした。"
 #: src/features/library/components/LibraryDetail.tsx
 msgid "library.detail.retry_failed"
 msgstr "文字起こしを再開できませんでした。"
-
-#. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "record.stop_failed"
-msgstr "録音を停止できませんでした。"
 
 #. js-lingui-explicit-id
 #: src/features/transcriptions/components/TranscriptionItem.tsx
@@ -2508,6 +2642,11 @@ msgstr "カスタム単語"
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.menu.cut"
 msgstr "切り取り"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.speaker_color.cyan"
+msgstr "シアン"
 
 #. js-lingui-explicit-id
 #: src/features/library/speakerColors.ts
@@ -2786,6 +2925,11 @@ msgstr "辞書と置換"
 #: src/features/personalization/components/PersonalizationView.tsx
 msgid "personalization.mode.disable"
 msgstr "無効にする"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.dismiss"
+msgstr "閉じる"
 
 #. js-lingui-explicit-id
 #: src/features/recording/components/DismissButton.tsx
@@ -3455,6 +3599,11 @@ msgid "onboarding.microphone.grant"
 msgstr "アクセスを許可"
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.speaker_color.green"
+msgstr "緑"
+
+#. js-lingui-explicit-id
 #: src/features/library/speakerColors.ts
 msgid "speaker_color.green"
 msgstr "緑"
@@ -3500,8 +3649,8 @@ msgid "library.detail.speaker_menu.hide"
 msgstr "話者を非表示"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.compact"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.compact"
 msgstr "文字起こしを隠す"
 
 #. js-lingui-explicit-id
@@ -3717,8 +3866,8 @@ msgid "settings.about.data.format_json"
 msgstr "JSON"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.jump"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.jump"
 msgstr "現在位置に移動"
 
 #. js-lingui-explicit-id
@@ -3737,8 +3886,8 @@ msgid "onboarding.first_dictation.waiting.hold"
 msgstr "押したまま話し、終わったら離してください。"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.prefs.on_top"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.prefs.on_top"
 msgstr "常に手前に表示"
 
 #. js-lingui-explicit-id
@@ -3762,8 +3911,8 @@ msgid "onboarding.license_step.tile_speakers"
 msgstr "話者を識別"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.prefs.text_size.large"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.prefs.text_size.large"
 msgstr "大"
 
 #. js-lingui-explicit-id
@@ -3938,8 +4087,8 @@ msgid "native.pill.listening"
 msgstr "聞き取り中..."
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.empty.listening"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.empty.listening"
 msgstr "聞き取り中..."
 
 #. js-lingui-explicit-id
@@ -3953,8 +4102,8 @@ msgid "model_capability.live_text"
 msgstr "ライブテキスト"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.empty.unavailable"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.empty.unavailable"
 msgstr "ライブ文字起こしには対応する音声モデルが必要です。"
 
 #. js-lingui-explicit-id
@@ -3968,8 +4117,8 @@ msgid "record.active.live"
 msgstr "ライブ表示"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.prefs"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.prefs"
 msgstr "ライブ表示の設定"
 
 #. js-lingui-explicit-id
@@ -4034,8 +4183,8 @@ msgid "settings.app.auto_pause_media.body_duck"
 msgstr "録音中はシステム音量を下げます。"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.prefs.text_size.medium"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.prefs.text_size.medium"
 msgstr "中"
 
 #. js-lingui-explicit-id
@@ -4069,6 +4218,11 @@ msgid "member_card.label_member_since"
 msgstr "メンバー登録日"
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.speaker.merge"
+msgstr "統合先"
+
+#. js-lingui-explicit-id
 #: src/features/library/components/SpeakerContextMenu.tsx
 msgid "library.detail.speaker_menu.merge"
 msgstr "統合先"
@@ -4076,6 +4230,11 @@ msgstr "統合先"
 #. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.menu.microphone"
+msgstr "マイク"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.microphone"
 msgstr "マイク"
 
 #. js-lingui-explicit-id
@@ -4089,7 +4248,6 @@ msgid "settings.general.microphone"
 msgstr "マイク"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.setup.microphone"
 msgstr "マイク"
@@ -4477,6 +4635,16 @@ msgid "live.silent.app"
 msgstr "{0}からの音声はまだありません。"
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.silent.app"
+msgstr "{app}からの音声はまだありません。"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.silent.microphone"
+msgstr "マイクからの音声はまだありません。"
+
+#. js-lingui-explicit-id
 #: src/features/recording/useSilenceWarning.ts
 msgid "live.silent.microphone"
 msgstr "マイクからの音声はまだありません。"
@@ -4490,6 +4658,11 @@ msgstr "話者はまだいません"
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.toast.no_speech"
 msgstr "音声を検出できませんでした。録音を削除しました。"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.silent.system"
+msgstr "システム音声はまだありません。"
 
 #. js-lingui-explicit-id
 #: src/features/recording/useSilenceWarning.ts
@@ -4774,8 +4947,8 @@ msgid "record.setup.apps.empty"
 msgstr "取り込みたいアプリを開くと、ここに表示されます。"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.prefs.open_on_start"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.prefs.open_on_start"
 msgstr "録音開始時に開く"
 
 #. js-lingui-explicit-id
@@ -4787,6 +4960,11 @@ msgstr "任意"
 #: src/features/settings/components/tabs/LocalApiTab.tsx
 msgid "settings.local_api.api_key.placeholder_optional.v2"
 msgstr "任意。空欄にすると無効になります。"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.speaker_color.orange"
+msgstr "オレンジ"
 
 #. js-lingui-explicit-id
 #: src/features/library/speakerColors.ts
@@ -4829,12 +5007,16 @@ msgid "native.error.pasted_to_clipboard"
 msgstr "代わりにクリップボードにコピーしました"
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.pause"
+msgstr "一時停止"
+
+#. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AppTab.tsx
 msgid "settings.app.auto_pause_media.pause"
 msgstr "一時停止"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.active.pause"
 msgstr "一時停止"
@@ -4850,13 +5032,13 @@ msgid "native.menu.recording_pause"
 msgstr "録音を一時停止"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.empty.paused"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.status.paused"
 msgstr "一時停止中"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.status.paused"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.empty.paused"
 msgstr "一時停止中"
 
 #. js-lingui-explicit-id
@@ -4903,6 +5085,11 @@ msgstr "パーソナライズ"
 #: src/features/license/components/LockedFeature.tsx
 msgid "locked.personalization.title.v4"
 msgstr "パーソナライズはGlimpseライセンスに含まれます"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.speaker_color.pink"
+msgstr "ピンク"
 
 #. js-lingui-explicit-id
 #: src/features/library/speakerColors.ts
@@ -5005,6 +5192,11 @@ msgstr "プライバシーポリシー"
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.pill.processing"
 msgstr "処理中..."
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.speaker_color.purple"
+msgstr "紫"
 
 #. js-lingui-explicit-id
 #: src/features/library/speakerColors.ts
@@ -5242,6 +5434,11 @@ msgid "settings.about.data.delete_all_description"
 msgstr "録音、文字起こし、モデル、設定を削除してから終了します"
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.speaker.rename"
+msgstr "名前を変更"
+
+#. js-lingui-explicit-id
 #: src/features/personalization/components/PersonalizationView.tsx
 msgid "personalization.mode.rename"
 msgstr "名前を変更"
@@ -5367,7 +5564,11 @@ msgid "transcriptions.item.restore_original"
 msgstr "元の文字起こしに戻す"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.resume"
+msgstr "再開"
+
+#. js-lingui-explicit-id
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.active.resume"
 msgstr "再開"
@@ -5505,8 +5706,8 @@ msgid "model_picker.ane.detail"
 msgstr "Neural Engineでエンコーダーを実行します。高速で、電力消費も抑えられます。macOSによる最適化のため、初回の読み込みには時間がかかります。"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.prefs.text_size.small"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.prefs.text_size.small"
 msgstr "小"
 
 #. js-lingui-explicit-id
@@ -5841,8 +6042,8 @@ msgid "library.detail.speaker_menu.show"
 msgstr "話者を表示"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.prefs.timestamps"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.prefs.timestamps"
 msgstr "タイムスタンプを表示"
 
 #. js-lingui-explicit-id
@@ -5871,8 +6072,8 @@ msgid "library.retranscribe.show_timestamps.aria"
 msgstr "タイムスタンプを表示"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.expand"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.expand"
 msgstr "文字起こしを表示"
 
 #. js-lingui-explicit-id
@@ -6135,8 +6336,8 @@ msgid "settings.local_api.stop"
 msgstr "APIを停止"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.stop"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.stop"
 msgstr "録音を停止"
 
 #. js-lingui-explicit-id
@@ -6220,7 +6421,11 @@ msgid "settings.app.language.system"
 msgstr "システム"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.system_audio"
+msgstr "システム音声"
+
+#. js-lingui-explicit-id
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.setup.system_audio"
 msgstr "システム音声"
@@ -6277,6 +6482,11 @@ msgid "settings.general.shortcuts.smart_description"
 msgstr "タップで切り替え、長押しで話す"
 
 #. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.speaker_color.teal"
+msgstr "青緑"
+
+#. js-lingui-explicit-id
 #: src/features/library/speakerColors.ts
 msgid "speaker_color.teal"
 msgstr "青緑"
@@ -6297,13 +6507,13 @@ msgid "model_capability.live_text_detail"
 msgstr "話している内容がピルに表示されます。"
 
 #. js-lingui-explicit-id
-#: src/features/settings/components/tabs/AppTab.tsx
-msgid "settings.app.text_size.label.v2"
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.live.prefs.text_size"
 msgstr "文字サイズ"
 
 #. js-lingui-explicit-id
-#: src/features/recording/components/LiveView.tsx
-msgid "live.prefs.text_size"
+#: src/features/settings/components/tabs/AppTab.tsx
+msgid "settings.app.text_size.label.v2"
 msgstr "文字サイズ"
 
 #. js-lingui-explicit-id
@@ -7063,6 +7273,11 @@ msgstr "文章作成モデル"
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.provider.writing"
 msgstr "文章作成モデル"
+
+#. js-lingui-explicit-id
+#: src/shared/lib/nativeMenuStrings.ts
+msgid "native.speaker_color.yellow"
+msgstr "黄"
 
 #. js-lingui-explicit-id
 #: src/features/library/speakerColors.ts

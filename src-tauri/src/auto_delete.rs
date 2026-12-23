@@ -34,7 +34,10 @@ pub(crate) fn schedule_prune(app: AppHandle<AppRuntime>, settings: UserSettings)
         match result {
             Ok(Ok((recordings, transcriptions))) => {
                 if transcriptions > 0 {
-                    crate::tray::refresh_menus(&app, &app.state::<AppState>().current_settings());
+                    crate::tray::refresh_tray_menu(
+                        &app,
+                        &app.state::<AppState>().current_settings(),
+                    );
                 }
                 if recordings + transcriptions > 0 {
                     let _ = app.emit(

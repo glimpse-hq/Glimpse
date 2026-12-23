@@ -15,10 +15,6 @@ use crate::{AppRuntime, AppState, toast};
 const REPLY_EVENT: &str = "dev:reply";
 const REPLY_TIMEOUT: Duration = Duration::from_secs(20);
 const RESEND_INTERVAL: Duration = Duration::from_millis(250);
-// How much of a parked window stays on screen. macOS can't capture a window
-// that is entirely off screen.
-#[cfg(target_os = "macos")]
-const PARKED_VISIBLE_WIDTH: f64 = 40.0;
 
 fn help() {
     super::print_command_help(
@@ -43,6 +39,19 @@ fn help() {
                 (
                     "window <label> <action>",
                     "info, show, hide, size <w> <h> or position <x> <y>.",
+                ),
+                (
+                    "live <scene>",
+                    "Pretend a recording: empty, short, long, stream, still, paused, silent, catching-up, unavailable or end.",
+                ),
+                ("live open", "Open the live view on the pretend recording."),
+                (
+                    "live <input> [arguments]",
+                    "click, right-click or hover <label>, drag <x> <y> <dx> <dy>, double-click-at <x> <y>, scroll <dy>, type, compose or commit <text>, or key <name>.",
+                ),
+                (
+                    "live state",
+                    "macOS: the live view as AppKit and screen readers see it; press <label> and focus on|off act on it.",
                 ),
                 (
                     "focus on|off",
@@ -105,6 +114,7 @@ pub(crate) fn handle(
         "dev.onboarding" => onboarding(app, &words),
         "dev.show" => show(app, &words, args.get("markdown").and_then(Value::as_str)),
         "dev.window" => window(app, &words),
+        "dev.live" => live(app, &words),
         "dev.focus" => match words.first().copied() {
             Some("on") => focus(app, true),
             Some("off") => focus(app, false),
@@ -324,6 +334,132 @@ fn show_toast(app: &AppHandle<AppRuntime>, id: &str) -> Result<(), String> {
     Ok(())
 }
 
+// Input stays inside the app, never through the system's event queue.
+fn live(app: &AppHandle<AppRuntime>, words: &[&str]) -> Result<Value, String> {
+    use crate::native_ui::live as view;
+    use crate::native_ui::window::WindowEvent;
+    let [word, rest @ ..] = words else {
+        return Err("Usage: glimpse dev live <scene|open|input>".to_string());
+    };
+    let text = rest.join(" ");
+    let send = |events| view::dev_input(events).map_err(|err| format!("{err:#}"));
+    let place = |label: &str| {
+        view::dev_find(label)
+            .map(|(x, y)| (f64::from(x), f64::from(y)))
+            .ok_or_else(|| format!("The live view shows no `{label}`."))
+    };
+    // Pointed at, pressed and let go of `(dx, dy)` further.
+    let drag = |(x, y): (f64, f64), (dx, dy): (f64, f64), clicks| {
+        let mut events = vec![
+            WindowEvent::MouseMoved { x, y },
+            WindowEvent::MouseDown {
+                x,
+                y,
+                clicks,
+                shift: false,
+            },
+        ];
+        if (dx, dy) != (0.0, 0.0) {
+            // AppKit starts resizing with the second move.
+            let (x, y) = (x + dx / 2.0, y + dy / 2.0);
+            events.push(WindowEvent::MouseMoved { x, y });
+            let (x, y) = (x + dx / 2.0, y + dy / 2.0);
+            events.push(WindowEvent::MouseMoved { x, y });
+        }
+        let (x, y) = (x + dx, y + dy);
+        events.push(WindowEvent::MouseUp { x, y });
+        send(events)
+    };
+    let numbers = |words: &[&str]| -> Result<(f64, f64), String> {
+        match words {
+            [a, b] => a.parse().ok().zip(b.parse().ok()),
+            _ => None,
+        }
+        .ok_or_else(|| "Expected two numbers.".to_string())
+    };
+    match *word {
+        "open" => tauri::async_runtime::block_on(crate::recording::live_window::open_live_view(
+            app.clone(),
+            1.0,
+            false,
+            None,
+        ))?,
+        "click" => drag(place(&text)?, (0.0, 0.0), 1)?,
+        "double-click-at" => drag(numbers(rest)?, (0.0, 0.0), 2)?,
+        "drag" => {
+            let [x, y, dx, dy] = rest else {
+                return Err("Usage: glimpse dev live drag <x> <y> <dx> <dy>".to_string());
+            };
+            drag(numbers(&[x, y])?, numbers(&[dx, dy])?, 1)?;
+        }
+        "right-click" => {
+            let (x, y) = place(&text)?;
+            send(vec![WindowEvent::RightClick { x, y }])?;
+        }
+        "hover" => {
+            let (x, y) = place(&text)?;
+            send(vec![WindowEvent::MouseMoved { x, y }])?;
+        }
+        "scroll" => {
+            let dy = text.parse().map_err(|_| "Expected a number.".to_string())?;
+            send(vec![
+                WindowEvent::MouseMoved { x: 100.0, y: 200.0 },
+                WindowEvent::Scroll { dy, smooth: true },
+            ])?;
+        }
+        "type" => send(vec![WindowEvent::Text(text, None)])?,
+        "compose" => {
+            let end = text.encode_utf16().count();
+            send(vec![WindowEvent::Composing(text, end..end)])?;
+        }
+        "focus" => send(vec![WindowEvent::Focus(text == "on")])?,
+        "commit" => send(vec![WindowEvent::Text(text, Some(0..0))])?,
+        "key" => send(vec![WindowEvent::Key(live_key(&text)?)])?,
+        #[cfg(target_os = "macos")]
+        "press" | "state" => {
+            let window = view::window().ok_or("The live view is not open.")?;
+            let press = *word == "press";
+            return window
+                .dev(move |window| {
+                    if press {
+                        window.dev_press(&text)?;
+                    }
+                    window.dev_state()
+                })
+                .map_err(|err| format!("{err:#}"));
+        }
+        scene => crate::recording::dev_session::set(app, scene)?,
+    }
+    Ok(json!({}))
+}
+
+fn live_key(name: &str) -> Result<crate::native_ui::window::Key, String> {
+    use crate::native_ui::window::{Key, Motion};
+    Ok(match name {
+        "enter" => Key::Enter,
+        "escape" => Key::Escape,
+        "tab" => Key::Tab,
+        "back-tab" => Key::BackTab,
+        "up" => Key::Up,
+        "down" => Key::Down,
+        "left" => Key::Move(Motion::Left, false),
+        "right" => Key::Move(Motion::Right, false),
+        "select-left" => Key::Move(Motion::Left, true),
+        "word-left" => Key::Move(Motion::WordLeft, false),
+        "start" => Key::Move(Motion::Start, false),
+        "end" => Key::Move(Motion::End, false),
+        "delete" => Key::Delete(Motion::Left),
+        "delete-word" => Key::Delete(Motion::WordLeft),
+        "select-all" => Key::SelectAll,
+        "copy" => Key::Copy,
+        "cut" => Key::Cut,
+        "paste" => Key::Paste,
+        "undo" => Key::Undo,
+        "redo" => Key::Redo,
+        other => return Err(format!("Unknown key `{other}`.")),
+    })
+}
+
 fn window(app: &AppHandle<AppRuntime>, words: &[&str]) -> Result<Value, String> {
     let [label, action, rest @ ..] = words else {
         return Err("Usage: glimpse dev window <label> <action>".to_string());
@@ -335,6 +471,9 @@ fn window(app: &AppHandle<AppRuntime>, words: &[&str]) -> Result<Value, String> 
                 info["buttons"] = crate::native_ui::toast::buttons();
                 info
             }),
+            ("live", "info", _) if let Some(info) = crate::native_ui::live::dev_info() => {
+                native_window_info(label, info)
+            }
             ("overlay", other, Some(_)) => Err(format!("`overlay` has no webview for `{other}`.")),
             _ => Err(format!("No `{label}` window is open.")),
         };
@@ -458,6 +597,23 @@ fn native_id(window: &WebviewWindow<AppRuntime>) -> Result<i64, String> {
     }
 }
 
+/// Right of the rightmost display, at its top, in physical pixels. Anchored by the left edge,
+/// so a window that resizes stays parked. Windows needs no parking.
+pub(crate) fn parked_position(app: &AppHandle<AppRuntime>) -> tauri::Result<(i32, i32)> {
+    // macOS can't capture a window that is entirely off screen.
+    const VISIBLE_WIDTH: f64 = 40.0;
+    Ok(app
+        .available_monitors()?
+        .iter()
+        .map(|monitor| {
+            let inset = (VISIBLE_WIDTH * monitor.scale_factor()) as i32;
+            let (position, size) = (monitor.position(), monitor.size());
+            (position.x + size.width as i32 - inset, position.y + inset)
+        })
+        .max_by_key(|(x, _)| *x)
+        .unwrap_or_default())
+}
+
 /// Shows a window without activating the app or raising the window. On macOS
 /// it goes behind every other window with all but a sliver right of the
 /// displays, and its webview keeps rendering there; on Windows it goes to the
@@ -465,23 +621,8 @@ fn native_id(window: &WebviewWindow<AppRuntime>) -> Result<i64, String> {
 pub(crate) fn show_in_background(window: &WebviewWindow<AppRuntime>) -> tauri::Result<()> {
     #[cfg(target_os = "macos")]
     {
-        // Right of the rightmost display, at its top. Anchored by the left edge,
-        // so a window that resizes stays parked.
-        let (right, top) = window
-            .available_monitors()?
-            .iter()
-            .map(|monitor| {
-                let scale = monitor.scale_factor();
-                let position = monitor.position().to_logical::<f64>(scale);
-                let size = monitor.size().to_logical::<f64>(scale);
-                (position.x + size.width, position.y)
-            })
-            .max_by(|a, b| a.0.total_cmp(&b.0))
-            .unwrap_or((0.0, 0.0));
-        window.set_position(LogicalPosition::new(
-            right - PARKED_VISIBLE_WIDTH,
-            top + PARKED_VISIBLE_WIDTH,
-        ))?;
+        let (x, y) = parked_position(window.app_handle())?;
+        window.set_position(tauri::PhysicalPosition::new(x, y))?;
         let ns_window = window.ns_window()? as usize;
         window.run_on_main_thread(move || {
             // SAFETY: Tauri's NSWindow pointer, used on the main thread while the window lives.

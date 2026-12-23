@@ -5,7 +5,10 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen, emit, type UnlistenFn } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { checkMacInputMonitoringPermission } from "../../shared/lib/macosPermissions";
-import { getPlatformCapabilities } from "../../platform/service";
+import {
+  detectAppPlatform,
+  getPlatformCapabilities,
+} from "../../platform/service";
 import {
   getProviderPreset,
   resolvedLlmEndpoint,
@@ -17,6 +20,7 @@ import {
 } from "../../shared/lib/speechProviders";
 import {
   parseTextSizeMode,
+  resolveTextScale,
   TEXT_SIZE_MODE_STORAGE_KEY,
 } from "../../shared/lib/textSize";
 import {
@@ -505,7 +509,11 @@ export function useSettingsForm({
   const setTextSizeMode = useCallback((mode: TextSizeMode) => {
     setTextSizeModeRaw(mode);
     localStorage.setItem(TEXT_SIZE_MODE_STORAGE_KEY, mode);
-    emit("ui:text_size_changed", { mode }).catch(() => {});
+    emit("ui:text_size_changed", {
+      mode,
+      // The live view is native and can't resolve the mode itself.
+      scale: Number(resolveTextScale(mode, detectAppPlatform())),
+    }).catch(() => {});
   }, []);
 
   const setThemeMode = useCallback((mode: ThemeMode) => {
