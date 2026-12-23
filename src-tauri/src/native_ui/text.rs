@@ -1,14 +1,16 @@
-//! Text shaping and rasterizing for the pill and toasts, with the app's type scale.
+//! Text shaping and rasterizing for the native windows, with the app's type scale.
 
 use cosmic_text::{
-    Align, Attrs, Buffer, CacheKeyFlags, Family, Font, FontSystem, LayoutRun, Metrics, Shaping,
-    SwashCache, SwashContent, Weight, Wrap, fontdb,
+    Align, Attrs, Buffer, CacheKey, CacheKeyFlags, Family, FeatureTag, Font, FontSystem,
+    LayoutGlyph, LayoutRun, Metrics, Shaping, SwashCache, SwashContent, SwashImage, Weight, Wrap,
+    fontdb,
 };
 use std::sync::Arc;
 
 // The CSS stack is "Inter", "SF Pro Display", system-ui: system-ui is SF on macOS and Segoe UI on Windows.
 const FAMILIES: &[&str] = &["Inter", "SF Pro Display", SYSTEM_MAC, "Segoe UI"];
 const SYSTEM_MAC: &str = ".SF NS";
+const SATOSHI: &[u8] = include_bytes!("../../../public/fonts/Satoshi-Regular.woff2");
 
 /// The `ui-text-*` classes the toast uses, and the expanded pill's text, in points.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -21,34 +23,135 @@ pub enum Style {
 }
 
 impl Style {
-    fn metrics(self) -> Metrics {
+    fn face(self) -> Face {
         match self {
-            Style::Body => Metrics::new(13.0, 19.0),
-            Style::Pill => Metrics::new(13.0, 19.5),
-            Style::BodySm | Style::BodySmMedium => Metrics::new(12.0, 18.0),
-            Style::LabelMedium => Metrics::new(11.0, 16.0),
+            Style::Body => Face::ui(13.0, 19.0),
+            Style::Pill => Face {
+                spacing: -0.01,
+                ..Face::ui(13.0, 19.5)
+            },
+            Style::BodySm => Face::ui(12.0, 18.0),
+            Style::BodySmMedium => Face::ui(12.0, 18.0).medium(),
+            Style::LabelMedium => Face::ui(11.0, 16.0).medium(),
+        }
+    }
+}
+
+/// A font, its size and its line height in points.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub struct Face {
+    pub size: f32,
+    pub line: f32,
+    medium: bool,
+    tabular: bool,
+    satoshi: bool,
+    /// Letter spacing in em.
+    spacing: f32,
+}
+
+impl std::hash::Hash for Face {
+    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+        (
+            self.size.to_bits(),
+            self.line.to_bits(),
+            self.spacing.to_bits(),
+        )
+            .hash(state);
+        (self.medium, self.tabular, self.satoshi).hash(state);
+    }
+}
+
+impl Face {
+    pub const fn ui(size: f32, line: f32) -> Self {
+        Self {
+            size,
+            line,
+            medium: false,
+            tabular: false,
+            satoshi: false,
+            spacing: 0.0,
+        }
+    }
+
+    pub const fn medium(self) -> Self {
+        Self {
+            medium: true,
+            ..self
+        }
+    }
+
+    pub const fn tabular(self) -> Self {
+        Self {
+            tabular: true,
+            ..self
+        }
+    }
+
+    pub const fn satoshi(self) -> Self {
+        Self {
+            satoshi: true,
+            ..self
+        }
+    }
+
+    pub fn scaled(self, by: f32) -> Self {
+        Self {
+            size: self.size * by,
+            line: self.line * by,
+            ..self
+        }
+    }
+
+    fn metrics(self) -> Metrics {
+        Metrics::new(self.size, self.line)
+    }
+
+    // Satoshi only ships regular and bold here, and CSS picks regular for 500.
+    fn weight(self) -> Weight {
+        if self.medium && !self.satoshi {
+            Weight::MEDIUM
+        } else {
+            Weight::NORMAL
         }
     }
 
     // WebKit draws SF below 17 pt at its 17 pt optical size, plus the font's `trak` tracking.
-    // cosmic-text only varies weight, so its default 28 pt design is spaced out to the same width.
+    // cosmic-text only varies weight, so its default 28 pt design is spaced out to the same
+    // width, measured against CoreText.
     fn sf_spacing(self) -> f32 {
-        match self {
-            Style::Body => 0.0535,
-            Style::BodySm => 0.0594,
-            Style::BodySmMedium => 0.0574,
-            Style::LabelMedium => 0.0633,
-            // letter-spacing: -0.01em on top
-            Style::Pill => 0.0435,
-        }
+        const KNOTS: [(f32, f32); 6] = [
+            (10.34, 0.0686),
+            (11.0, 0.0653),
+            (12.0, 0.0594),
+            (13.0, 0.0535),
+            (14.0, 0.0486),
+            (15.12, 0.0437),
+        ];
+        let after = KNOTS
+            .iter()
+            .position(|(size, _)| *size >= self.size)
+            .unwrap_or(KNOTS.len() - 1)
+            .max(1);
+        let ((x0, y0), (x1, y1)) = (KNOTS[after - 1], KNOTS[after]);
+        let along = ((self.size - x0) / (x1 - x0)).clamp(0.0, 1.0);
+        y0 + (y1 - y0) * along - if self.medium { 0.002 } else { 0.0 } + self.spacing
     }
+}
 
-    fn weight(self) -> Weight {
-        match self {
-            Style::Body | Style::BodySm | Style::Pill => Weight::NORMAL,
-            Style::BodySmMedium | Style::LabelMedium => Weight::MEDIUM,
-        }
-    }
+/// One shaped line, in points from its left edge and its baseline.
+pub struct Run {
+    pub glyphs: Vec<LayoutGlyph>,
+    pub width: f32,
+    /// How far under the line's top the baseline sits.
+    pub baseline: f32,
+}
+
+/// A piece of text a line can break after.
+#[derive(Clone, Copy, Debug)]
+pub struct Piece {
+    pub end: u32,
+    pub width: f32,
+    pub blank: bool,
 }
 
 /// Shaped text with its size in points.
@@ -62,8 +165,73 @@ pub struct Text {
 struct Fonts {
     system: FontSystem,
     family: Option<&'static str>,
+    satoshi: bool,
     // SF's cmap: only its own glyphs get its tracking, not Japanese or Arabic fallbacks.
     sf: Option<Arc<Font>>,
+}
+
+impl Fonts {
+    fn attrs(&self, face: Face) -> Attrs<'static> {
+        let family = if face.satoshi && self.satoshi {
+            Some("Satoshi")
+        } else {
+            self.family
+        };
+        let mut attrs = Attrs::new()
+            .family(family.map_or(Family::SansSerif, Family::Name))
+            .weight(face.weight())
+            .cache_key_flags(CacheKeyFlags::DISABLE_HINTING);
+        if face.tabular {
+            attrs.font_features.enable(FeatureTag::new(b"tnum"));
+        }
+        attrs
+    }
+
+    // Splits `text` so only what SF itself draws gets its tracking.
+    fn push_spans<'t>(
+        &self,
+        text: &'t str,
+        face: Face,
+        attrs: &Attrs<'static>,
+        spans: &mut Vec<(&'t str, Attrs<'static>)>,
+    ) {
+        let Some(sf) = self.sf.as_ref().filter(|_| !(face.satoshi && self.satoshi)) else {
+            spans.push((text, attrs.clone()));
+            return;
+        };
+        let charmap = sf.as_swash().charmap();
+        let tracked = attrs.clone().letter_spacing(face.sf_spacing());
+        let mut start = 0;
+        let mut covered = None;
+        for (i, ch) in text.char_indices() {
+            let here = ch.is_whitespace() || charmap.map(ch) != 0;
+            if covered.is_some_and(|c| c != here) {
+                let span = if here { attrs.clone() } else { tracked.clone() };
+                spans.push((&text[start..i], span));
+                start = i;
+            }
+            covered = Some(here);
+        }
+        let span = if covered == Some(true) {
+            tracked
+        } else {
+            attrs.clone()
+        };
+        spans.push((&text[start..], span));
+    }
+
+    // Shapes `text` as one line that never wraps.
+    fn line(&mut self, text: &str, face: Face) -> Buffer {
+        let attrs = self.attrs(face);
+        let mut spans = Vec::new();
+        self.push_spans(text, face, &attrs, &mut spans);
+        let mut buffer = Buffer::new_empty(face.metrics());
+        let mut borrowed = buffer.borrow_with(&mut self.system);
+        borrowed.set_wrap(Wrap::None);
+        borrowed.set_rich_text(spans, &attrs, Shaping::Advanced, None);
+        borrowed.shape_until_scroll(false);
+        buffer
+    }
 }
 
 pub struct TextEngine {
@@ -86,6 +254,22 @@ impl TextEngine {
         self.fonts.get_or_insert_with(|| {
             let mut db = fontdb::Database::new();
             db.load_system_fonts();
+            let satoshi = wuff::decompress_woff2(SATOSHI)
+                .inspect_err(|err| tracing::error!("[NativeUI] can't read Satoshi: {err:?}"))
+                .is_ok_and(|font| {
+                    // The file's own name table is stripped.
+                    let source = fontdb::Source::Binary(Arc::new(font));
+                    for id in db.load_font_source(source) {
+                        if let Some(mut face) = db.face(id).cloned() {
+                            db.remove_face(id);
+                            for (name, _) in &mut face.families {
+                                "Satoshi".clone_into(name);
+                            }
+                            db.push_face_info(face);
+                        }
+                    }
+                    true
+                });
             let mut system = FontSystem::new_with_locale_and_db(self.locale.clone(), db);
             let face = |name: &str| {
                 system
@@ -102,8 +286,79 @@ impl TextEngine {
                 .then(|| face(SYSTEM_MAC))
                 .flatten()
                 .and_then(|id| system.get_font(id, Weight::NORMAL));
-            Fonts { system, family, sf }
+            Fonts {
+                system,
+                family,
+                satoshi,
+                sf,
+            }
         })
+    }
+
+    /// Shapes `text`, which has no line breaks, as one line.
+    pub fn run(&mut self, text: &str, face: Face) -> Run {
+        let buffer = self.fonts().line(text, face);
+        let (mut glyphs, mut width, mut baseline) = (Vec::new(), 0.0, face.line * 0.75);
+        if let Some(run) = buffer.layout_runs().next() {
+            glyphs = run.glyphs.to_vec();
+            (width, baseline) = (run.line_w, run.line_y);
+        }
+        Run {
+            glyphs,
+            width,
+            baseline,
+        }
+    }
+
+    /// The pieces of `text` a line can break between, and their widths. A piece too long for a
+    /// narrow line, like a URL, is cut between its letters.
+    pub fn measure(&mut self, text: &str, face: Face) -> Vec<Piece> {
+        const LONG: f32 = 230.0;
+        let buffer = self.fonts().line(text, face);
+        let mut pieces = Vec::new();
+        let words = buffer
+            .lines
+            .first()
+            .and_then(|line| line.shape_opt())
+            .into_iter()
+            .flat_map(|shape| &shape.spans)
+            .flat_map(|span| &span.words);
+        for word in words {
+            let width = word.width(face.size);
+            let (Some(start), Some(end)) = (
+                word.glyphs.iter().map(|g| g.start).min(),
+                word.glyphs.iter().map(|g| g.end).max(),
+            ) else {
+                continue;
+            };
+            if word.blank || width < LONG {
+                pieces.push((start, end, width, word.blank));
+            } else {
+                for glyph in &word.glyphs {
+                    let width = glyph.width(face.size);
+                    match pieces.last_mut() {
+                        Some((start, _, w, _)) if *start == glyph.start => *w += width,
+                        _ => pieces.push((glyph.start, glyph.end, width, false)),
+                    }
+                }
+            }
+        }
+        // Right-to-left words come in drawing order.
+        pieces.sort_by_key(|(start, ..)| *start);
+        pieces
+            .into_iter()
+            .map(|(_, end, width, blank)| Piece {
+                end: end as u32,
+                width,
+                blank,
+            })
+            .collect()
+    }
+
+    /// Rasterizes one glyph without keeping it, for callers with their own atlas.
+    pub(super) fn raster(&mut self, key: CacheKey) -> Option<SwashImage> {
+        let fonts = self.fonts.as_mut()?;
+        self.cache.get_image_uncached(&mut fonts.system, key)
     }
 
     /// Shapes `text`, wrapping at `max_width` points like `overflow-wrap: break-word`.
@@ -125,37 +380,13 @@ impl TextEngine {
         align: Option<Align>,
         lead: &'static str,
     ) -> Text {
-        let Fonts { system, family, sf } = self.fonts();
-        let attrs = Attrs::new()
-            .family(family.map_or(Family::SansSerif, Family::Name))
-            .weight(style.weight())
-            .cache_key_flags(CacheKeyFlags::DISABLE_HINTING);
+        let face = style.face();
+        let fonts = self.fonts();
+        let attrs = fonts.attrs(face);
         let mut spans: Vec<(&str, Attrs)> = vec![(lead, attrs.clone())];
-        match sf {
-            Some(sf) => {
-                let charmap = sf.as_swash().charmap();
-                let tracked = attrs.clone().letter_spacing(style.sf_spacing());
-                let mut start = 0;
-                let mut covered = None;
-                for (i, ch) in text.char_indices() {
-                    let here = ch.is_whitespace() || charmap.map(ch) != 0;
-                    if covered.is_some_and(|c| c != here) {
-                        let span = if here { attrs.clone() } else { tracked.clone() };
-                        spans.push((&text[start..i], span));
-                        start = i;
-                    }
-                    covered = Some(here);
-                }
-                let span = if covered == Some(true) {
-                    tracked
-                } else {
-                    attrs.clone()
-                };
-                spans.push((&text[start..], span));
-            }
-            None => spans.push((text, attrs.clone())),
-        }
-        let mut buffer = Buffer::new(system, style.metrics());
+        fonts.push_spans(text, face, &attrs, &mut spans);
+        let system = &mut fonts.system;
+        let mut buffer = Buffer::new(system, face.metrics());
         let mut buffer_ref = buffer.borrow_with(system);
         buffer_ref.set_wrap(Wrap::WordOrGlyph);
         buffer_ref.set_size(max_width, None);
@@ -241,8 +472,7 @@ impl TextEngine {
                 let Some(raster) = self.cache.get_image(fonts, key) else {
                     continue;
                 };
-                // cosmic-text doesn't re-export swash's `Source`, so its variant is read by name.
-                let premultiplied = format!("{:?}", raster.source).starts_with("ColorOutline");
+                let premultiplied = premultiplied(raster);
                 let left = physical.x + raster.placement.left;
                 let top_px = physical.y - raster.placement.top;
                 let (w, h) = (
@@ -265,7 +495,6 @@ impl TextEngine {
                             SwashContent::Color => {
                                 let p = &raster.data[i * 4..i * 4 + 4];
                                 let a = p[3] as u32;
-                                // Color outlines (Segoe UI Emoji) come premultiplied, bitmaps (Apple Color Emoji) don't.
                                 let k = if premultiplied { 255 } else { a };
                                 [
                                     p[0] as u32 * k / 255,
@@ -282,6 +511,12 @@ impl TextEngine {
             }
         }
     }
+}
+
+/// Color outlines (Segoe UI Emoji) come premultiplied, bitmaps (Apple Color Emoji) don't.
+/// cosmic-text doesn't re-export swash's `Source`, so its variant is read by name.
+pub(super) fn premultiplied(raster: &SwashImage) -> bool {
+    format!("{:?}", raster.source).starts_with("ColorOutline")
 }
 
 // Where each paragraph starts in the shaped string.

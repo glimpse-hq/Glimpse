@@ -1,3 +1,19 @@
+1.5.4
+
+### Improvements
+
+- The live view uses far less processor time and memory, and stays smooth in recordings that are hours long.
+- Media volume now fades down when you start dictating and back up when you finish, instead of jumping. It starts sooner on macOS, too.
+- Glimpse opens faster on Windows.
+- Dictation with Parakeet is a little faster on macOS.
+- Glimpse C1.3 gets ready faster and uses less memory on macOS.
+
+### Fixes
+
+- If you change the volume while dictating, Glimpse keeps your change instead of putting back the old volume.
+- Glimpse C1.3 no longer stays marked as not supported after a single failed check.
+- Fixed Glimpse using the processor while its window sat idle, for people with very active days on their activity grid.
+
 1.5.3
 
 ### Improvements

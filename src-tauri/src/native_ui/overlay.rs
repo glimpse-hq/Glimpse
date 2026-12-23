@@ -3,8 +3,8 @@
 //! over a toast.
 
 use super::a11y::A11y;
-use super::gpu::{self, Gpu};
-use super::text::{Style, TextEngine};
+use super::gpu::{Drawn, Screen, Target};
+use super::text::{Face, Style, TextEngine};
 use super::window::NativeWindow;
 use super::{Pace, pill, toast};
 use crate::{AppRuntime, AppState};
@@ -54,6 +54,11 @@ static OVERLAY: OnceLock<Overlay> = OnceLock::new();
 
 pub(super) fn get() -> Option<&'static Overlay> {
     OVERLAY.get()
+}
+
+/// The shared fonts, once the overlay has started.
+pub(super) fn engine() -> Option<&'static Mutex<TextEngine>> {
+    get().map(|o| &o.engine)
 }
 
 /// Changes the shared state and wakes the render and cursor threads. A no-op before start.
@@ -108,10 +113,14 @@ fn start(app: &AppHandle<AppRuntime>) -> anyhow::Result<()> {
     std::thread::Builder::new()
         .name("overlay-cursor".into())
         .spawn(watch_cursor)?;
-    // Loads the system fonts now, so the first toast doesn't wait on them.
+    // Loads the fonts now, so the first toast doesn't wait on them, nor a pill on the live view's.
     std::thread::spawn(|| {
         if let Some(o) = get() {
             o.engine.lock().shape(" ", Style::Body, None);
+            let face = Face::ui(13.0, 19.0);
+            for face in [face.medium(), face.satoshi()] {
+                o.engine.lock().run("0", face);
+            }
         }
     });
     Ok(())
@@ -219,130 +228,30 @@ fn watch_cursor() {
     }
 }
 
-/// The window's surface, made once: on macOS each surface made from a view adds a Metal
-/// layer to it, and an old one would keep showing its last frame.
-struct Target {
-    instance: wgpu::Instance,
-    surface: wgpu::Surface<'static>,
-}
-
-impl Target {
-    fn new(o: &'static Overlay) -> anyhow::Result<Self> {
-        let instance = gpu::instance();
-        // AppKit only lets its views take a Metal layer on the main thread.
-        let (sender, receiver) = std::sync::mpsc::sync_channel(1);
-        let (for_main, window) = (instance.clone(), o.window.clone());
-        o.app.run_on_main_thread(move || {
-            let _ = sender.send(for_main.create_surface(window));
-        })?;
-        let surface = receiver.recv()??;
-        Ok(Self { instance, surface })
-    }
-}
-
 /// The device and everything drawn with it, made again when the device is lost.
 struct Painter {
-    gpu: Gpu,
-    config: wgpu::SurfaceConfiguration,
+    screen: Screen,
     pill: pill::Painter,
     toasts: toast::Painter,
 }
 
 impl Painter {
     fn new(target: &Target) -> anyhow::Result<Self> {
-        let gpu = gpu::create(&target.instance, &target.surface)?;
-        let caps = target.surface.get_capabilities(&gpu.adapter);
-        let format = caps
-            .formats
-            .iter()
-            .copied()
-            .find(|f| !f.is_srgb())
-            .ok_or_else(|| anyhow::anyhow!("no surface format"))?;
-        // The shaders write premultiplied color; Metal only lists PostMultiplied but composites it the same way.
-        let alpha_mode = [
-            wgpu::CompositeAlphaMode::PreMultiplied,
-            wgpu::CompositeAlphaMode::PostMultiplied,
-        ]
-        .into_iter()
-        .find(|m| caps.alpha_modes.contains(m))
-        .ok_or_else(|| anyhow::anyhow!("surface can't be transparent"))?;
-        let config = wgpu::SurfaceConfiguration {
-            usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
-            format,
-            width: 1,
-            height: 1,
-            present_mode: wgpu::PresentMode::Fifo,
-            alpha_mode,
-            color_space: wgpu::SurfaceColorSpace::Auto,
-            view_formats: vec![],
-            desired_maximum_frame_latency: 2,
-        };
+        let screen = Screen::new(target)?;
+        let (gpu, format) = (&screen.gpu, screen.format());
         Ok(Self {
             pill: pill::Painter::new(&gpu.device, &gpu.queue, format)?,
             toasts: toast::Painter::new(&gpu.device, &gpu.queue, format),
-            gpu,
-            config,
+            screen,
         })
     }
 
     // False when the frame couldn't be drawn and should be tried again.
-    fn draw(
-        &mut self,
-        surface: &wgpu::Surface,
-        (width, height): (u32, u32),
-        toasts: &[toast::Frame],
-    ) -> bool {
-        if width == 0 || height == 0 {
-            return true;
-        }
-        let device = &self.gpu.device;
-        if (self.config.width, self.config.height) != (width, height) {
-            self.config.width = width;
-            self.config.height = height;
-            surface.configure(device, &self.config);
-        }
-        let texture = match surface.get_current_texture() {
-            wgpu::CurrentSurfaceTexture::Success(t)
-            | wgpu::CurrentSurfaceTexture::Suboptimal(t) => t,
-            wgpu::CurrentSurfaceTexture::Outdated => {
-                surface.configure(device, &self.config);
-                return false;
-            }
-            wgpu::CurrentSurfaceTexture::Lost => {
-                self.gpu.mark_lost("the overlay's surface was lost");
-                return false;
-            }
-            // Covered or not on screen yet: try again next frame instead of spinning.
-            _ => {
-                std::thread::sleep(Duration::from_millis(8));
-                return false;
-            }
-        };
-        let view = texture.texture.create_view(&Default::default());
-        let mut encoder = device.create_command_encoder(&Default::default());
-        {
-            let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-                label: None,
-                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-                    view: &view,
-                    depth_slice: None,
-                    resolve_target: None,
-                    ops: wgpu::Operations {
-                        load: wgpu::LoadOp::Clear(wgpu::Color::TRANSPARENT),
-                        store: wgpu::StoreOp::Store,
-                    },
-                })],
-                depth_stencil_attachment: None,
-                timestamp_writes: None,
-                occlusion_query_set: None,
-                multiview_mask: None,
-            });
-            self.pill.draw(&mut pass);
-            self.toasts.draw(toasts, &mut pass);
-        }
-        self.gpu.queue.submit([encoder.finish()]);
-        self.gpu.queue.present(texture);
-        true
+    fn draw(&mut self, target: &Target, size: (u32, u32), toasts: &[toast::Frame]) -> bool {
+        self.screen.draw(target, size, None, |pass| {
+            self.pill.draw(pass);
+            self.toasts.draw(toasts, pass);
+        }) == Drawn::Yes
     }
 }
 
@@ -351,7 +260,7 @@ fn render_loop() {
     let Some(o) = get() else { return };
     // Made before the first show, so the pill doesn't wait on the GPU.
     let target = loop {
-        match Target::new(o) {
+        match Target::new(&o.window) {
             Ok(target) => break target,
             Err(err) => {
                 tracing::error!("[Overlay] no surface: {err:#}");
@@ -397,7 +306,7 @@ fn render_loop() {
         let dt = now.duration_since(last).as_secs_f32().min(0.05);
         last = now;
 
-        if painter.as_ref().is_some_and(|p| p.gpu.lost()) {
+        if painter.as_ref().is_some_and(|p| p.screen.gpu.lost()) {
             painter = None;
         }
         if painter.is_none() {
@@ -438,7 +347,7 @@ fn render_loop() {
             p.toasts
                 .prepare(&frames, scale as f32, (width, height), &mut engine);
         }
-        if !p.draw(&target.surface, (width, height), &frames) {
+        if !p.draw(&target, (width, height), &frames) {
             update(|s| s.toast.mark_dirty());
         }
     }

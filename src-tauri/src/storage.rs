@@ -1395,11 +1395,6 @@ impl StorageManager {
         crate::library::repo::purge_library_item(&conn, id)
     }
 
-    pub fn get_library_tags(&self) -> Result<Vec<String>> {
-        let conn = self.connection.lock();
-        crate::library::repo::get_library_tags(&conn)
-    }
-
     pub fn get_library_folders(&self) -> Result<Vec<String>> {
         crate::library::folders::list_folders(&self.library_root)
     }

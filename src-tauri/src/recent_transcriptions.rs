@@ -158,7 +158,7 @@ fn emit_copy_error_toast(app: &AppHandle<AppRuntime>, message_key: &'static str)
 }
 
 fn refresh_recent_menus(app: &AppHandle<AppRuntime>) {
-    crate::tray::refresh_menus(app, &app.state::<AppState>().current_settings());
+    crate::tray::refresh_tray_menu(app, &app.state::<AppState>().current_settings());
 }
 
 fn format_transcription_preview(text: &str, max_len: usize, empty_label: &str) -> String {

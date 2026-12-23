@@ -30,7 +30,6 @@ export const libraryKeys = {
   lists: () => [...libraryKeys.all, "list"] as const,
   list: (filter: LibraryFilter) =>
     [...libraryKeys.all, "list", filter] as const,
-  tags: () => [...libraryKeys.all, "tags"] as const,
   folders: () => [...libraryKeys.all, "folders"] as const,
   item: (id: string) => [...libraryKeys.all, "item", id] as const,
 };
@@ -373,15 +372,6 @@ export function useLibraryFolders(enabled: boolean = true) {
     queryKey: libraryKeys.folders(),
     queryFn: libraryApi.getLibraryFolders,
     staleTime: 0,
-    enabled,
-    gcTime: 60_000,
-  });
-}
-
-export function useLibraryTags(enabled: boolean = true) {
-  return useQuery({
-    queryKey: libraryKeys.tags(),
-    queryFn: libraryApi.getLibraryTags,
     enabled,
     gcTime: 60_000,
   });

@@ -9,9 +9,9 @@ use tauri::AppHandle;
 use wgpu::rwh::{HasWindowHandle, RawWindowHandle};
 
 #[cfg(target_os = "macos")]
-use accesskit_macos::SubclassingAdapter;
+use accesskit_macos::{QueuedEvents, SubclassingAdapter};
 #[cfg(target_os = "windows")]
-use accesskit_windows::SubclassingAdapter;
+use accesskit_windows::{QueuedEvents, SubclassingAdapter};
 
 /// Builds the whole tree for the window's current state.
 pub type Build = Arc<dyn Fn() -> TreeUpdate + Send + Sync>;
@@ -89,21 +89,37 @@ impl A11y {
 
     /// Sends the current tree to an active screen reader, which announces new live content.
     pub fn refresh(&self) {
-        let (app, id, build) = (self.app.clone(), self.id, self.build.clone());
+        let this = self.clone();
         // Queued from another thread, since Tauri runs main-thread calls inline and the
         // adapter is still borrowed while it hands a screen reader's action to us.
         std::thread::spawn(move || {
-            let _ = app.run_on_main_thread(move || {
-                let events = ADAPTERS.with_borrow_mut(|adapters| {
-                    adapters
-                        .iter_mut()
-                        .find(|(window, _)| *window == id)
-                        .and_then(|(_, adapter)| adapter.update_if_active(|| build()))
-                });
-                if let Some(events) = events {
-                    events.raise();
-                }
+            let build = this.build.clone();
+            this.on_main(move |adapter| adapter.update_if_active(|| build()));
+        });
+    }
+
+    /// Whether the window has the keyboard, so VoiceOver follows its focus. Windows' adapter
+    /// sees that for itself. Not for the main thread, as with `refresh`.
+    #[cfg(target_os = "macos")]
+    pub fn set_focused(&self, focused: bool) {
+        self.on_main(move |adapter| adapter.update_view_focus_state(focused));
+    }
+
+    fn on_main(
+        &self,
+        change: impl FnOnce(&mut SubclassingAdapter) -> Option<QueuedEvents> + Send + 'static,
+    ) {
+        let id = self.id;
+        let _ = self.app.run_on_main_thread(move || {
+            let events = ADAPTERS.with_borrow_mut(|adapters| {
+                adapters
+                    .iter_mut()
+                    .find(|(window, _)| *window == id)
+                    .and_then(|(_, adapter)| change(adapter))
             });
+            if let Some(events) = events {
+                events.raise();
+            }
         });
     }
 }

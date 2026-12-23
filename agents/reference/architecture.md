@@ -32,7 +32,7 @@ Toasts are drawn by the native overlay, so always raise them from Rust (`toast::
 
 ## Library and Recording Mode
 
-- `recording/` captures long-form microphone and system-audio tracks, persists recovery data under `recording-sessions`, and produces Library items. `recording/live.rs` and `recording/live_window.rs` own live transcription and the native sidebar.
+- `recording/` captures long-form microphone and system-audio tracks, persists recovery data under `recording-sessions`, and produces Library items. `recording/live.rs` and `recording/live_window.rs` own live transcription and its window; `native_ui/live/` draws it.
 - `library/commands.rs` is the command boundary; `queue.rs` schedules jobs and cancellation; `processing.rs` handles media processing and export; `repo.rs` handles Library SQL through `StorageManager` in `storage.rs`.
 - Reuse the Library queue for background transcription. Preserve its cancellation tokens and lock ordering; do not launch a competing job runner from a new UI or integration.
 - `data_export.rs` owns dataset export and delete-all. Keep file traversal and cleanup there; deletion must disable launch at login before removing settings directories.

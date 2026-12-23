@@ -1,7 +1,9 @@
 //! Long-form recording: microphone and/or system audio captured as separate
 //! tracks, written to disk continuously, then saved as a Library item.
 
-mod live;
+#[cfg(debug_assertions)]
+pub(crate) mod dev_session;
+pub(crate) mod live;
 pub mod live_window;
 mod microphone;
 pub(crate) mod playback;
@@ -1203,8 +1205,9 @@ pub(crate) fn has_unfinished_session(app: &AppHandle<AppRuntime>) -> bool {
 fn emit_state(app: &AppHandle<AppRuntime>, shared: &Shared) {
     let state = shared.state();
     if !matches!(state.status, "recording" | "paused") || state.finish_requested {
-        live_window::close_window(app);
+        live_window::close_window();
     }
+    crate::native_ui::live::session_changed(&state);
     let _ = app.emit(EVENT_STATE, state);
 }
 
@@ -1215,7 +1218,7 @@ fn sync_tray(app: &AppHandle<AppRuntime>, state: &RecordingSessionState) {
 
 /// Refreshes the tray menu (pause/resume/finish items) after a transition.
 fn refresh_menus(app: &AppHandle<AppRuntime>) {
-    crate::tray::refresh_menus(app, &app.state::<AppState>().current_settings());
+    crate::tray::refresh_tray_menu(app, &app.state::<AppState>().current_settings());
 }
 
 fn start_state_emitter(app: AppHandle<AppRuntime>, shared: Arc<Shared>) {
@@ -1243,6 +1246,7 @@ fn start_state_emitter(app: AppHandle<AppRuntime>, shared: Arc<Shared>) {
                     last_tray_key = Some(tray_key);
                     sync_tray(&app, &state);
                 }
+                crate::native_ui::live::session_changed(&state);
                 let _ = app.emit(EVENT_STATE, state);
                 if !active {
                     shared.emitter_running.store(false, Ordering::SeqCst);
@@ -1738,7 +1742,7 @@ pub async fn discard_recording_session(
     let state = app.state::<AppState>();
     let manager = state.recording();
     manager.shared.reset(false);
-    manager.shared.live.publish(&app, false);
+    manager.shared.live.publish(false);
     analytics::set_activity(Activity::Idle);
     analytics::track_recording_session_ended(&app, "discarded", &summary, None);
     refresh_menus(&app);
@@ -1789,7 +1793,7 @@ pub async fn finish_recording_session(
         return Err("not_recording".into());
     }
     manager.shared.reset(true);
-    manager.shared.live.publish(&app, false);
+    manager.shared.live.publish(false);
     analytics::set_activity(Activity::Idle);
     match &result {
         Ok(_) => analytics::track_recording_session_ended(&app, "saved", &summary, None),
@@ -1806,9 +1810,8 @@ pub async fn finish_recording_session(
     result.map_err(|(_, err)| err.to_string())
 }
 
-/// The live transcript as last published, for a window opening mid-recording.
-#[tauri::command]
-pub fn get_live_transcript(app: AppHandle<AppRuntime>) -> LiveTranscript {
+/// The live transcript as last published.
+pub(crate) fn live_transcript(app: &AppHandle<AppRuntime>) -> LiveTranscript {
     app.state::<AppState>().recording().shared.live.last()
 }
 
@@ -1839,11 +1842,11 @@ pub fn follow_live_transcript(
     Some((started_at, shared.live.last()))
 }
 
-/// Applies a live speaker edit, stores it with the session and publishes the result.
+/// Applies a live speaker edit, stores it with the session and shows the result.
 fn edit_live_speakers(
     app: &AppHandle<AppRuntime>,
     edit: impl FnOnce(&live::LiveState) -> bool,
-) -> Result<LiveTranscript, String> {
+) -> Result<(), String> {
     let state = app.state::<AppState>();
     let shared = &state.recording().shared;
     if !shared.is_active() {
@@ -1853,37 +1856,34 @@ fn edit_live_speakers(
         return Err("speaker_not_found".into());
     }
     shared.write_manifest();
-    shared.live.publish(app, true);
-    Ok(shared.live.last())
+    shared.live.publish(true);
+    Ok(())
 }
 
 /// An empty name restores the default.
-#[tauri::command]
-pub fn rename_live_speaker(
-    app: AppHandle<AppRuntime>,
-    id: String,
-    name: String,
-) -> Result<LiveTranscript, String> {
-    edit_live_speakers(&app, |live| live.rename(&id, &name))
+pub(crate) fn rename_live_speaker(
+    app: &AppHandle<AppRuntime>,
+    id: &str,
+    name: &str,
+) -> Result<(), String> {
+    edit_live_speakers(app, |live| live.rename(id, name))
 }
 
-#[tauri::command]
-pub fn set_live_speaker_color(
-    app: AppHandle<AppRuntime>,
-    id: String,
-    color: Option<String>,
-) -> Result<LiveTranscript, String> {
-    edit_live_speakers(&app, |live| live.set_color(&id, color))
+pub(crate) fn set_live_speaker_color(
+    app: &AppHandle<AppRuntime>,
+    id: &str,
+    color: String,
+) -> Result<(), String> {
+    edit_live_speakers(app, |live| live.set_color(id, Some(color)))
 }
 
 /// Relabels system speaker `from` as `into` for the rest of the recording.
-#[tauri::command]
-pub fn merge_live_speaker(
-    app: AppHandle<AppRuntime>,
-    from: String,
-    into: String,
-) -> Result<LiveTranscript, String> {
-    edit_live_speakers(&app, |live| live.merge(&from, &into))
+pub(crate) fn merge_live_speaker(
+    app: &AppHandle<AppRuntime>,
+    from: &str,
+    into: &str,
+) -> Result<(), String> {
+    edit_live_speakers(app, |live| live.merge(from, into))
 }
 
 #[tauri::command]

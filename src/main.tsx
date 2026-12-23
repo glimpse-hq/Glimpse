@@ -172,9 +172,6 @@ window.addEventListener("unhandledrejection", (event) => {
 // Settings load over IPC after the first paint, so the saved copies
 // decide how that paint looks.
 const applyInitialAppearance = () => {
-  const label = getCurrentWindow().label;
-  if (label !== "settings" && label !== "live") return;
-
   const root = document.documentElement;
   const textSizeMode = parseTextSizeMode(
     localStorage.getItem(TEXT_SIZE_MODE_STORAGE_KEY),

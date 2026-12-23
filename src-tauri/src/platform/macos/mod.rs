@@ -1,7 +1,6 @@
 pub mod audio_devices;
 pub mod file_names;
 pub mod icons;
-pub mod live;
 pub mod menu;
 pub mod native_window;
 pub mod quit_prompt;
