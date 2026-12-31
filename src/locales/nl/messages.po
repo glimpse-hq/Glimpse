@@ -3692,7 +3692,7 @@ msgstr "Je modi konden niet worden bewaard."
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.error"
-msgstr ""
+msgstr "Verzenden is niet gelukt. Probeer het opnieuw."
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/GeneralTab.tsx
@@ -4118,7 +4118,7 @@ msgstr "Gereed"
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.done"
-msgstr ""
+msgstr "Gereed"
 
 #. js-lingui-explicit-id
 #: src/shared/lib/shortcuts.ts
@@ -7051,7 +7051,7 @@ msgstr "Selecteren…"
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.sendShort"
-msgstr ""
+msgstr "Versturen"
 
 #. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
@@ -7066,7 +7066,7 @@ msgstr "Stuur het morgen."
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.sending"
-msgstr ""
+msgstr "Versturen…"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/ShortcutList.tsx
@@ -7252,7 +7252,7 @@ msgstr "Overslaan"
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.skip"
-msgstr ""
+msgstr "Overslaan"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AboutTab.tsx
@@ -7686,7 +7686,7 @@ msgstr "Bedankt voor je bijdrage."
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.thanks"
-msgstr ""
+msgstr "Bedankt voor je feedback."
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/steps/LicenseStep.tsx
@@ -7857,7 +7857,7 @@ msgstr "Dit bestand heeft een niet-ondersteunde samplefrequentie."
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.closed"
-msgstr ""
+msgstr "Dit formulier is gesloten."
 
 #. js-lingui-explicit-id
 #: src/features/library/components/LibraryDetail.tsx

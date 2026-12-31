@@ -3692,7 +3692,7 @@ msgstr "Impossibile salvare le modalità."
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.error"
-msgstr ""
+msgstr "Invio non riuscito. Riprova."
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/GeneralTab.tsx
@@ -4118,7 +4118,7 @@ msgstr "Fine"
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.done"
-msgstr ""
+msgstr "Fine"
 
 #. js-lingui-explicit-id
 #: src/shared/lib/shortcuts.ts
@@ -7051,7 +7051,7 @@ msgstr "Seleziona..."
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.sendShort"
-msgstr ""
+msgstr "Invia"
 
 #. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
@@ -7066,7 +7066,7 @@ msgstr "Mandalo domani."
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.sending"
-msgstr ""
+msgstr "Invio in corso…"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/ShortcutList.tsx
@@ -7252,7 +7252,7 @@ msgstr "Salta"
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.skip"
-msgstr ""
+msgstr "Salta"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AboutTab.tsx
@@ -7686,7 +7686,7 @@ msgstr "Grazie per il tuo contributo."
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.thanks"
-msgstr ""
+msgstr "Grazie per il tuo feedback."
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/steps/LicenseStep.tsx
@@ -7857,7 +7857,7 @@ msgstr "Questo file ha una frequenza di campionamento non supportata."
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.closed"
-msgstr ""
+msgstr "Questo modulo è chiuso."
 
 #. js-lingui-explicit-id
 #: src/features/library/components/LibraryDetail.tsx

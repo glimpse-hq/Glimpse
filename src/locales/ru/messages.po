@@ -3692,7 +3692,7 @@ msgstr "Не удалось сохранить режимы."
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.error"
-msgstr ""
+msgstr "Не удалось отправить. Повторите попытку."
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/GeneralTab.tsx
@@ -4118,7 +4118,7 @@ msgstr "Готово"
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.done"
-msgstr ""
+msgstr "Готово"
 
 #. js-lingui-explicit-id
 #: src/shared/lib/shortcuts.ts
@@ -7051,7 +7051,7 @@ msgstr "Выбрать..."
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.sendShort"
-msgstr ""
+msgstr "Отправить"
 
 #. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
@@ -7066,7 +7066,7 @@ msgstr "Отправьте завтра."
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.sending"
-msgstr ""
+msgstr "Отправка…"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/ShortcutList.tsx
@@ -7252,7 +7252,7 @@ msgstr "Пропустить"
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.skip"
-msgstr ""
+msgstr "Пропустить"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AboutTab.tsx
@@ -7686,7 +7686,7 @@ msgstr "Спасибо за ваш вклад."
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.thanks"
-msgstr ""
+msgstr "Спасибо за ваш отзыв."
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/steps/LicenseStep.tsx
@@ -7857,7 +7857,7 @@ msgstr "Этот файл имеет неподдерживаемую часто
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.closed"
-msgstr ""
+msgstr "Эта форма закрыта."
 
 #. js-lingui-explicit-id
 #: src/features/library/components/LibraryDetail.tsx

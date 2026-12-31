@@ -217,6 +217,25 @@ export async function dismissAnnouncement(
     : invoke("dismiss_announcement", { id: announcement.id });
 }
 
+const draftKey = (id: string) => `glimpse_feedback_draft_${id}`;
+
+export function readFeedbackDraft(id: string): string {
+  try {
+    return localStorage.getItem(draftKey(id)) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+export function saveFeedbackDraft(id: string, message: string) {
+  try {
+    if (message) localStorage.setItem(draftKey(id), message);
+    else localStorage.removeItem(draftKey(id));
+  } catch {
+    // storage unavailable; the draft just won't outlive the window
+  }
+}
+
 export async function sendFeedback(
   id: string,
   message: string,
@@ -228,5 +247,5 @@ export async function sendFeedback(
     signal: AbortSignal.timeout(15000),
   });
   if (response.status === 204) return "sent";
-  return response.status === 410 ? "closed" : "error";
+  return [404, 410].includes(response.status) ? "closed" : "error";
 }

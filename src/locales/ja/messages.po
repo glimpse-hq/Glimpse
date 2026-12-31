@@ -2555,7 +2555,7 @@ msgstr "モードを保存できませんでした。"
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.error"
-msgstr ""
+msgstr "送信できませんでした。もう一度お試しください。"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/GeneralTab.tsx
@@ -2981,7 +2981,7 @@ msgstr "完了"
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.done"
-msgstr ""
+msgstr "完了"
 
 #. js-lingui-explicit-id
 #: src/shared/lib/shortcuts.ts
@@ -5914,7 +5914,7 @@ msgstr "選択..."
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.sendShort"
-msgstr ""
+msgstr "送信"
 
 #. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
@@ -5929,7 +5929,7 @@ msgstr "明日送ります。"
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.sending"
-msgstr ""
+msgstr "送信中…"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/ShortcutList.tsx
@@ -6115,7 +6115,7 @@ msgstr "スキップ"
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.skip"
-msgstr ""
+msgstr "スキップ"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AboutTab.tsx
@@ -6549,7 +6549,7 @@ msgstr "ご支援ありがとうございます。"
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.thanks"
-msgstr ""
+msgstr "ご意見をお寄せいただきありがとうございます。"
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/steps/LicenseStep.tsx
@@ -6720,7 +6720,7 @@ msgstr "このファイルのサンプルレートには対応していません
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.closed"
-msgstr ""
+msgstr "このフォームは受付を終了しました。"
 
 #. js-lingui-explicit-id
 #: src/features/library/components/LibraryDetail.tsx

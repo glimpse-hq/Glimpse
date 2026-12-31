@@ -3692,7 +3692,7 @@ msgstr "تعذّر حفظ أوضاعك."
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.error"
-msgstr ""
+msgstr "تعذّر الإرسال. يُرجى المحاولة مرة أخرى."
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/GeneralTab.tsx
@@ -4118,7 +4118,7 @@ msgstr "تم"
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.done"
-msgstr ""
+msgstr "تم"
 
 #. js-lingui-explicit-id
 #: src/shared/lib/shortcuts.ts
@@ -7051,7 +7051,7 @@ msgstr "تحديد..."
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.sendShort"
-msgstr ""
+msgstr "إرسال"
 
 #. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
@@ -7066,7 +7066,7 @@ msgstr "أرسله غداً."
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.sending"
-msgstr ""
+msgstr "جارٍ الإرسال…"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/ShortcutList.tsx
@@ -7252,7 +7252,7 @@ msgstr "تخطي"
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.skip"
-msgstr ""
+msgstr "تخطٍّ"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AboutTab.tsx
@@ -7686,7 +7686,7 @@ msgstr "شكرًا لمساهمتك."
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.thanks"
-msgstr ""
+msgstr "شكرًا على مشاركة رأيك."
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/steps/LicenseStep.tsx
@@ -7857,7 +7857,7 @@ msgstr "معدل أخذ العينات في هذا الملف غير مدعوم.
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.closed"
-msgstr ""
+msgstr "هذا النموذج مغلق."
 
 #. js-lingui-explicit-id
 #: src/features/library/components/LibraryDetail.tsx

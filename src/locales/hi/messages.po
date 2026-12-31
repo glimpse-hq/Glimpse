@@ -3692,7 +3692,7 @@ msgstr "आपके मोड सहेजे नहीं जा सके।"
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.error"
-msgstr ""
+msgstr "भेजा नहीं जा सका। कृपया फिर से कोशिश करें।"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/GeneralTab.tsx
@@ -4118,7 +4118,7 @@ msgstr "पूर्ण"
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.done"
-msgstr ""
+msgstr "हो गया"
 
 #. js-lingui-explicit-id
 #: src/shared/lib/shortcuts.ts
@@ -7051,7 +7051,7 @@ msgstr "चुनें..."
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.sendShort"
-msgstr ""
+msgstr "भेजें"
 
 #. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
@@ -7066,7 +7066,7 @@ msgstr "इसे कल भेजें।"
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.sending"
-msgstr ""
+msgstr "भेजा जा रहा है…"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/ShortcutList.tsx
@@ -7252,7 +7252,7 @@ msgstr "छोड़ें"
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.skip"
-msgstr ""
+msgstr "छोड़ें"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AboutTab.tsx
@@ -7686,7 +7686,7 @@ msgstr "योगदान देने के लिए धन्यवाद�
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.thanks"
-msgstr ""
+msgstr "अपनी राय साझा करने के लिए धन्यवाद।"
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/steps/LicenseStep.tsx
@@ -7857,7 +7857,7 @@ msgstr "इस फ़ाइल का सैंपल रेट समर्थ�
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.closed"
-msgstr ""
+msgstr "यह फ़ॉर्म बंद हो चुका है।"
 
 #. js-lingui-explicit-id
 #: src/features/library/components/LibraryDetail.tsx

@@ -39,7 +39,7 @@
   content: "";
   display: block;
   height: 6px;
-  margin: 1.5rem -1.75rem -1.75rem;
+  margin: 1.5rem -1.75rem 0;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='6'%3E%3Cpath fill='%23d6a044' d='M1 6l6-6h10l-6 6z'/%3E%3Cpath fill='%237d88b8' d='M21 6l6-6h10l-6 6z'/%3E%3C/svg%3E")
     repeat-x center;
 }

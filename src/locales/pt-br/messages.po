@@ -2555,7 +2555,7 @@ msgstr "Não foi possível salvar seus modos."
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.error"
-msgstr ""
+msgstr "Não foi possível enviar. Tente novamente."
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/GeneralTab.tsx
@@ -2981,7 +2981,7 @@ msgstr "Concluído"
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.done"
-msgstr ""
+msgstr "Concluído"
 
 #. js-lingui-explicit-id
 #: src/shared/lib/shortcuts.ts
@@ -5914,7 +5914,7 @@ msgstr "Selecionar..."
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.sendShort"
-msgstr ""
+msgstr "Enviar"
 
 #. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
@@ -5929,7 +5929,7 @@ msgstr "Envie amanhã."
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.sending"
-msgstr ""
+msgstr "Enviando…"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/ShortcutList.tsx
@@ -6115,7 +6115,7 @@ msgstr "Pular"
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.skip"
-msgstr ""
+msgstr "Pular"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AboutTab.tsx
@@ -6549,7 +6549,7 @@ msgstr "Agradecemos sua contribuição."
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.thanks"
-msgstr ""
+msgstr "Agradecemos seu feedback."
 
 #. js-lingui-explicit-id
 #: src/features/onboarding/steps/LicenseStep.tsx
@@ -6720,7 +6720,7 @@ msgstr "Este arquivo tem uma taxa de amostragem incompatível."
 #. js-lingui-explicit-id
 #: src/features/news/components/FeedbackForm.tsx
 msgid "announcement.feedback.closed"
-msgstr ""
+msgstr "Este formulário está encerrado."
 
 #. js-lingui-explicit-id
 #: src/features/library/components/LibraryDetail.tsx

@@ -90,7 +90,14 @@ type AnnouncementScreenProps = {
 const AnnouncementScreen = ({ announcement }: AnnouncementScreenProps) =>
   createPortal(
     <Suspense fallback={null}>
-      <AnnouncementDialog announcement={announcement} />
+      <AnnouncementDialog
+        key={
+          announcement.kind === "message"
+            ? announcement.id
+            : announcement.version
+        }
+        announcement={announcement}
+      />
     </Suspense>,
     document.body,
   );
@@ -101,9 +108,12 @@ const AnnouncementDialog = ({ announcement }: AnnouncementScreenProps) => {
   const dialogRef = useRef<HTMLDivElement>(null);
   const pressedBackdrop = useRef(false);
 
+  const markSeen = () => {
+    void dismissAnnouncement(announcement).catch(() => {});
+  };
   const dismiss = () => {
     queryClient.setQueryData(newsKeys.announcement(), null);
-    void dismissAnnouncement(announcement).catch(() => {});
+    markSeen();
   };
   // Escape and backdrop clicks leave a written reply alone; Skip still closes it.
   const [held, setHeld] = useState(false);
@@ -173,10 +183,10 @@ const AnnouncementDialog = ({ announcement }: AnnouncementScreenProps) => {
         )}
         {button?.form ? (
           <FeedbackForm
-            key={button.id}
             id={button.id}
             form={button.form}
             dismiss={dismiss}
+            onAnswered={markSeen}
             onHoldChange={setHeld}
           />
         ) : (
