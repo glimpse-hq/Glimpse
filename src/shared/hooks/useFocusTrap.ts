@@ -5,8 +5,24 @@ const FOCUSABLE =
 
 export const focusableIn = (root: HTMLElement) =>
   Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
-    (element) => element.getClientRects().length > 0,
+    (element) => element.getClientRects().length > 0 && isTabStop(element),
   );
+
+// Tab visits a radio group once: at the checked radio, or the focused one.
+function isTabStop(element: HTMLElement) {
+  if (!(element instanceof HTMLInputElement) || element.type !== "radio")
+    return true;
+  const group = Array.from(
+    (element.form ?? document).querySelectorAll<HTMLInputElement>(
+      'input[type="radio"]:not([disabled])',
+    ),
+  ).filter((radio) => radio.name === element.name);
+  const stop =
+    group.find((radio) => radio.checked) ??
+    group.find((radio) => radio === document.activeElement) ??
+    group[0];
+  return element === stop;
+}
 
 // Open modals and menus, newest last. Their keydown listeners all sit on
 // document and run in the order they were added, so each one handles keys only

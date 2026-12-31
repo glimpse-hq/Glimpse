@@ -4,7 +4,7 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import { useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import type { Components } from "react-markdown";
-import { lazy, Suspense, useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useFocusTrap } from "../../../shared/hooks/useFocusTrap";
 import { openCheckout } from "../../license/api";
@@ -102,16 +102,20 @@ const AnnouncementDialog = ({ announcement }: AnnouncementScreenProps) => {
   const pressedBackdrop = useRef(false);
 
   const dismiss = () => {
-    if (dialogRef.current?.querySelector('form[aria-busy="true"]')) return;
     queryClient.setQueryData(newsKeys.announcement(), null);
     void dismissAnnouncement(announcement).catch(() => {});
+  };
+  // Escape and backdrop clicks leave a written reply alone; Skip still closes it.
+  const [held, setHeld] = useState(false);
+  const dismissUnlessHeld = () => {
+    if (!held) dismiss();
   };
   const button = announcement.kind === "message" ? announcement : null;
   // Focuses the panel before the trap would pick a button or link, so no focus ring shows on open.
   useEffect(() => {
     if (!button?.form) dialogRef.current?.focus({ preventScroll: true });
   }, [button?.form]);
-  useFocusTrap(dialogRef, true, dismiss);
+  useFocusTrap(dialogRef, true, dismissUnlessHeld);
 
   const act = () => {
     dismiss();
@@ -140,7 +144,7 @@ const AnnouncementDialog = ({ announcement }: AnnouncementScreenProps) => {
       }}
       onClick={(event) => {
         if (pressedBackdrop.current && event.target === event.currentTarget) {
-          dismiss();
+          dismissUnlessHeld();
         }
       }}
     >
@@ -173,6 +177,7 @@ const AnnouncementDialog = ({ announcement }: AnnouncementScreenProps) => {
             id={button.id}
             form={button.form}
             dismiss={dismiss}
+            onHoldChange={setHeld}
           />
         ) : (
           <>

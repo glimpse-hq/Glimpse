@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { sendFeedback, type AnnouncementForm } from "../api";
 import "./FeedbackForm.css";
 
@@ -30,10 +30,12 @@ function Postmark() {
 
 export default function FeedbackForm({
   dismiss,
+  onHoldChange,
   id,
   form,
 }: {
   dismiss: () => void;
+  onHoldChange: (held: boolean) => void;
   id: string;
   form: AnnouncementForm;
 }) {
@@ -44,13 +46,19 @@ export default function FeedbackForm({
     "idle" | "sending" | "sent" | "closed" | "error"
   >("idle");
   const sending = status === "sending";
+  const done = status === "sent" || status === "closed";
   const canSend = !sending && !!message.trim();
+  const held = sending || (!done && !form.choices && !!message.trim());
+
+  useEffect(() => onHoldChange(held), [held, onHoldChange]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (!canSend) return;
     setStatus("sending");
-    setStatus(await sendFeedback(id, message).catch(() => "error" as const));
+    setStatus(
+      await sendFeedback(id, message.trim()).catch(() => "error" as const),
+    );
   }
 
   return (
@@ -74,7 +82,7 @@ export default function FeedbackForm({
       >
         {form.question}
       </p>
-      {status === "sent" || status === "closed" ? (
+      {done ? (
         <div className="mt-6 flex items-center justify-between gap-3">
           <p role="status" className="ui-text-body ui-color-primary">
             {status === "closed"

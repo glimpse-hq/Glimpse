@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 
-const FEED_URL = "https://tryglimpse.cc/blog.json";
+const SITE_URL = "https://sayglimpse.com";
+const FEED_URL = `${SITE_URL}/blog.json`;
 const CACHE_KEY = "glimpse_news_cache";
 const LAST_SEEN_KEY = "glimpse_news_last_seen";
 
@@ -216,22 +217,16 @@ export async function dismissAnnouncement(
     : invoke("dismiss_announcement", { id: announcement.id });
 }
 
-export async function sendFeedback(id: string, message: string) {
-  const response = await fetch(
-    `https://tryglimpse.cc/api/feedback/${encodeURIComponent(id)}`,
-    {
-      method: "POST",
-      redirect: "error",
-      headers: { "Content-Type": "text/plain;charset=UTF-8" },
-      body: message.trim(),
-      credentials: "omit",
-      referrerPolicy: "no-referrer",
-      signal: AbortSignal.timeout(15000),
-    },
-  );
-  return response.status === 204
-    ? "sent"
-    : response.status === 410
-      ? "closed"
-      : "error";
+export async function sendFeedback(
+  id: string,
+  message: string,
+): Promise<"sent" | "closed" | "error"> {
+  const response = await fetch(`${SITE_URL}/api/feedback/${id}`, {
+    method: "POST",
+    redirect: "error",
+    body: message,
+    signal: AbortSignal.timeout(15000),
+  });
+  if (response.status === 204) return "sent";
+  return response.status === 410 ? "closed" : "error";
 }

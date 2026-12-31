@@ -11,12 +11,13 @@ use tauri_plugin_opener::OpenerExt;
 
 use crate::{AppRuntime, AppState, license, platform, settings::SettingsStore, toast};
 
-const FEED_URL: &str = "https://tryglimpse.cc/announcements.signed.json";
+const FEED_URL: &str = "https://sayglimpse.com/announcements.signed.json";
 /// Glimpse-Site signs the feed with the matching private key.
 const FEED_PUBLIC_KEY: &str = "s/qsUv+2vEf3fc1UntU9fGA3Xjv556eUec7zX7V/K+E=";
 const RELEASE_URL: &str = "https://api.github.com/repos/glimpse-hq/Glimpse/releases/tags/v";
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 const FEED_VERSION: u32 = 2;
+const FORM_VERSION: u32 = 1;
 const KEY_SEEN: &str = "announcements_seen";
 const KEY_TOASTED: &str = "announcements_toasted";
 const TOAST_CHECK_INTERVAL: Duration = Duration::from_secs(60 * 60);
@@ -77,25 +78,6 @@ pub struct FeedbackForm {
     question: String,
     choices: Option<Vec<String>>,
     thanks: Option<String>,
-}
-
-impl FeedbackForm {
-    fn supported(&self) -> bool {
-        let valid = |s: &str, limit| {
-            !s.trim().is_empty() && s.chars().count() <= limit && !s.contains(char::is_control)
-        };
-        self.version == 1
-            && valid(&self.title, 80)
-            && valid(&self.question, 400)
-            && self.thanks.as_ref().is_none_or(|s| valid(s, 200))
-            && self.choices.as_ref().is_none_or(|choices| {
-                (2..=6).contains(&choices.len())
-                    && choices
-                        .iter()
-                        .enumerate()
-                        .all(|(i, s)| valid(s, 80) && !choices[..i].contains(s))
-            })
-    }
 }
 
 /// Unknown keys reject the item, so targeting added later never reaches an
@@ -474,11 +456,7 @@ async fn fetch_feed(client: &Client) -> Option<Vec<FeedItem>> {
         .await
         .inspect_err(|err| tracing::warn!("[announcements] feed unreadable: {err}"))
         .ok()?;
-    feed_items(&signed)
-}
-
-fn feed_items(signed: &SignedFeed) -> Option<Vec<FeedItem>> {
-    let mut feed = verified_feed(signed)?;
+    let mut feed = verified_feed(&signed)?;
     if feed.version != FEED_VERSION {
         tracing::warn!("[announcements] skipping feed version {}", feed.version);
         return None;
@@ -488,22 +466,12 @@ fn feed_items(signed: &SignedFeed) -> Option<Vec<FeedItem>> {
             .into_iter()
             .filter_map(|item| {
                 let mut item: FeedItem = serde_json::from_value(item).ok()?;
-                // Older clients ignore the signed forms table and open the same item's URL.
-                if let Some(value) = feed.forms.remove(&item.id)
-                    && !item.id.is_empty()
-                    && item.id.len() <= 64
-                    && item
-                        .id
-                        .bytes()
-                        .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
-                    && item.checkout.is_none()
-                    && item.url.as_deref()
-                        == Some(&format!("https://sayglimpse.com/feedback/{}/", item.id))
-                {
-                    item.form = serde_json::from_value::<FeedbackForm>(value)
-                        .ok()
-                        .filter(FeedbackForm::supported);
-                }
+                // Without a form this version can show, the item keeps its button and link.
+                item.form = feed
+                    .forms
+                    .remove(&item.id)
+                    .and_then(|form| serde_json::from_value::<FeedbackForm>(form).ok())
+                    .filter(|form| form.version == FORM_VERSION);
                 Some(item)
             })
             .collect(),
