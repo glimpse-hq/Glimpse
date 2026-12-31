@@ -1,3 +1,9 @@
+1.5.5
+
+### Improvements
+
+- Searching your dictation history is faster and more forgiving. It finds words in any order, allows for small typos and missing accents, and shows the best matches first.
+
 1.5.4
 
 ### Improvements

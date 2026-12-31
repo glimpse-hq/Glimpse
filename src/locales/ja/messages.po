@@ -1734,6 +1734,11 @@ msgid "settings.local_api.behavior"
 msgstr "動作"
 
 #. js-lingui-explicit-id
+#: src/features/transcriptions/components/TranscriptionList.tsx
+msgid "transcriptions.sort.relevance"
+msgstr "関連度順"
+
+#. js-lingui-explicit-id
 #: src/features/license/components/DictationStatsPanel.tsx
 msgid "settings.stats.best_streak"
 msgstr "最長連続記録"

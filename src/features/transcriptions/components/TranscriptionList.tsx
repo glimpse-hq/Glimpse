@@ -61,7 +61,7 @@ const TranscriptionList: React.FC<TranscriptionListProps> = ({
   const searchRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const refocusSearchButton = useRef(false);
-  const debouncedSearchQuery = useDebouncedValue(searchQuery, 300);
+  const debouncedSearchQuery = useDebouncedValue(searchQuery, 75);
   const shiftHeld = useShiftHeld(isActive);
 
   useClickOutside(
@@ -101,22 +101,20 @@ const TranscriptionList: React.FC<TranscriptionListProps> = ({
     () => parseTranscriptionSearch(searchQuery),
     [searchQuery],
   );
-  const debouncedText = useMemo(
-    () => parseTranscriptionSearch(debouncedSearchQuery).text,
-    [debouncedSearchQuery],
-  );
-  const filter = useMemo(
-    () => ({
-      search: debouncedText.trim() || undefined,
-      afterMs: parsed.after?.getTime(),
-      beforeMs: parsed.before?.getTime(),
-      sort: parsed.sort,
-    }),
-    [debouncedText, parsed.after, parsed.before, parsed.sort],
-  );
+  const filter = useMemo(() => {
+    const { text, after, before, sort } =
+      parseTranscriptionSearch(debouncedSearchQuery);
+    return {
+      search: text || undefined,
+      afterMs: after?.getTime(),
+      beforeMs: before?.getTime(),
+      sort,
+    };
+  }, [debouncedSearchQuery]);
 
   const {
     firstPage,
+    isPlaceholder,
     filterKey,
     totalCount,
     recordAt,
@@ -153,7 +151,7 @@ const TranscriptionList: React.FC<TranscriptionListProps> = ({
   );
 
   useLayoutEffect(() => {
-    if (!firstPage || parsed.sort !== "recent") return;
+    if (!firstPage || isPlaceholder || filter.sort !== "recent") return;
     const previous = previousHead.current;
     const head = firstPage.items[0];
     previousHead.current = {
@@ -167,7 +165,7 @@ const TranscriptionList: React.FC<TranscriptionListProps> = ({
       fresh.add(record.id);
     }
     if (fresh.size) setFreshIds(fresh);
-  }, [firstPage, filterKey, parsed.sort]);
+  }, [firstPage, isPlaceholder, filterKey, filter.sort]);
 
   useEffect(() => {
     if (freshIds.size === 0) return;
@@ -175,7 +173,7 @@ const TranscriptionList: React.FC<TranscriptionListProps> = ({
     return () => clearTimeout(timer);
   }, [freshIds]);
 
-  const isTimeSorted = parsed.sort === "recent" || parsed.sort === "oldest";
+  const isTimeSorted = filter.sort === "recent" || filter.sort === "oldest";
 
   const formatGroupLabel = useCallback(
     (date: Date) => formatDayLabel(date, i18n),
@@ -227,6 +225,13 @@ const TranscriptionList: React.FC<TranscriptionListProps> = ({
       label: t({ id: "transcriptions.time.7d", message: "Past 7 days" }),
     },
   ];
+
+  if (parsed.text) {
+    sortOptions.unshift({
+      value: "relevance",
+      label: t({ id: "transcriptions.sort.relevance", message: "Best match" }),
+    });
+  }
 
   const activeTimePreset = currentTimePreset(parsed.after, parsed.before);
 
@@ -374,7 +379,10 @@ const TranscriptionList: React.FC<TranscriptionListProps> = ({
                   id: "transcriptions.list.filter.aria",
                   message: "Sort and filter transcriptions",
                 })}
-                active={parsed.sort !== "recent" || activeTimePreset !== "any"}
+                active={
+                  parsed.sort !== (parsed.text ? "relevance" : "recent") ||
+                  activeTimePreset !== "any"
+                }
                 onClear={() =>
                   setSearchQuery((q) =>
                     withTimePreset(withSortToken(q, "recent"), "any"),
@@ -392,7 +400,9 @@ const TranscriptionList: React.FC<TranscriptionListProps> = ({
                       label: opt.label,
                       selected: opt.value === parsed.sort,
                       onSelect: () =>
-                        setSearchQuery((q) => withSortToken(q, opt.value)),
+                        setSearchQuery((q) =>
+                          withSortToken(q, opt.value, true),
+                        ),
                     })),
                   },
                   {

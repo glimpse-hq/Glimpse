@@ -1888,6 +1888,7 @@ fn open_data_dir(path: Option<String>, app: AppHandle<AppRuntime>) -> Result<(),
 #[tauri::command]
 async fn get_transcriptions_page(
     search: Option<String>,
+    typos: Option<bool>,
     after_ms: Option<i64>,
     before_ms: Option<i64>,
     sort: storage::TranscriptionSort,
@@ -1898,7 +1899,7 @@ async fn get_transcriptions_page(
     let storage = state.storage();
     tauri::async_runtime::spawn_blocking(move || {
         storage.get_transcriptions_page(
-            search.as_deref(),
+            search.as_deref().map(|s| (s, typos.unwrap_or(true))),
             after_ms,
             before_ms,
             sort,

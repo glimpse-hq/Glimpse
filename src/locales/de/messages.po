@@ -2871,6 +2871,11 @@ msgid "settings.local_api.behavior"
 msgstr "Verhalten"
 
 #. js-lingui-explicit-id
+#: src/features/transcriptions/components/TranscriptionList.tsx
+msgid "transcriptions.sort.relevance"
+msgstr "Beste Übereinstimmung"
+
+#. js-lingui-explicit-id
 #: src/features/license/components/DictationStatsPanel.tsx
 msgid "settings.stats.best_streak"
 msgstr "Beste Serie"
