@@ -15,7 +15,7 @@ type CompletePayload = { record?: { id: string } | null };
 type ErrorPayload = { stage: string; id?: string };
 
 const PAGE_SIZE = 100;
-const FIRST_PAGE = [0];
+const NO_PAGES: number[] = [];
 
 type VisibleRange = { startIndex: number; endIndex: number };
 type PageRequest = { filterKey: string; pages: number[] };
@@ -35,7 +35,7 @@ const getPagesForRange = (
   const pageCount = Math.ceil(totalCount / PAGE_SIZE);
   const first = Math.max(0, Math.floor(startIndex / PAGE_SIZE) - 1);
   const last = Math.min(pageCount - 1, Math.floor((endIndex + 75) / PAGE_SIZE));
-  const pages = [0];
+  const pages: number[] = [];
   for (let page = first; page <= last; page += 1) {
     if (page !== 0) pages.push(page);
   }
@@ -64,32 +64,49 @@ export function useTranscriptionList(
   const filterKey = getFilterKey(filter);
   const [pageRequest, setPageRequest] = useState<PageRequest>(() => ({
     filterKey,
-    pages: FIRST_PAGE,
+    pages: NO_PAGES,
   }));
   const requestedPages =
-    pageRequest.filterKey === filterKey ? pageRequest.pages : FIRST_PAGE;
+    pageRequest.filterKey === filterKey ? pageRequest.pages : NO_PAGES;
+  const typos = /(?:^|\s)[\p{L}\p{M}]{5,}(?=\s|$)/u.test(filter.search ?? "");
+  const exact = useQuery({
+    queryKey: [...transcriptionKeys.page(filter, 0), "exact"],
+    queryFn: () =>
+      transcriptionsApi.getTranscriptionsPage(filter, PAGE_SIZE, 0, false),
+    enabled: enabled && typos,
+    staleTime: Infinity,
+    gcTime: 60_000,
+  });
+  const pageOptions = (page: number) => ({
+    queryKey: transcriptionKeys.page(filter, page),
+    queryFn: () =>
+      transcriptionsApi.getTranscriptionsPage(
+        filter,
+        PAGE_SIZE,
+        page * PAGE_SIZE,
+        typos,
+      ),
+    enabled: enabled && (!typos || exact.isFetched),
+    staleTime: Infinity,
+    gcTime: 60_000,
+  });
+  const first = useQuery({
+    ...pageOptions(0),
+    placeholderData: (previous) =>
+      exact.data?.totalCount ? exact.data : previous,
+  });
   const pageQueries = useQueries({
-    queries: requestedPages.map((page) => ({
-      queryKey: transcriptionKeys.page(filter, page),
-      queryFn: () =>
-        transcriptionsApi.getTranscriptionsPage(
-          filter,
-          PAGE_SIZE,
-          page * PAGE_SIZE,
-        ),
-      enabled,
-      staleTime: Infinity,
-      gcTime: 60_000,
-    })),
+    queries: requestedPages.map(pageOptions),
   });
   const pageByIndex = useMemo(() => {
     const pages = new Map<number, TranscriptionPage>();
+    if (first.data) pages.set(0, first.data);
     requestedPages.forEach((page, index) => {
       const data = pageQueries[index]?.data;
       if (data) pages.set(page, data);
     });
     return pages;
-  }, [pageQueries, requestedPages]);
+  }, [first.data, pageQueries, requestedPages]);
   const totalCount = pageByIndex.get(0)?.totalCount ?? 0;
 
   const requestRange = useCallback(
@@ -127,13 +144,14 @@ export function useTranscriptionList(
 
   return {
     firstPage: pageByIndex.get(0),
+    isPlaceholder: first.isPlaceholderData,
     filterKey,
     totalCount,
     recordAt,
     previousTimestampAt,
     requestRange,
-    isLoading: pageQueries[0]?.isLoading ?? enabled,
-    isFetched: pageQueries[0]?.isFetched ?? false,
+    isLoading: !first.data && (exact.isLoading || first.isLoading),
+    isFetched: !!first.data || first.isFetched,
   };
 }
 

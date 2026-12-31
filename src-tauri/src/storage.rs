@@ -1,3 +1,5 @@
+mod search;
+
 use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::io;
@@ -101,6 +103,7 @@ pub struct TodayDictationStats {
 #[derive(Debug, Clone, Copy, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum TranscriptionSort {
+    Relevance,
     Recent,
     Oldest,
     Longest,
@@ -250,6 +253,7 @@ impl StorageManager {
 
         Self::configure_connection(&connection)?;
         Self::apply_migrations(&connection)?;
+        search::install(&connection)?;
 
         let library_root = db_path
             .parent()
@@ -485,26 +489,23 @@ impl StorageManager {
 
     pub fn get_transcriptions_page(
         &self,
-        search: Option<&str>,
+        search: Option<(&str, bool)>,
         after_ms: Option<i64>,
         before_ms: Option<i64>,
         sort: TranscriptionSort,
         limit: usize,
         offset: usize,
     ) -> Result<TranscriptionPage> {
-        let search = search.map(str::trim).filter(|value| !value.is_empty());
+        let search = search
+            .map(|(s, typos)| (s.trim(), typos))
+            .filter(|(s, _)| !s.is_empty());
         let mut conditions = Vec::new();
         let mut values = Vec::new();
 
-        if let Some(search) = search {
-            let escaped = search
-                .replace('\\', "\\\\")
-                .replace('%', "\\%")
-                .replace('_', "\\_");
-            conditions.push("(text LIKE ? ESCAPE '\\' OR raw_text LIKE ? ESCAPE '\\')");
-            let pattern = Value::Text(format!("%{escaped}%"));
-            values.push(pattern.clone());
-            values.push(pattern);
+        if let Some((search, typos)) = search {
+            conditions.push("history_score(?1, text, raw_text, ?2) IS NOT NULL");
+            values.push(Value::Text(search.to_owned()));
+            values.push(Value::Integer(typos.into()));
         }
         if let Some(after_ms) = after_ms {
             conditions.push("timestamp >= ?");
@@ -521,7 +522,12 @@ impl StorageManager {
             format!(" WHERE {}", conditions.join(" AND "))
         };
         let order_clause = match sort {
-            TranscriptionSort::Recent => "timestamp DESC, id DESC",
+            TranscriptionSort::Relevance
+                if search.is_some_and(|(s, typos)| typos || s.contains(char::is_whitespace)) =>
+            {
+                "history_score(?1, text, raw_text, ?2) DESC, timestamp DESC, id DESC"
+            }
+            TranscriptionSort::Relevance | TranscriptionSort::Recent => "timestamp DESC, id DESC",
             TranscriptionSort::Oldest => "timestamp ASC, id ASC",
             TranscriptionSort::Longest => "word_count DESC, timestamp DESC, id DESC",
             TranscriptionSort::Shortest => "word_count ASC, timestamp DESC, id DESC",
@@ -1588,7 +1594,7 @@ mod tests {
 
         let search = storage
             .get_transcriptions_page(
-                Some("searchable"),
+                Some(("searchable", true)),
                 None,
                 None,
                 TranscriptionSort::Recent,

@@ -65,6 +65,7 @@ dependencies = [
  "tracing",
  "tracing-appender",
  "tracing-subscriber",
+ "unicode-normalization",
  "unicode-segmentation",
  "uuid",
  "wgpu",

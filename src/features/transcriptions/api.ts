@@ -9,9 +9,11 @@ export async function getTranscriptionsPage(
   filter: TranscriptionFilter,
   limit: number,
   offset: number,
+  typos: boolean,
 ): Promise<TranscriptionPage> {
   return invoke<TranscriptionPage>("get_transcriptions_page", {
     search: filter.search,
+    typos,
     afterMs: filter.afterMs,
     beforeMs: filter.beforeMs,
     sort: filter.sort,

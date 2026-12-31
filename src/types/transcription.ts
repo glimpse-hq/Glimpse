@@ -33,7 +33,8 @@ export type TodayDictationStats = {
   llmCleanedCount: number;
 };
 
-export type TranscriptionSort = "recent" | "oldest" | "longest" | "shortest";
+export type TranscriptionSort =
+  "relevance" | "recent" | "oldest" | "longest" | "shortest";
 
 export type TranscriptionFilter = {
   search?: string;

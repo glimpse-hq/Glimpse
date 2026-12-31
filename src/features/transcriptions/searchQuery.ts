@@ -44,7 +44,7 @@ function parseDate(value: string): Date | null {
 export function parseTranscriptionSearch(
   query: string,
 ): ParsedTranscriptionSearch {
-  let sort: TranscriptionSort = "recent";
+  let sort: TranscriptionSort | undefined;
   let after: Date | null = null;
   let before: Date | null = null;
   const text: string[] = [];
@@ -58,8 +58,12 @@ export function parseTranscriptionSearch(
 
       if (key === "sort") {
         const v = value.toLowerCase();
-        sort =
-          v === "oldest" || v === "longest" || v === "shortest" ? v : "recent";
+        if (v !== "relevance") {
+          sort =
+            v === "oldest" || v === "longest" || v === "shortest"
+              ? v
+              : "recent";
+        }
         continue;
       }
       if (key === "after") {
@@ -88,12 +92,22 @@ export function parseTranscriptionSearch(
     text.push(token);
   }
 
-  return { text: text.join(" "), sort, after, before };
+  return {
+    text: text.join(" "),
+    sort: sort ?? (text.length ? "relevance" : "recent"),
+    after,
+    before,
+  };
 }
 
-export function withSortToken(query: string, sort: TranscriptionSort): string {
+export function withSortToken(
+  query: string,
+  sort: TranscriptionSort,
+  explicit = false,
+): string {
   const parts = query.split(/\s+/).filter((p) => p && !/^sort:/i.test(p));
-  if (sort !== "recent") parts.push(`sort:${sort}`);
+  if (sort !== "relevance" && (explicit || sort !== "recent"))
+    parts.push(`sort:${sort}`);
   return parts.join(" ");
 }
 
