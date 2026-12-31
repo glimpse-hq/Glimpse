@@ -68,7 +68,7 @@ export function useTranscriptionList(
   }));
   const requestedPages =
     pageRequest.filterKey === filterKey ? pageRequest.pages : NO_PAGES;
-  const typos = /(?:^|\s)\p{L}{5,}(?=\s|$)/u.test(filter.search ?? "");
+  const typos = /(?:^|\s)[\p{L}\p{M}]{5,}(?=\s|$)/u.test(filter.search ?? "");
   const exact = useQuery({
     queryKey: [...transcriptionKeys.page(filter, 0), "exact"],
     queryFn: () =>

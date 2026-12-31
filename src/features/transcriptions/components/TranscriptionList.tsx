@@ -9,7 +9,7 @@ import React, {
 } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { MagnifyingGlass as Search, X } from "@phosphor-icons/react";
-import { Virtuoso } from "react-virtuoso";
+import { Virtuoso, type VirtuosoHandle } from "react-virtuoso";
 import {
   useTranscriptionList,
   useDeleteTranscription,
@@ -142,6 +142,11 @@ const TranscriptionList: React.FC<TranscriptionListProps> = ({
   const rememberOverflow = useCallback((id: string, overflowing: boolean) => {
     overflowByIdRef.current.set(id, overflowing);
   }, []);
+
+  const listRef = useRef<VirtuosoHandle>(null);
+  useLayoutEffect(() => {
+    listRef.current?.scrollTo({ top: 0 });
+  }, [filterKey]);
 
   const previousHead = useRef<{ filterKey: string; timestamp: number } | null>(
     null,
@@ -401,7 +406,7 @@ const TranscriptionList: React.FC<TranscriptionListProps> = ({
                       selected: opt.value === parsed.sort,
                       onSelect: () =>
                         setSearchQuery((q) =>
-                          withSortToken(q, opt.value, true),
+                          withSortToken(q, opt.value, !!parsed.text),
                         ),
                     })),
                   },
@@ -526,6 +531,7 @@ const TranscriptionList: React.FC<TranscriptionListProps> = ({
             )}
             {/* .column-scroll's side padding would overflow Virtuoso's rows. */}
             <Virtuoso
+              ref={listRef}
               style={{ height: "100%", overflowY: "scroll" }}
               totalCount={showInitialLoading ? 0 : totalCount}
               defaultItemHeight={124}

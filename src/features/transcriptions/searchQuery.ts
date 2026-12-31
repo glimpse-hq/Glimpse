@@ -58,8 +58,12 @@ export function parseTranscriptionSearch(
 
       if (key === "sort") {
         const v = value.toLowerCase();
-        sort =
-          v === "oldest" || v === "longest" || v === "shortest" ? v : "recent";
+        if (v !== "relevance") {
+          sort =
+            v === "oldest" || v === "longest" || v === "shortest"
+              ? v
+              : "recent";
+        }
         continue;
       }
       if (key === "after") {

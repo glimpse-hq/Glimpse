@@ -496,7 +496,6 @@ impl StorageManager {
         limit: usize,
         offset: usize,
     ) -> Result<TranscriptionPage> {
-        let conn = self.connection.lock();
         let search = search
             .map(|(s, typos)| (s.trim(), typos))
             .filter(|(s, _)| !s.is_empty());
@@ -507,11 +506,6 @@ impl StorageManager {
             conditions.push("history_score(?1, text, raw_text, ?2) IS NOT NULL");
             values.push(Value::Text(search.to_owned()));
             values.push(Value::Integer(typos.into()));
-            if let Some(pattern) = search::candidates(&conn, search, typos)? {
-                conditions
-                    .push("rowid IN (SELECT rowid FROM history_fts WHERE history_fts MATCH ?)");
-                values.push(Value::Text(pattern));
-            }
         }
         if let Some(after_ms) = after_ms {
             conditions.push("timestamp >= ?");
@@ -549,6 +543,7 @@ impl StorageManager {
              ORDER BY {order_clause}
              LIMIT ? OFFSET ?"
         );
+        let conn = self.connection.lock();
         let total_count = if offset == 0 {
             let count_query = format!("SELECT COUNT(*) FROM transcriptions{where_clause}");
             Some(
