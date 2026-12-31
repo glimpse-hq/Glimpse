@@ -4,7 +4,6 @@ use parking_lot::Mutex;
 use reqwest::Client;
 use ring::signature::{ED25519, UnparsedPublicKey};
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, Manager};
 use tauri_plugin_opener::OpenerExt;
@@ -17,7 +16,6 @@ const FEED_PUBLIC_KEY: &str = "s/qsUv+2vEf3fc1UntU9fGA3Xjv556eUec7zX7V/K+E=";
 const RELEASE_URL: &str = "https://api.github.com/repos/glimpse-hq/Glimpse/releases/tags/v";
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 const FEED_VERSION: u32 = 2;
-const FORM_VERSION: u32 = 1;
 const KEY_SEEN: &str = "announcements_seen";
 const KEY_TOASTED: &str = "announcements_toasted";
 const TOAST_CHECK_INTERVAL: Duration = Duration::from_secs(60 * 60);
@@ -40,7 +38,6 @@ pub enum Announcement {
     Message {
         id: String,
         markdown: String,
-        form: Option<FeedbackForm>,
         button: Option<String>,
         url: Option<String>,
         checkout: Option<String>,
@@ -58,26 +55,6 @@ struct SignedFeed {
 struct Feed {
     version: u32,
     items: Vec<serde_json::Value>,
-    #[serde(default)]
-    forms: HashMap<String, serde_json::Value>,
-}
-
-#[derive(Clone, Deserialize, Serialize)]
-#[serde(rename_all = "lowercase")]
-enum FormLayout {
-    Plain,
-    Postcard,
-}
-
-#[derive(Clone, Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
-pub struct FeedbackForm {
-    version: u32,
-    layout: FormLayout,
-    title: String,
-    question: String,
-    choices: Option<Vec<String>>,
-    thanks: Option<String>,
 }
 
 /// Unknown keys reject the item, so targeting added later never reaches an
@@ -85,8 +62,6 @@ pub struct FeedbackForm {
 #[derive(Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 struct FeedItem {
-    #[serde(skip)]
-    form: Option<FeedbackForm>,
     id: String,
     markdown: String,
     #[serde(default)]
@@ -140,7 +115,6 @@ impl FeedItem {
         Announcement::Message {
             id: self.id,
             markdown: self.markdown,
-            form: self.form,
             button: self.button,
             url: self.url,
             checkout: self.checkout,
@@ -456,7 +430,7 @@ async fn fetch_feed(client: &Client) -> Option<Vec<FeedItem>> {
         .await
         .inspect_err(|err| tracing::warn!("[announcements] feed unreadable: {err}"))
         .ok()?;
-    let mut feed = verified_feed(&signed)?;
+    let feed = verified_feed(&signed)?;
     if feed.version != FEED_VERSION {
         tracing::warn!("[announcements] skipping feed version {}", feed.version);
         return None;
@@ -464,16 +438,7 @@ async fn fetch_feed(client: &Client) -> Option<Vec<FeedItem>> {
     Some(
         feed.items
             .into_iter()
-            .filter_map(|item| {
-                let mut item: FeedItem = serde_json::from_value(item).ok()?;
-                // Without a form this version can show, the item keeps its button and link.
-                item.form = feed
-                    .forms
-                    .remove(&item.id)
-                    .and_then(|form| serde_json::from_value::<FeedbackForm>(form).ok())
-                    .filter(|form| form.version == FORM_VERSION);
-                Some(item)
-            })
+            .filter_map(|item| serde_json::from_value(item).ok())
             .collect(),
     )
 }

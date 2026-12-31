@@ -8,8 +8,13 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useFocusTrap } from "../../../shared/hooks/useFocusTrap";
 import { openCheckout } from "../../license/api";
-import { dismissAnnouncement, type Announcement } from "../api";
-import FeedbackForm from "./FeedbackForm";
+import {
+  announcementTitle,
+  dismissAnnouncement,
+  feedbackPage,
+  type Announcement,
+} from "../api";
+import FeedbackFrame from "./FeedbackFrame";
 import { newsKeys } from "../queries";
 
 const ReleaseNotesMarkdown = lazy(
@@ -108,6 +113,15 @@ const AnnouncementDialog = ({ announcement }: AnnouncementScreenProps) => {
   const dialogRef = useRef<HTMLDivElement>(null);
   const pressedBackdrop = useRef(false);
 
+  const button = announcement.kind === "message" ? announcement : null;
+  const page = feedbackPage(announcement);
+  // Hidden until the page has drawn itself. If it can't, the message and its link show instead.
+  const [frame, setFrame] = useState<"loading" | "shown" | "failed">(
+    page ? "loading" : "failed",
+  );
+  const visible = frame !== "loading";
+  const held = useRef(false);
+
   const markSeen = () => {
     void dismissAnnouncement(announcement).catch(() => {});
   };
@@ -115,17 +129,15 @@ const AnnouncementDialog = ({ announcement }: AnnouncementScreenProps) => {
     queryClient.setQueryData(newsKeys.announcement(), null);
     markSeen();
   };
-  // Escape and backdrop clicks leave a written reply alone; Skip still closes it.
-  const [held, setHeld] = useState(false);
+  // Escape and backdrop clicks leave a written reply alone; the page's Skip still closes it.
   const dismissUnlessHeld = () => {
-    if (!held) dismiss();
+    if (!held.current) dismiss();
   };
-  const button = announcement.kind === "message" ? announcement : null;
   // Focuses the panel before the trap would pick a button or link, so no focus ring shows on open.
   useEffect(() => {
-    if (!button?.form) dialogRef.current?.focus({ preventScroll: true });
-  }, [button?.form]);
-  useFocusTrap(dialogRef, true, dismissUnlessHeld);
+    if (frame === "failed") dialogRef.current?.focus({ preventScroll: true });
+  }, [frame]);
+  useFocusTrap(dialogRef, visible, dismissUnlessHeld);
 
   const act = () => {
     dismiss();
@@ -145,9 +157,9 @@ const AnnouncementDialog = ({ announcement }: AnnouncementScreenProps) => {
   return (
     <motion.div
       initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
+      animate={{ opacity: visible ? 1 : 0 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 px-6 backdrop-blur-xs"
+      className={`fixed inset-0 z-[100] flex items-center justify-center bg-black/70 px-6 backdrop-blur-xs ${visible ? "" : "invisible"}`}
       // A press that starts inside the panel (like a scrollbar drag) and ends here doesn't close it.
       onPointerDown={(event) => {
         pressedBackdrop.current = event.target === event.currentTarget;
@@ -161,14 +173,19 @@ const AnnouncementDialog = ({ announcement }: AnnouncementScreenProps) => {
       <motion.div
         ref={dialogRef}
         initial={{ scale: 0.96, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
+        animate={visible ? { scale: 1, opacity: 1 } : undefined}
         exit={{ scale: 0.96, opacity: 0 }}
         transition={{ duration: 0.18 }}
         className="flex max-h-[min(80vh,640px)] w-full max-w-[440px] flex-col overflow-hidden rounded-2xl border border-border-primary bg-surface-tertiary ui-shadow-modal-deep outline-hidden"
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="announcement-title"
+        aria-labelledby={frame === "shown" ? undefined : "announcement-title"}
+        aria-label={
+          button && frame === "shown"
+            ? announcementTitle(button.markdown)
+            : undefined
+        }
       >
         {announcement.kind === "releaseNotes" && (
           <h2
@@ -181,13 +198,16 @@ const AnnouncementDialog = ({ announcement }: AnnouncementScreenProps) => {
             })}
           </h2>
         )}
-        {button?.form ? (
-          <FeedbackForm
+        {button && page && frame !== "failed" ? (
+          <FeedbackFrame
             id={button.id}
-            form={button.form}
-            dismiss={dismiss}
-            onAnswered={markSeen}
-            onHoldChange={setHeld}
+            url={page}
+            title={announcementTitle(button.markdown)}
+            held={held}
+            onShown={() => setFrame("shown")}
+            onFailed={() => setFrame("failed")}
+            onSent={markSeen}
+            onClose={dismiss}
           />
         ) : (
           <>

@@ -2553,11 +2553,6 @@ msgid "personalization.save_failed"
 msgstr "モードを保存できませんでした。"
 
 #. js-lingui-explicit-id
-#: src/features/news/components/FeedbackForm.tsx
-msgid "announcement.feedback.error"
-msgstr "送信できませんでした。もう一度お試しください。"
-
-#. js-lingui-explicit-id
 #: src/features/settings/components/tabs/GeneralTab.tsx
 msgid "settings.general.microphone_test.generic_error"
 msgstr "マイクテストを開始できませんでした。"
@@ -2976,11 +2971,6 @@ msgstr "完了"
 #. js-lingui-explicit-id
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.active.done"
-msgstr "完了"
-
-#. js-lingui-explicit-id
-#: src/features/news/components/FeedbackForm.tsx
-msgid "announcement.feedback.done"
 msgstr "完了"
 
 #. js-lingui-explicit-id
@@ -5912,11 +5902,6 @@ msgid "dropdown.placeholder"
 msgstr "選択..."
 
 #. js-lingui-explicit-id
-#: src/features/news/components/FeedbackForm.tsx
-msgid "announcement.feedback.sendShort"
-msgstr "送信"
-
-#. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.menu.send_feedback"
 msgstr "フィードバックを送信"
@@ -5925,11 +5910,6 @@ msgstr "フィードバックを送信"
 #: src/features/onboarding/steps/LicenseStep.tsx
 msgid "onboarding.license_step.tile_cleanup_after"
 msgstr "明日送ります。"
-
-#. js-lingui-explicit-id
-#: src/features/news/components/FeedbackForm.tsx
-msgid "announcement.feedback.sending"
-msgstr "送信中…"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/ShortcutList.tsx
@@ -6110,11 +6090,6 @@ msgstr "スキップ"
 #. js-lingui-explicit-id
 #: src/features/onboarding/steps/SourceStep.tsx
 msgid "onboarding.source.skip"
-msgstr "スキップ"
-
-#. js-lingui-explicit-id
-#: src/features/news/components/FeedbackForm.tsx
-msgid "announcement.feedback.skip"
 msgstr "スキップ"
 
 #. js-lingui-explicit-id
@@ -6547,11 +6522,6 @@ msgid "member_card.edition_blurb_contributor_short"
 msgstr "ご支援ありがとうございます。"
 
 #. js-lingui-explicit-id
-#: src/features/news/components/FeedbackForm.tsx
-msgid "announcement.feedback.thanks"
-msgstr "ご意見をお寄せいただきありがとうございます。"
-
-#. js-lingui-explicit-id
 #: src/features/onboarding/steps/LicenseStep.tsx
 msgid "onboarding.license_step.line_active"
 msgstr "Glimpseをご支援いただきありがとうございます！"
@@ -6716,11 +6686,6 @@ msgstr "このデバイスはライセンスから削除されました。"
 #: src/features/library/components/library-utils.ts
 msgid "library.import_error.unsupported_sample_rate"
 msgstr "このファイルのサンプルレートには対応していません。"
-
-#. js-lingui-explicit-id
-#: src/features/news/components/FeedbackForm.tsx
-msgid "announcement.feedback.closed"
-msgstr "このフォームは受付を終了しました。"
 
 #. js-lingui-explicit-id
 #: src/features/library/components/LibraryDetail.tsx

@@ -2553,11 +2553,6 @@ msgid "personalization.save_failed"
 msgstr "Não foi possível salvar seus modos."
 
 #. js-lingui-explicit-id
-#: src/features/news/components/FeedbackForm.tsx
-msgid "announcement.feedback.error"
-msgstr "Não foi possível enviar. Tente novamente."
-
-#. js-lingui-explicit-id
 #: src/features/settings/components/tabs/GeneralTab.tsx
 msgid "settings.general.microphone_test.generic_error"
 msgstr "Não foi possível iniciar o teste do microfone."
@@ -2976,11 +2971,6 @@ msgstr "Concluído"
 #. js-lingui-explicit-id
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.active.done"
-msgstr "Concluído"
-
-#. js-lingui-explicit-id
-#: src/features/news/components/FeedbackForm.tsx
-msgid "announcement.feedback.done"
 msgstr "Concluído"
 
 #. js-lingui-explicit-id
@@ -5912,11 +5902,6 @@ msgid "dropdown.placeholder"
 msgstr "Selecionar..."
 
 #. js-lingui-explicit-id
-#: src/features/news/components/FeedbackForm.tsx
-msgid "announcement.feedback.sendShort"
-msgstr "Enviar"
-
-#. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.menu.send_feedback"
 msgstr "Enviar comentários"
@@ -5925,11 +5910,6 @@ msgstr "Enviar comentários"
 #: src/features/onboarding/steps/LicenseStep.tsx
 msgid "onboarding.license_step.tile_cleanup_after"
 msgstr "Envie amanhã."
-
-#. js-lingui-explicit-id
-#: src/features/news/components/FeedbackForm.tsx
-msgid "announcement.feedback.sending"
-msgstr "Enviando…"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/ShortcutList.tsx
@@ -6110,11 +6090,6 @@ msgstr "Ignorar"
 #. js-lingui-explicit-id
 #: src/features/onboarding/steps/SourceStep.tsx
 msgid "onboarding.source.skip"
-msgstr "Pular"
-
-#. js-lingui-explicit-id
-#: src/features/news/components/FeedbackForm.tsx
-msgid "announcement.feedback.skip"
 msgstr "Pular"
 
 #. js-lingui-explicit-id
@@ -6547,11 +6522,6 @@ msgid "member_card.edition_blurb_contributor_short"
 msgstr "Agradecemos sua contribuição."
 
 #. js-lingui-explicit-id
-#: src/features/news/components/FeedbackForm.tsx
-msgid "announcement.feedback.thanks"
-msgstr "Agradecemos seu feedback."
-
-#. js-lingui-explicit-id
 #: src/features/onboarding/steps/LicenseStep.tsx
 msgid "onboarding.license_step.line_active"
 msgstr "Agradecemos por apoiar o Glimpse!"
@@ -6716,11 +6686,6 @@ msgstr "Este dispositivo foi removido da licença."
 #: src/features/library/components/library-utils.ts
 msgid "library.import_error.unsupported_sample_rate"
 msgstr "Este arquivo tem uma taxa de amostragem incompatível."
-
-#. js-lingui-explicit-id
-#: src/features/news/components/FeedbackForm.tsx
-msgid "announcement.feedback.closed"
-msgstr "Este formulário está encerrado."
 
 #. js-lingui-explicit-id
 #: src/features/library/components/LibraryDetail.tsx

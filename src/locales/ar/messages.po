@@ -3690,11 +3690,6 @@ msgid "personalization.save_failed"
 msgstr "تعذّر حفظ أوضاعك."
 
 #. js-lingui-explicit-id
-#: src/features/news/components/FeedbackForm.tsx
-msgid "announcement.feedback.error"
-msgstr "تعذّر الإرسال. يُرجى المحاولة مرة أخرى."
-
-#. js-lingui-explicit-id
 #: src/features/settings/components/tabs/GeneralTab.tsx
 msgid "settings.general.microphone_test.generic_error"
 msgstr "تعذّر بدء اختبار الميكروفون."
@@ -4113,11 +4108,6 @@ msgstr "تم"
 #. js-lingui-explicit-id
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.active.done"
-msgstr "تم"
-
-#. js-lingui-explicit-id
-#: src/features/news/components/FeedbackForm.tsx
-msgid "announcement.feedback.done"
 msgstr "تم"
 
 #. js-lingui-explicit-id
@@ -7049,11 +7039,6 @@ msgid "dropdown.placeholder"
 msgstr "تحديد..."
 
 #. js-lingui-explicit-id
-#: src/features/news/components/FeedbackForm.tsx
-msgid "announcement.feedback.sendShort"
-msgstr "إرسال"
-
-#. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.menu.send_feedback"
 msgstr "إرسال ملاحظات"
@@ -7062,11 +7047,6 @@ msgstr "إرسال ملاحظات"
 #: src/features/onboarding/steps/LicenseStep.tsx
 msgid "onboarding.license_step.tile_cleanup_after"
 msgstr "أرسله غداً."
-
-#. js-lingui-explicit-id
-#: src/features/news/components/FeedbackForm.tsx
-msgid "announcement.feedback.sending"
-msgstr "جارٍ الإرسال…"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/ShortcutList.tsx
@@ -7248,11 +7228,6 @@ msgstr "تخطّي"
 #: src/features/onboarding/steps/SourceStep.tsx
 msgid "onboarding.source.skip"
 msgstr "تخطي"
-
-#. js-lingui-explicit-id
-#: src/features/news/components/FeedbackForm.tsx
-msgid "announcement.feedback.skip"
-msgstr "تخطٍّ"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AboutTab.tsx
@@ -7684,11 +7659,6 @@ msgid "member_card.edition_blurb_contributor_short"
 msgstr "شكرًا لمساهمتك."
 
 #. js-lingui-explicit-id
-#: src/features/news/components/FeedbackForm.tsx
-msgid "announcement.feedback.thanks"
-msgstr "شكرًا على مشاركة رأيك."
-
-#. js-lingui-explicit-id
 #: src/features/onboarding/steps/LicenseStep.tsx
 msgid "onboarding.license_step.line_active"
 msgstr "شكراً لدعمك Glimpse!"
@@ -7853,11 +7823,6 @@ msgstr "تمت إزالة هذا الجهاز من الترخيص."
 #: src/features/library/components/library-utils.ts
 msgid "library.import_error.unsupported_sample_rate"
 msgstr "معدل أخذ العينات في هذا الملف غير مدعوم."
-
-#. js-lingui-explicit-id
-#: src/features/news/components/FeedbackForm.tsx
-msgid "announcement.feedback.closed"
-msgstr "هذا النموذج مغلق."
 
 #. js-lingui-explicit-id
 #: src/features/library/components/LibraryDetail.tsx

@@ -3690,11 +3690,6 @@ msgid "personalization.save_failed"
 msgstr "Deine Modi konnten nicht gespeichert werden."
 
 #. js-lingui-explicit-id
-#: src/features/news/components/FeedbackForm.tsx
-msgid "announcement.feedback.error"
-msgstr "Senden fehlgeschlagen. Bitte versuche es erneut."
-
-#. js-lingui-explicit-id
 #: src/features/settings/components/tabs/GeneralTab.tsx
 msgid "settings.general.microphone_test.generic_error"
 msgstr "Mikrofontest konnte nicht gestartet werden."
@@ -4113,11 +4108,6 @@ msgstr "Fertig"
 #. js-lingui-explicit-id
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.active.done"
-msgstr "Fertig"
-
-#. js-lingui-explicit-id
-#: src/features/news/components/FeedbackForm.tsx
-msgid "announcement.feedback.done"
 msgstr "Fertig"
 
 #. js-lingui-explicit-id
@@ -7049,11 +7039,6 @@ msgid "dropdown.placeholder"
 msgstr "Auswählen …"
 
 #. js-lingui-explicit-id
-#: src/features/news/components/FeedbackForm.tsx
-msgid "announcement.feedback.sendShort"
-msgstr "Senden"
-
-#. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.menu.send_feedback"
 msgstr "Feedback senden"
@@ -7062,11 +7047,6 @@ msgstr "Feedback senden"
 #: src/features/onboarding/steps/LicenseStep.tsx
 msgid "onboarding.license_step.tile_cleanup_after"
 msgstr "Morgen senden."
-
-#. js-lingui-explicit-id
-#: src/features/news/components/FeedbackForm.tsx
-msgid "announcement.feedback.sending"
-msgstr "Wird gesendet…"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/ShortcutList.tsx
@@ -7247,11 +7227,6 @@ msgstr "Überspringen"
 #. js-lingui-explicit-id
 #: src/features/onboarding/steps/SourceStep.tsx
 msgid "onboarding.source.skip"
-msgstr "Überspringen"
-
-#. js-lingui-explicit-id
-#: src/features/news/components/FeedbackForm.tsx
-msgid "announcement.feedback.skip"
 msgstr "Überspringen"
 
 #. js-lingui-explicit-id
@@ -7684,11 +7659,6 @@ msgid "member_card.edition_blurb_contributor_short"
 msgstr "Vielen Dank für Ihren Beitrag."
 
 #. js-lingui-explicit-id
-#: src/features/news/components/FeedbackForm.tsx
-msgid "announcement.feedback.thanks"
-msgstr "Danke für dein Feedback."
-
-#. js-lingui-explicit-id
 #: src/features/onboarding/steps/LicenseStep.tsx
 msgid "onboarding.license_step.line_active"
 msgstr "Danke, dass du Glimpse unterstützt!"
@@ -7853,11 +7823,6 @@ msgstr "Dieses Gerät wurde aus der Lizenz entfernt."
 #: src/features/library/components/library-utils.ts
 msgid "library.import_error.unsupported_sample_rate"
 msgstr "Diese Datei hat eine nicht unterstützte Abtastrate."
-
-#. js-lingui-explicit-id
-#: src/features/news/components/FeedbackForm.tsx
-msgid "announcement.feedback.closed"
-msgstr "Dieses Formular ist geschlossen."
 
 #. js-lingui-explicit-id
 #: src/features/library/components/LibraryDetail.tsx

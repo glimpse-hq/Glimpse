@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 
-const SITE_URL = "https://sayglimpse.com";
+export const SITE_URL = "https://sayglimpse.com";
 const FEED_URL = `${SITE_URL}/blog.json`;
 const CACHE_KEY = "glimpse_news_cache";
 const LAST_SEEN_KEY = "glimpse_news_last_seen";
@@ -166,20 +166,10 @@ export function setLastSeenId(id: string) {
   }
 }
 
-export type AnnouncementForm = {
-  version: 1;
-  layout: "plain" | "postcard";
-  title: string;
-  question: string;
-  choices: string[] | null;
-  thanks: string | null;
-};
-
 export type Announcement =
   | { kind: "releaseNotes"; version: string; markdown: string }
   | {
       kind: "message";
-      form: AnnouncementForm | null;
       id: string;
       markdown: string;
       button: string | null;
@@ -187,6 +177,31 @@ export type Announcement =
       checkout: "solo" | "plus" | null;
       code: string | null;
     };
+
+// The site draws and handles its own feedback pages; the dialog only frames them.
+export function feedbackPage(announcement: Announcement): string | null {
+  const url = announcement.kind === "message" ? announcement.url : null;
+  return url?.startsWith(`${SITE_URL}/feedback/`) ? url : null;
+}
+
+const draftKey = (id: string) => `glimpse_feedback_draft_${id}`;
+
+export function readFeedbackDraft(id: string): string {
+  try {
+    return localStorage.getItem(draftKey(id)) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+export function saveFeedbackDraft(id: string, text: string) {
+  try {
+    if (text) localStorage.setItem(draftKey(id), text);
+    else localStorage.removeItem(draftKey(id));
+  } catch {
+    // storage unavailable; the draft just won't outlive the window
+  }
+}
 
 export async function getAnnouncement(): Promise<Announcement | null> {
   return invoke<Announcement | null>("get_announcement");
@@ -201,7 +216,8 @@ export async function listAnnouncements(): Promise<AnnouncementMessage[]> {
 // The first heading, else the first line of text.
 export function announcementTitle(markdown: string): string {
   const heading = markdown.match(/^#{1,3}\s+(.+)$/m);
-  if (heading) return heading[1].trim();
+  // The site escapes punctuation in form titles.
+  if (heading) return heading[1].trim().replace(/\\([\\`*_![\]<>|~])/g, "$1");
   const line = markdown
     .split("\n")
     .map((text) => text.trim())
@@ -215,37 +231,4 @@ export async function dismissAnnouncement(
   return announcement.kind === "releaseNotes"
     ? invoke("dismiss_release_notes")
     : invoke("dismiss_announcement", { id: announcement.id });
-}
-
-const draftKey = (id: string) => `glimpse_feedback_draft_${id}`;
-
-export function readFeedbackDraft(id: string): string {
-  try {
-    return localStorage.getItem(draftKey(id)) ?? "";
-  } catch {
-    return "";
-  }
-}
-
-export function saveFeedbackDraft(id: string, message: string) {
-  try {
-    if (message) localStorage.setItem(draftKey(id), message);
-    else localStorage.removeItem(draftKey(id));
-  } catch {
-    // storage unavailable; the draft just won't outlive the window
-  }
-}
-
-export async function sendFeedback(
-  id: string,
-  message: string,
-): Promise<"sent" | "closed" | "error"> {
-  const response = await fetch(`${SITE_URL}/api/feedback/${id}`, {
-    method: "POST",
-    redirect: "error",
-    body: message,
-    signal: AbortSignal.timeout(15000),
-  });
-  if (response.status === 204) return "sent";
-  return [404, 410].includes(response.status) ? "closed" : "error";
 }

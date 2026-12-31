@@ -3690,11 +3690,6 @@ msgid "personalization.save_failed"
 msgstr "Je modi konden niet worden bewaard."
 
 #. js-lingui-explicit-id
-#: src/features/news/components/FeedbackForm.tsx
-msgid "announcement.feedback.error"
-msgstr "Verzenden is niet gelukt. Probeer het opnieuw."
-
-#. js-lingui-explicit-id
 #: src/features/settings/components/tabs/GeneralTab.tsx
 msgid "settings.general.microphone_test.generic_error"
 msgstr "Mictest kan niet worden gestart."
@@ -4113,11 +4108,6 @@ msgstr "Gereed"
 #. js-lingui-explicit-id
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.active.done"
-msgstr "Gereed"
-
-#. js-lingui-explicit-id
-#: src/features/news/components/FeedbackForm.tsx
-msgid "announcement.feedback.done"
 msgstr "Gereed"
 
 #. js-lingui-explicit-id
@@ -7049,11 +7039,6 @@ msgid "dropdown.placeholder"
 msgstr "Selecteren…"
 
 #. js-lingui-explicit-id
-#: src/features/news/components/FeedbackForm.tsx
-msgid "announcement.feedback.sendShort"
-msgstr "Versturen"
-
-#. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.menu.send_feedback"
 msgstr "Stuur feedback"
@@ -7062,11 +7047,6 @@ msgstr "Stuur feedback"
 #: src/features/onboarding/steps/LicenseStep.tsx
 msgid "onboarding.license_step.tile_cleanup_after"
 msgstr "Stuur het morgen."
-
-#. js-lingui-explicit-id
-#: src/features/news/components/FeedbackForm.tsx
-msgid "announcement.feedback.sending"
-msgstr "Versturen…"
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/ShortcutList.tsx
@@ -7247,11 +7227,6 @@ msgstr "Sla over"
 #. js-lingui-explicit-id
 #: src/features/onboarding/steps/SourceStep.tsx
 msgid "onboarding.source.skip"
-msgstr "Overslaan"
-
-#. js-lingui-explicit-id
-#: src/features/news/components/FeedbackForm.tsx
-msgid "announcement.feedback.skip"
 msgstr "Overslaan"
 
 #. js-lingui-explicit-id
@@ -7684,11 +7659,6 @@ msgid "member_card.edition_blurb_contributor_short"
 msgstr "Bedankt voor je bijdrage."
 
 #. js-lingui-explicit-id
-#: src/features/news/components/FeedbackForm.tsx
-msgid "announcement.feedback.thanks"
-msgstr "Bedankt voor je feedback."
-
-#. js-lingui-explicit-id
 #: src/features/onboarding/steps/LicenseStep.tsx
 msgid "onboarding.license_step.line_active"
 msgstr "Bedankt voor je steun aan Glimpse!"
@@ -7853,11 +7823,6 @@ msgstr "Dit apparaat is van de licentie verwijderd."
 #: src/features/library/components/library-utils.ts
 msgid "library.import_error.unsupported_sample_rate"
 msgstr "Dit bestand heeft een niet-ondersteunde samplefrequentie."
-
-#. js-lingui-explicit-id
-#: src/features/news/components/FeedbackForm.tsx
-msgid "announcement.feedback.closed"
-msgstr "Dit formulier is gesloten."
 
 #. js-lingui-explicit-id
 #: src/features/library/components/LibraryDetail.tsx
