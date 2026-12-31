@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 
-const FEED_URL = "https://tryglimpse.cc/blog.json";
+const FEED_URL = "https://sayglimpse.com/blog.json";
 const CACHE_KEY = "glimpse_news_cache";
 const LAST_SEEN_KEY = "glimpse_news_last_seen";
 

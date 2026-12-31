@@ -10,7 +10,7 @@ use tauri_plugin_opener::OpenerExt;
 
 use crate::{AppRuntime, AppState, license, platform, settings::SettingsStore, toast};
 
-const FEED_URL: &str = "https://tryglimpse.cc/announcements.signed.json";
+const FEED_URL: &str = "https://sayglimpse.com/announcements.signed.json";
 /// Glimpse-Site signs the feed with the matching private key.
 const FEED_PUBLIC_KEY: &str = "s/qsUv+2vEf3fc1UntU9fGA3Xjv556eUec7zX7V/K+E=";
 const RELEASE_URL: &str = "https://api.github.com/repos/glimpse-hq/Glimpse/releases/tags/v";
