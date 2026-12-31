@@ -68,7 +68,8 @@ export default function FeedbackFrame(props: FeedbackFrameProps) {
     };
   }, [id]);
 
-  // Tab leaves a frame without the dialog's focus trap seeing the key, so both ends lead back in.
+  // The page loops Tab through its own controls. These hand it the focus when the dialog
+  // opens, or if focus ever lands beside the frame.
   const edge = <div tabIndex={0} onFocus={() => frameRef.current?.focus()} />;
 
   return (

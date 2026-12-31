@@ -17,12 +17,13 @@ We'll reply within a few days. Fixes go out as a normal release (we don't patch 
 
 So you know where the interesting bits are:
 
-- **It runs locally.** Audio, transcripts, dictionary, and settings live in a SQLite database on your machine. Nothing syncs, and nothing is uploaded unless you set up a cloud provider yourself.
+- **It runs locally.** Audio, transcripts, dictionary, and settings live in a SQLite database on your machine. Nothing syncs, and nothing is uploaded unless you set up a cloud provider yourself or send us feedback.
 - **It has your microphone and accessibility permissions.** The mic is only live while the pill is armed. Accessibility is used to read the focused text field and paste into it.
 - **It stores API keys** for any LLM or speech provider you add. They're encrypted with AES-256-GCM using a key derived from your machine's hardware ID, so a copied database won't decrypt elsewhere.
 - **It can run a local HTTP API.** Off by default, binds to `127.0.0.1` when on, and refuses to bind to LAN without an API key.
+- **It can show a page from our site.** Feedback forms load from `sayglimpse.com` in a sandboxed frame that can't call the app's commands or read your files. Only what you type and send leaves your machine.
 - **It updates itself.** Release manifests come from GitHub Releases and are signature-checked against the public key in `tauri.conf.json`.
-- **Network traffic** with no provider configured is limited to update checks, license validation, model downloads, and anonymous usage analytics you can turn off in Settings.
+- **Network traffic** with no provider configured is limited to update checks, license validation, model downloads, news and announcements from `sayglimpse.com`, feedback you choose to send, website icons for sites you add to a mode, and anonymous usage analytics you can turn off in Settings.
 
 If any of that turns out not to be true, that's exactly the kind of thing we want to hear about.
 
