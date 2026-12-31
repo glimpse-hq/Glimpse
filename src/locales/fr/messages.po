@@ -3690,6 +3690,11 @@ msgid "personalization.save_failed"
 msgstr "Impossible d'enregistrer vos modes."
 
 #. js-lingui-explicit-id
+#: src/features/news/components/FeedbackForm.tsx
+msgid "announcement.feedback.error"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/settings/components/tabs/GeneralTab.tsx
 msgid "settings.general.microphone_test.generic_error"
 msgstr "Impossible de démarrer le test du microphone."
@@ -4109,6 +4114,11 @@ msgstr "Terminé"
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.active.done"
 msgstr "Terminé"
+
+#. js-lingui-explicit-id
+#: src/features/news/components/FeedbackForm.tsx
+msgid "announcement.feedback.done"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/shared/lib/shortcuts.ts
@@ -7039,6 +7049,11 @@ msgid "dropdown.placeholder"
 msgstr "Sélectionner…"
 
 #. js-lingui-explicit-id
+#: src/features/news/components/FeedbackForm.tsx
+msgid "announcement.feedback.sendShort"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.menu.send_feedback"
 msgstr "Envoyer des commentaires"
@@ -7047,6 +7062,11 @@ msgstr "Envoyer des commentaires"
 #: src/features/onboarding/steps/LicenseStep.tsx
 msgid "onboarding.license_step.tile_cleanup_after"
 msgstr "Envoyez-le demain."
+
+#. js-lingui-explicit-id
+#: src/features/news/components/FeedbackForm.tsx
+msgid "announcement.feedback.sending"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/ShortcutList.tsx
@@ -7228,6 +7248,11 @@ msgstr "Ignorer"
 #: src/features/onboarding/steps/SourceStep.tsx
 msgid "onboarding.source.skip"
 msgstr "Ignorer"
+
+#. js-lingui-explicit-id
+#: src/features/news/components/FeedbackForm.tsx
+msgid "announcement.feedback.skip"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AboutTab.tsx
@@ -7659,6 +7684,11 @@ msgid "member_card.edition_blurb_contributor_short"
 msgstr "Merci pour votre contribution."
 
 #. js-lingui-explicit-id
+#: src/features/news/components/FeedbackForm.tsx
+msgid "announcement.feedback.thanks"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/onboarding/steps/LicenseStep.tsx
 msgid "onboarding.license_step.line_active"
 msgstr "Merci de soutenir Glimpse !"
@@ -7823,6 +7853,11 @@ msgstr "Cet appareil a été retiré de la licence."
 #: src/features/library/components/library-utils.ts
 msgid "library.import_error.unsupported_sample_rate"
 msgstr "Ce fichier a une fréquence d'échantillonnage non prise en charge."
+
+#. js-lingui-explicit-id
+#: src/features/news/components/FeedbackForm.tsx
+msgid "announcement.feedback.closed"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/library/components/LibraryDetail.tsx

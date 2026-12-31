@@ -143,7 +143,7 @@ const NewsMenu = () => {
                 className="flex w-full px-3.5 py-2.5 text-left border-t border-border-primary transition-colors hover:bg-[var(--surface-interactive)]"
               >
                 <span className="ui-text-body-sm-strong ui-color-primary min-w-0 flex-1 truncate">
-                  {announcementTitle(message.markdown)}
+                  {message.form?.title ?? announcementTitle(message.markdown)}
                 </span>
               </button>
             ))}

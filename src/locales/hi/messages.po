@@ -3690,6 +3690,11 @@ msgid "personalization.save_failed"
 msgstr "आपके मोड सहेजे नहीं जा सके।"
 
 #. js-lingui-explicit-id
+#: src/features/news/components/FeedbackForm.tsx
+msgid "announcement.feedback.error"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/settings/components/tabs/GeneralTab.tsx
 msgid "settings.general.microphone_test.generic_error"
 msgstr "माइक्रोफ़ोन परीक्षण शुरू नहीं हो सका।"
@@ -4109,6 +4114,11 @@ msgstr "हो गया"
 #: src/features/recording/components/RecordingView.tsx
 msgid "record.active.done"
 msgstr "पूर्ण"
+
+#. js-lingui-explicit-id
+#: src/features/news/components/FeedbackForm.tsx
+msgid "announcement.feedback.done"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/shared/lib/shortcuts.ts
@@ -7039,6 +7049,11 @@ msgid "dropdown.placeholder"
 msgstr "चुनें..."
 
 #. js-lingui-explicit-id
+#: src/features/news/components/FeedbackForm.tsx
+msgid "announcement.feedback.sendShort"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/shared/lib/nativeMenuStrings.ts
 msgid "native.menu.send_feedback"
 msgstr "प्रतिक्रिया भेजें"
@@ -7047,6 +7062,11 @@ msgstr "प्रतिक्रिया भेजें"
 #: src/features/onboarding/steps/LicenseStep.tsx
 msgid "onboarding.license_step.tile_cleanup_after"
 msgstr "इसे कल भेजें।"
+
+#. js-lingui-explicit-id
+#: src/features/news/components/FeedbackForm.tsx
+msgid "announcement.feedback.sending"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/ShortcutList.tsx
@@ -7228,6 +7248,11 @@ msgstr "छोड़ें"
 #: src/features/onboarding/steps/SourceStep.tsx
 msgid "onboarding.source.skip"
 msgstr "छोड़ें"
+
+#. js-lingui-explicit-id
+#: src/features/news/components/FeedbackForm.tsx
+msgid "announcement.feedback.skip"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/settings/components/tabs/AboutTab.tsx
@@ -7659,6 +7684,11 @@ msgid "member_card.edition_blurb_contributor_short"
 msgstr "योगदान देने के लिए धन्यवाद।"
 
 #. js-lingui-explicit-id
+#: src/features/news/components/FeedbackForm.tsx
+msgid "announcement.feedback.thanks"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/onboarding/steps/LicenseStep.tsx
 msgid "onboarding.license_step.line_active"
 msgstr "Glimpse का समर्थन करने के लिए धन्यवाद!"
@@ -7823,6 +7853,11 @@ msgstr "इस डिवाइस को लाइसेंस से हटा 
 #: src/features/library/components/library-utils.ts
 msgid "library.import_error.unsupported_sample_rate"
 msgstr "इस फ़ाइल का सैंपल रेट समर्थित नहीं है।"
+
+#. js-lingui-explicit-id
+#: src/features/news/components/FeedbackForm.tsx
+msgid "announcement.feedback.closed"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/library/components/LibraryDetail.tsx

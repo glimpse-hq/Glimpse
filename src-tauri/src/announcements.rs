@@ -4,6 +4,7 @@ use parking_lot::Mutex;
 use reqwest::Client;
 use ring::signature::{ED25519, UnparsedPublicKey};
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, Manager};
 use tauri_plugin_opener::OpenerExt;
@@ -38,6 +39,7 @@ pub enum Announcement {
     Message {
         id: String,
         markdown: String,
+        form: Option<FeedbackForm>,
         button: Option<String>,
         url: Option<String>,
         checkout: Option<String>,
@@ -55,6 +57,45 @@ struct SignedFeed {
 struct Feed {
     version: u32,
     items: Vec<serde_json::Value>,
+    #[serde(default)]
+    forms: HashMap<String, serde_json::Value>,
+}
+
+#[derive(Clone, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+enum FormLayout {
+    Plain,
+    Postcard,
+}
+
+#[derive(Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct FeedbackForm {
+    version: u32,
+    layout: FormLayout,
+    title: String,
+    question: String,
+    choices: Option<Vec<String>>,
+    thanks: Option<String>,
+}
+
+impl FeedbackForm {
+    fn supported(&self) -> bool {
+        let valid = |s: &str, limit| {
+            !s.trim().is_empty() && s.chars().count() <= limit && !s.contains(char::is_control)
+        };
+        self.version == 1
+            && valid(&self.title, 80)
+            && valid(&self.question, 400)
+            && self.thanks.as_ref().is_none_or(|s| valid(s, 200))
+            && self.choices.as_ref().is_none_or(|choices| {
+                (2..=6).contains(&choices.len())
+                    && choices
+                        .iter()
+                        .enumerate()
+                        .all(|(i, s)| valid(s, 80) && !choices[..i].contains(s))
+            })
+    }
 }
 
 /// Unknown keys reject the item, so targeting added later never reaches an
@@ -62,6 +103,8 @@ struct Feed {
 #[derive(Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 struct FeedItem {
+    #[serde(skip)]
+    form: Option<FeedbackForm>,
     id: String,
     markdown: String,
     #[serde(default)]
@@ -115,6 +158,7 @@ impl FeedItem {
         Announcement::Message {
             id: self.id,
             markdown: self.markdown,
+            form: self.form,
             button: self.button,
             url: self.url,
             checkout: self.checkout,
@@ -430,7 +474,11 @@ async fn fetch_feed(client: &Client) -> Option<Vec<FeedItem>> {
         .await
         .inspect_err(|err| tracing::warn!("[announcements] feed unreadable: {err}"))
         .ok()?;
-    let feed = verified_feed(&signed)?;
+    feed_items(&signed)
+}
+
+fn feed_items(signed: &SignedFeed) -> Option<Vec<FeedItem>> {
+    let mut feed = verified_feed(signed)?;
     if feed.version != FEED_VERSION {
         tracing::warn!("[announcements] skipping feed version {}", feed.version);
         return None;
@@ -438,7 +486,26 @@ async fn fetch_feed(client: &Client) -> Option<Vec<FeedItem>> {
     Some(
         feed.items
             .into_iter()
-            .filter_map(|item| serde_json::from_value(item).ok())
+            .filter_map(|item| {
+                let mut item: FeedItem = serde_json::from_value(item).ok()?;
+                // Older clients ignore the signed forms table and open the same item's URL.
+                if let Some(value) = feed.forms.remove(&item.id)
+                    && !item.id.is_empty()
+                    && item.id.len() <= 64
+                    && item
+                        .id
+                        .bytes()
+                        .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+                    && item.checkout.is_none()
+                    && item.url.as_deref()
+                        == Some(&format!("https://sayglimpse.com/feedback/{}/", item.id))
+                {
+                    item.form = serde_json::from_value::<FeedbackForm>(value)
+                        .ok()
+                        .filter(FeedbackForm::supported);
+                }
+                Some(item)
+            })
             .collect(),
     )
 }

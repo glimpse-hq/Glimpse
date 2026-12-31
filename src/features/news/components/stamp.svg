@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="88" height="104" viewBox="0 0 88 104">
+  <defs>
+    <pattern id="perforations" width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="0" r="2"/>
+      <circle cx="4" cy="8" r="2"/>
+      <circle cx="0" cy="4" r="2"/>
+      <circle cx="8" cy="4" r="2"/>
+    </pattern>
+    <mask id="paper">
+      <rect width="88" height="104" fill="white"/>
+      <rect width="88" height="104" fill="url(#perforations)"/>
+      <rect x="2" y="2" width="84" height="100" fill="white"/>
+    </mask>
+  </defs>
+  <rect width="88" height="104" mask="url(#paper)"/>
+</svg>

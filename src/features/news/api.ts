@@ -165,10 +165,20 @@ export function setLastSeenId(id: string) {
   }
 }
 
+export type AnnouncementForm = {
+  version: 1;
+  layout: "plain" | "postcard";
+  title: string;
+  question: string;
+  choices: string[] | null;
+  thanks: string | null;
+};
+
 export type Announcement =
   | { kind: "releaseNotes"; version: string; markdown: string }
   | {
       kind: "message";
+      form: AnnouncementForm | null;
       id: string;
       markdown: string;
       button: string | null;
@@ -204,4 +214,24 @@ export async function dismissAnnouncement(
   return announcement.kind === "releaseNotes"
     ? invoke("dismiss_release_notes")
     : invoke("dismiss_announcement", { id: announcement.id });
+}
+
+export async function sendFeedback(id: string, message: string) {
+  const response = await fetch(
+    `https://tryglimpse.cc/api/feedback/${encodeURIComponent(id)}`,
+    {
+      method: "POST",
+      redirect: "error",
+      headers: { "Content-Type": "text/plain;charset=UTF-8" },
+      body: message.trim(),
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+      signal: AbortSignal.timeout(15000),
+    },
+  );
+  return response.status === 204
+    ? "sent"
+    : response.status === 410
+      ? "closed"
+      : "error";
 }

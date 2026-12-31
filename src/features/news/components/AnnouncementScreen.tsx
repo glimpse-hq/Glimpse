@@ -9,6 +9,7 @@ import { createPortal } from "react-dom";
 import { useFocusTrap } from "../../../shared/hooks/useFocusTrap";
 import { openCheckout } from "../../license/api";
 import { dismissAnnouncement, type Announcement } from "../api";
+import FeedbackForm from "./FeedbackForm";
 import { newsKeys } from "../queries";
 
 const ReleaseNotesMarkdown = lazy(
@@ -101,14 +102,17 @@ const AnnouncementDialog = ({ announcement }: AnnouncementScreenProps) => {
   const pressedBackdrop = useRef(false);
 
   const dismiss = () => {
+    if (dialogRef.current?.querySelector('form[aria-busy="true"]')) return;
     queryClient.setQueryData(newsKeys.announcement(), null);
     void dismissAnnouncement(announcement).catch(() => {});
   };
+  const button = announcement.kind === "message" ? announcement : null;
   // Focuses the panel before the trap would pick a button or link, so no focus ring shows on open.
-  useEffect(() => dialogRef.current?.focus({ preventScroll: true }), []);
+  useEffect(() => {
+    if (!button?.form) dialogRef.current?.focus({ preventScroll: true });
+  }, [button?.form]);
   useFocusTrap(dialogRef, true, dismiss);
 
-  const button = announcement.kind === "message" ? announcement : null;
   const act = () => {
     dismiss();
     if (button?.checkout) {
@@ -163,36 +167,49 @@ const AnnouncementDialog = ({ announcement }: AnnouncementScreenProps) => {
             })}
           </h2>
         )}
-        <div
-          className={`min-h-0 flex-1 overflow-y-auto settings-scroll px-6 pb-2 ${announcement.kind === "releaseNotes" ? "pt-4 [mask-image:linear-gradient(to_bottom,transparent,black_16px,black_calc(100%-24px),transparent)]" : "pt-6"}`}
-        >
-          <ReleaseNotesMarkdown
-            body={announcement.markdown}
-            components={dialogMarkdown}
+        {button?.form ? (
+          <FeedbackForm
+            key={button.id}
+            id={button.id}
+            form={button.form}
+            dismiss={dismiss}
           />
-        </div>
-        <div
-          className={`grid shrink-0 gap-2 px-6 pt-4 pb-6 ${button?.button ? "grid-cols-2" : "grid-cols-1"}`}
-        >
-          {button?.button && (
-            <button
-              type="button"
-              onClick={dismiss}
-              className="h-10 rounded-lg bg-[var(--surface-interactive)] ui-text-body-sm ui-color-primary transition-colors hover:bg-[var(--surface-interactive-strong)]"
+        ) : (
+          <>
+            <div
+              className={`min-h-0 flex-1 overflow-y-auto settings-scroll px-6 pb-2 ${announcement.kind === "releaseNotes" ? "pt-4 [mask-image:linear-gradient(to_bottom,transparent,black_16px,black_calc(100%-24px),transparent)]" : "pt-6"}`}
             >
-              {t({ id: "announcement.continue", message: "Continue" })}
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={button?.button ? act : dismiss}
-            className="ui-button-primary flex h-10 items-center justify-center gap-1.5 rounded-lg ui-text-body-sm"
-          >
-            {button?.button ??
-              t({ id: "announcement.continue", message: "Continue" })}
-            {button?.button && <ArrowUpRight size={13} aria-hidden="true" />}
-          </button>
-        </div>
+              <ReleaseNotesMarkdown
+                body={announcement.markdown}
+                components={dialogMarkdown}
+              />
+            </div>
+            <div
+              className={`grid shrink-0 gap-2 px-6 pt-4 pb-6 ${button?.button ? "grid-cols-2" : "grid-cols-1"}`}
+            >
+              {button?.button && (
+                <button
+                  type="button"
+                  onClick={dismiss}
+                  className="h-10 rounded-lg bg-[var(--surface-interactive)] ui-text-body-sm ui-color-primary transition-colors hover:bg-[var(--surface-interactive-strong)]"
+                >
+                  {t({ id: "announcement.continue", message: "Continue" })}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={button?.button ? act : dismiss}
+                className="ui-button-primary flex h-10 items-center justify-center gap-1.5 rounded-lg ui-text-body-sm"
+              >
+                {button?.button ??
+                  t({ id: "announcement.continue", message: "Continue" })}
+                {button?.button && (
+                  <ArrowUpRight size={13} aria-hidden="true" />
+                )}
+              </button>
+            </div>
+          </>
+        )}
       </motion.div>
     </motion.div>
   );
